@@ -93,6 +93,23 @@ describe("what each status means", () => {
     const v = verifyBundle(flagship); const o = await confirmExecutionOnline(flagship, v, "http://x", liveFor(flagship), anchors(flagship), async () => "00".repeat(32));
     expect(o.status).toBe("UNVERIFIED");
   });
+  it("a settlement that the RPC has forgotten is checked in Horizon's full history, just as strictly", async () => {
+    const RPC = "https://soroban-testnet.stellar.org"; const t = flagship.tx_evidence!; const record = { hash: t.tx_hash, successful: true, ledger: t.ledger, result_xdr: t.result_xdr, envelope_xdr: t.envelope_xdr };
+    const horizon = (over: object = {}, status = 200) => (async (url: string) => (url === RPC ? { json: async () => ({ result: { status: "NOT_FOUND" } }) } : url === `https://horizon-testnet.stellar.org/transactions/${t.tx_hash}` ? { ok: status === 200, status, json: async () => ({ ...record, ...over }) } : Promise.reject(new Error(`asked ${url}`)))) as any;
+    const ask = (f: any, b = flagship, code = b.contract_wasm_sha256!) => confirmExecutionOnline(b, { ...verifyBundle(b), execution: { ...verifyBundle(b).execution, status: "NOT_CHAIN_CONFIRMED" } }, RPC, f, anchors(b), async () => code);
+    const good = await ask(horizon()); expect(good.status).toBe("EXECUTION_VERIFIED"); expect(good.execution.note).toContain("Horizon");
+    const other = Buffer.from(t.result_xdr, "base64"); other[30]! ^= 1;
+    for (const [what, over] of Object.entries({ "failed transaction": { successful: false }, "another ledger": { ledger: t.ledger + 1 }, "another result": { result_xdr: other.toString("base64") }, "no result": { result_xdr: undefined }, "another envelope": { envelope_xdr: "AAAA" }, "another transaction": { hash: "00".repeat(32) } })) expect((await ask(horizon(over))).status, what).toBe("UNVERIFIED");
+    // The result carries Stellar's fingerprint of the events, so a changed, missing, extra or reordered event is found even without the list of events.
+    const ev = t.contract_events_xdr; const forged = Buffer.from(ev[0]!, "base64"); forged[forged.length - 1]! ^= 1;
+    for (const [what, events] of Object.entries({ changed: [forged.toString("base64"), ...ev.slice(1)], missing: ev.slice(1), none: [], extra: [...ev, ev[0]!], reordered: [ev[1]!, ev[0]!, ...ev.slice(2)] })) {
+      const o = await ask(horizon(), { ...flagship, tx_evidence: { ...t, contract_events_xdr: events } }); expect(o.status, what).toBe("UNVERIFIED"); expect(o.execution.checks.find((c) => c.name.includes("fingerprint"))?.ok, what).toBe(false);
+    }
+    // A bundle and a Horizon answer that agree on a wrong result still fail, because the events do not match that result.
+    expect((await ask(horizon({ result_xdr: other.toString("base64") }), { ...flagship, tx_evidence: { ...t, result_xdr: other.toString("base64") } })).status).toBe("UNVERIFIED");
+    expect((await ask(horizon(), flagship, "00".repeat(32))).status, "other code").toBe("UNVERIFIED");
+    for (const status of [404, 429, 500]) { const o = await ask(horizon({}, status)); expect(o.status, String(status)).toBe("MATHEMATICALLY_VERIFIED"); expect(o.execution.status).toBe("EVIDENCE_UNAVAILABLE"); }
+  });
   it("an unreachable chain is EVIDENCE_UNAVAILABLE, never a pass", async () => {
     const v = verifyBundle(flagship); const o = await confirmExecutionOnline(flagship, v, "http://x", (async () => { throw new Error("net"); }) as any, anchors(flagship));
     expect(o.status).toBe("MATHEMATICALLY_VERIFIED"); expect(o.execution.status).toBe("EVIDENCE_UNAVAILABLE");

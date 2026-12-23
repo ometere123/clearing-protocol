@@ -18,7 +18,7 @@
     {
       "name": "verify-bundle",
       "usage": "clearing verify-bundle <bundle.json> [--online]",
-      "description": "verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC and may return EXECUTION_VERIFIED (exit 0)"
+      "description": "verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC, or Horizon for older settlements, and may return EXECUTION_VERIFIED (exit 0)"
     },
     {
       "name": "inspect-xdr",

@@ -16,7 +16,7 @@ const USAGE = `clearing <command>
   verify-certificate <snapshot.json> <result.json>
                                              re-check a certificate with the independent TypeScript verifier (exit 1 if it fails)
   verify-receipt <batch_id> --api <url>      fetch and show a settlement receipt as read from Soroban by the API
-  verify-bundle <bundle.json> [--online]     verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC and may return EXECUTION_VERIFIED (exit 0)
+  verify-bundle <bundle.json> [--online]     verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC, or Horizon for older settlements, and may return EXECUTION_VERIFIED (exit 0)
   inspect-xdr <base64> --type <T>            decode XDR (TransactionEnvelope | SorobanAuthorizationEntry | ScVal | HashIdPreimage)
   import-csv <file.csv>                      validate an obligation CSV (canonical integer amounts, G… addresses)
   demo                                       run all reference fixtures end to end and print a verification table

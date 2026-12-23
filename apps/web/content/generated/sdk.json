@@ -1310,7 +1310,7 @@
         {
           "name": "confirmExecutionOnline",
           "kind": "function",
-          "doc": "Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. NOT_FOUND is never a pass.",
+          "doc": "Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. A transaction that the RPC no longer holds is looked up in Horizon's full history. Found nowhere is never a pass.",
           "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }, trusted?: readonly TrustAnchor[], codeHashOf?: ((contractId: string, rpcUrl: string) => Promise<string>) | undefined): Promise<BundleVerdict>"
         },
         {

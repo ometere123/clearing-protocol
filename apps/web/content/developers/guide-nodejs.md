@@ -29,7 +29,7 @@ console.log(verdict.verified, result.D, result.W);
 ## Verify a proof bundle
 
 ```bash
-npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle bundle.json
+npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle bundle.json
 ```
 
 Exit code 0 is `EXECUTION_VERIFIED`, 3 is `MATHEMATICALLY_VERIFIED` only, anything else is a failure.

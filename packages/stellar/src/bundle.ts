@@ -163,7 +163,19 @@ export const KNOWN_DEPLOYMENTS: readonly TrustAnchor[] = [
 
 const defaultCodeHash = async (contractId: string, rpcUrl: string) => sha256Hex(new Uint8Array(await new rpc.Server(rpcUrl).getContractWasmByContractId(contractId)));
 
-/** Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. NOT_FOUND is never a pass. */
+/** Soroban RPC forgets a transaction after about a week. Horizon keeps it: envelope, result and ledger, but not the list of events. */
+const HISTORY: Record<string, string> = { "https://soroban-testnet.stellar.org": "https://horizon-testnet.stellar.org" };
+/** The fingerprint of its events that Stellar stores in the result of a successful contract call: SHA-256 over the returned value (`settle` returns nothing) and every contract event. */
+function eventsMatchResult(resultXdr: string, eventsXdr: string[]): boolean {
+  const b64 = (x: string) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0)); const u32 = (n: number) => new Uint8Array([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  // fee (8), txSuccess (4), one operation (4), opInner (4), invoke host function (4), success (4), fingerprint (32), extension (4)
+  const r = b64(resultXdr); if (r.length !== 64) return false;
+  const at = (o: number) => new DataView(r.buffer).getUint32(o); if (at(8) !== 0 || at(12) !== 1 || at(16) !== 0 || at(20) !== 24 || at(24) !== 0 || at(60) !== 0) return false;
+  const parts = [u32(1), u32(eventsXdr.length), ...eventsXdr.map(b64)]; const all = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
+  return sha256Hex(all) === [...r.slice(28, 60)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+/** Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. A transaction that the RPC no longer holds is looked up in Horizon's full history. Found nowhere is never a pass. */
 export async function confirmExecutionOnline(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl: typeof fetch = fetch, trusted: readonly TrustAnchor[] = KNOWN_DEPLOYMENTS, codeHashOf?: (contractId: string, rpcUrl: string) => Promise<string>): Promise<BundleVerdict> {
   try { return await confirmExecutionOnlineUnsafe(b, v, rpcUrl, fetchImpl, trusted, codeHashOf ?? defaultCodeHash); } catch (e: any) {
     return { ...v, status: "UNVERIFIED", execution: { ...v.execution, status: "UNVERIFIED", note: `online confirmation failed unexpectedly: ${String(e?.message ?? e).slice(0, 120)}` } };
@@ -181,12 +193,20 @@ async function confirmExecutionOnlineUnsafe(b: ProofBundle, v: BundleVerdict, rp
     const res = await fetchImpl(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: { hash: b.tx_evidence.tx_hash } }) });
     live = (await res.json() as any).result;
   } catch { return { ...v, status: "MATHEMATICALLY_VERIFIED", execution: { ...v.execution, status: "EVIDENCE_UNAVAILABLE", note: "the public RPC could not be reached; the chain was not consulted" } }; }
-  if (!live || live.status === "NOT_FOUND") return { ...v, status: "MATHEMATICALLY_VERIFIED", execution: { ...v.execution, status: "EVIDENCE_UNAVAILABLE", note: "the public RPC does not hold this transaction (never executed, or older than its retention window): not verified" } };
+  let old = false;
+  if (!live || live.status === "NOT_FOUND") {
+    const missing = (note: string): BundleVerdict => ({ ...v, status: "MATHEMATICALLY_VERIFIED", execution: { ...v.execution, status: "EVIDENCE_UNAVAILABLE", note } });
+    const history = HISTORY[rpcUrl]; if (!history) return missing("the public RPC does not hold this transaction (never executed, or older than its retention window): not verified");
+    try {
+      const res = await fetchImpl(`${history}/transactions/${b.tx_evidence.tx_hash}`); if (res.status === 404) return missing("neither the public RPC nor Horizon's full history holds this transaction: not verified"); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const h = await res.json() as any; live = { status: h.hash === b.tx_evidence.tx_hash && h.successful === true ? "SUCCESS" : "FAILED", ledger: h.ledger, resultXdr: h.result_xdr, envelopeXdr: h.envelope_xdr }; old = true;
+    } catch { return missing("the public RPC no longer holds this transaction, and Horizon's full history could not be reached: not verified"); }
+  }
   const evs = ((live.events?.contractEventsXdr ?? []) as string[][]).flat();
   checks.push({ name: "chain reports SUCCESS at the bundle's ledger", ok: live.status === "SUCCESS" && Number(live.ledger) === b.tx_evidence.ledger });
   checks.push({ name: "chain's transaction result XDR equals the bundle's result XDR", ok: typeof live.resultXdr === "string" && live.resultXdr === b.tx_evidence.result_xdr });
   checks.push({ name: "chain's envelope equals the bundle's envelope", ok: live.envelopeXdr === b.tx_evidence.envelope_xdr });
-  checks.push({ name: "chain's emitted events equal the bundle's events", ok: JSON.stringify(evs) === JSON.stringify(b.tx_evidence.contract_events_xdr) });
+  checks.push(old ? { name: "the bundle's events match the fingerprint of events in the chain's transaction result", ok: typeof live.resultXdr === "string" && eventsMatchResult(live.resultXdr, b.tx_evidence.contract_events_xdr) } : { name: "chain's emitted events equal the bundle's events", ok: JSON.stringify(evs) === JSON.stringify(b.tx_evidence.contract_events_xdr) });
   {
     try {
       const deployedHash = await codeHashOf(b.contract_id, rpcUrl);
@@ -194,5 +214,5 @@ async function confirmExecutionOnlineUnsafe(b: ProofBundle, v: BundleVerdict, rp
     } catch (e: any) { checks.push({ name: "deployed contract code hash equals the trusted anchor's code hash", ok: false, detail: String(e.message).slice(0, 100) }); }
   }
   const ok = checks.every((c) => c.ok);
-  return { ...v, status: ok ? "EXECUTION_VERIFIED" : "UNVERIFIED", execution: { status: ok ? "EXECUTION_VERIFIED" : "UNVERIFIED", checks: [...v.execution.checks, ...checks], note: ok ? "the public chain confirms this exact transaction, its events and the contract code" : "the chain disagrees with the bundle" } };
+  return { ...v, status: ok ? "EXECUTION_VERIFIED" : "UNVERIFIED", execution: { status: ok ? "EXECUTION_VERIFIED" : "UNVERIFIED", checks: [...v.execution.checks, ...checks], note: ok ? `the public chain confirms this exact transaction, its events and the contract code${old ? " (from Horizon's full history: the public RPC keeps only about a week)" : ""}` : "the chain disagrees with the bundle" } };
 }

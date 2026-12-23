@@ -15,7 +15,7 @@ A **proof bundle** (`clearing-proof-bundle/2`) packages the snapshot, solver res
 
 > **Warning:** An internally consistent bundle does **not** independently establish that anything executed on a blockchain. Only `EXECUTION_VERIFIED` does.
 
-CLI: `verify-bundle <file>` exits 0 for `EXECUTION_VERIFIED`, 3 for `MATHEMATICALLY_VERIFIED`, 1 otherwise. Flagship bundles for CLRUSD and Circle USDC are in [Downloads](/developers/downloads).
+CLI: `verify-bundle <file>` exits 0 for `EXECUTION_VERIFIED`, 3 for `MATHEMATICALLY_VERIFIED`, 1 otherwise. With `--online`, a settlement older than about a week is looked up in Horizon's full history, because RPC servers forget it. Its events are checked against the fingerprint in the transaction result. This needs the version in the repository; the published `0.1.0-testnet.2` then stops at `MATHEMATICALLY_VERIFIED`. Flagship bundles for CLRUSD and Circle USDC are in [Downloads](/developers/downloads).
 
 ## Trusted contract identity
 

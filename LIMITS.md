@@ -45,7 +45,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - The site and the API run on free plans of Vercel and Cloudflare. The solver was tested with bursts of 60 requests, not with many users for a long time.
 - The API stops some scheduled jobs when the free plan's limits are reached. On 21 to 22 December this happened to 1 of 1,440 jobs on the main API and to 50 of 1,440 on the sandbox. The cause was one call that downloaded a whole ledger. The fix is in this repository.
 - `/v1/health` on the main API reports one recorded difference. It is from 14 December, is resolved, and is kept on purpose.
-- Old transactions disappear from Testnet's servers after about a week, and Testnet itself is reset from time to time. That is why the raw results are saved in `evidence/`.
+- Stellar's RPC servers forget a transaction after about a week. Our checks then use Horizon, which keeps all of them, but the published npm packages cannot do that yet. Testnet itself is reset from time to time. That is why the raw results are saved in `evidence/`.
 
 ## What we got wrong, and corrected
 

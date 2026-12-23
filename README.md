@@ -45,11 +45,14 @@ A pays at most 20. B and C must each receive at least 10. So A pays B 10 and C 1
 
 ## Proof
 
-Every claim, with its transaction or test, and every attack we tried: **[EVIDENCE.md](EVIDENCE.md)**. Check one finished settlement yourself, without our site:
+Every claim, with its transaction or test, and every attack we tried: **[EVIDENCE.md](EVIDENCE.md)**. Check one finished settlement yourself, without our site, from a clone of this repository:
 
 ```bash
-npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
+pnpm install
+pnpm exec tsx packages/cli/src/main.ts verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
 ```
+
+It must print `EXECUTION_VERIFIED`. The published npm version (`0.1.0-testnet.2`) checks the mathematics, but it cannot confirm a settlement that is more than about a week old, because Stellar's RPC servers forget it. The version in this repository then asks Horizon, which keeps everything.
 
 | Contract on Testnet | Address |
 | --- | --- |
