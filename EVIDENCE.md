@@ -89,9 +89,13 @@ Measured in [`fb0e569a…`](https://stellar.expert/explorer/testnet/tx/fb0e569a2
 | Ledger writes | 1,400 bytes | 132,096 bytes |
 | Fee charged | 8.28 XLM (Testnet) | |
 
-**That fee was a one-off cost, not the normal price.** This was the first settlement after the contracts were deployed. When a contract's paid storage time falls below 30 days, the next settlement pays to extend it to 60 days. That rent was 8.27 XLM of the 8.28 XLM charged. A similar charge comes back roughly once a month while the contracts are in use. An earlier version of this page said 9.52 XLM, which was an estimate made before sending.
+**That fee was a one-off cost, not the normal price.** This was the first settlement after the contracts were deployed. When the settlement contract's paid storage time falls below 30 days, the next settlement pays to extend it to 60 days. That rent was 8.27 XLM of the 8.28 XLM charged. A similar charge comes back roughly once a month while the contract is in use.
 
-Nine other settlements were charged between 0.084 and 0.108 XLM. Without rent, all ten cost about 0.004 XLM.
+The verifier, round and test token contracts do not extend themselves. Their storage was paid until about 30 December, so on 23 December it was [extended to 60 days](https://stellar.expert/explorer/testnet/tx/9ceadf5575a982a4d58e9fedd2189f0804b3ebe0edaaf33f77fe0ea36f0ebc8a). No code or state changed. `pnpm exec tsx scripts/private-contracts-lifetime.mts` shows the time left, and `--extend` prepays again.
+
+An earlier version of this page said 9.52 XLM, which was an estimate made before sending.
+
+The nine others below were charged between 0.084 and 0.108 XLM. Without rent, all ten cost about 0.004 XLM. Counted on 23 December, the contract had 55 settlements: apart from the first, they cost 0.084 to 0.120 XLM, with a median of 0.110.
 
 | Settlement | Fee charged (XLM) | Storage rent in it |
 | --- | --- | --- |
@@ -106,7 +110,7 @@ Nine other settlements were charged between 0.084 and 0.108 XLM. Without rent, a
 | [`f179baff…`](https://stellar.expert/explorer/testnet/tx/f179baffe274a2d184ac2a31ea6a3cb98c20313355ed7c7e7a186d8564f0028f) | 0.1078 | 0.1033 |
 | [`f6749f18…`](https://stellar.expert/explorer/testnet/tx/f6749f18a37627bb24afe16b06befe1a4ae7b5bf34f73b7aadf352f6113aaa50) | 0.1078 | 0.1033 |
 
-Check it: `pnpm exec tsx scripts/report-fees.mts`. Testnet deletes old transactions, so the numbers are also saved in `evidence/private-round/fees.json`.
+Check it: `pnpm exec tsx scripts/report-fees.mts` reads all ten again and fails if a number differs. Testnet deletes old transactions, so the numbers are also saved in `evidence/private-round/fees.json`.
 
 ## State of the project before this work
 

@@ -18,3 +18,8 @@ test('the check refuses the numbers that were once published by mistake', () => 
   const wrong = read('../../../README.md').replace('| A owes B | 100 | 80 | 20 |', '| A owes B | 100 | 90 | 10 |');
   assert.notDeepEqual(example(wrong), right);
 });
+test("the README's sentence about the public payments matches the fixture", () => {
+  const net = [0, 1, 2].map((i) => Number(expected.cleared[i]) - Number(expected.cleared[(i + 2) % 3])); // what each party pays (+) or receives (-)
+  assert.deepEqual(net.map(Math.sign), [1, -1, -1]); const says = (md) => md.includes(`So A pays B ${-net[1]} and C ${-net[2]}, and those two payments are all the public sees.`);
+  const md = read('../../../README.md'); assert.ok(says(md)); assert.ok(!says(md.replace('A pays B 10', 'A pays B 90')));
+});
