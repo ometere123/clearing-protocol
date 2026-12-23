@@ -37,7 +37,7 @@ Uses only the live site and public Stellar Testnet. No wallet needed.
 
 ## Private mode: three companies, hidden amounts
 
-Clearing has two modes. **Standard** is described above: amounts are public, for up to 16 companies and 31 debts. **Private** is for exactly three companies in a circle. The public never sees the amounts. The coordinator, whose browser makes the proof, sees all of them.
+Clearing has two modes. **Standard** is described above: amounts are public, for up to 16 companies and 27 debts. **Private** is for exactly three companies in a circle. The public never sees the amounts. The coordinator, whose browser makes the proof, sees all of them.
 
 | Debt | Owed | Cleared | Still open |
 | --- | --- | --- | --- |

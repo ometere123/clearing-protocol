@@ -21,4 +21,4 @@ Plans expire at the latest ledger + 720 (about one hour). A stale plan is reject
 
 **Soroban is authoritative.** D1 mirrors chain events; it never declares settlement confirmed on its own.
 
-> **Testnet:** Settlement capacity is bounded by Soroban's CPU budget. A 12-party ring executed on Testnet (about 32.1M instructions); contract bounds are 256 clearings and 128 participants, and evidence deployments default to (16, 8).
+> **Testnet:** One settlement always holds 16 companies and 27 debts. The deployed contract accepts at most 16 companies and 32 debts, and Stellar's limit on event data is reached first. The largest settlement on Testnet had 12 companies. Measurements: [docs/SCALE.md](https://github.com/ometere123/clearing-protocol/blob/main/docs/SCALE.md).

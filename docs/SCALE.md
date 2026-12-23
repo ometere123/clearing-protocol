@@ -2,53 +2,66 @@
 
 Three different questions have three different answers:
 
-1. **How big a network can the optimizer solve?** 5,000 companies in about 11 seconds. Measured.
-2. **How many companies fit in one settlement on Stellar?** 16 companies and 31 debts. Measured. This is today's real limit.
-3. **How much money would netting save?** It depends on how much of the money flows both ways. In the public payments we replayed, from under 1% to over 60% of a day.
+<!-- answers -->
+1. **How big a network can the optimizer solve?** 5,000 companies in about 12 to 24 seconds, if every debt may be paid in part. Measured.
+2. **How many companies fit in one settlement on Stellar?** 16 companies and 27 debts. Measured. This is today's real limit.
+3. **How much less money would move?** It depends on how much of it flows both ways. In the public payments we replayed, from 0.5% to 46.1% of a day.
+<!-- end -->
 
-The tables are filled in from measured files by `scripts/scale-doc.ts`. CI fails if they differ.
+The tables and the numbers in this list are filled in from measured files by `scripts/scale-doc.ts`. CI fails if they differ.
 
 ## Measured: the optimizer
 
-`pnpm bench:scale` makes random networks with four debts per company, three networks of each size, and solves each one. One company in three can pay only half of what it owes. A separate program, written in another language, checks every result and must refuse the same result changed by one unit. All were accepted, and all changed copies were refused.
+`pnpm bench:scale` makes random networks with four debts per company, three networks of each size, and solves each one. One company in three can pay only half of what it owes. The last row repeats the largest size with every paying company limited like that, which is harder. A separate program, written in another language, checks every result and must refuse the same result changed by one unit. All were accepted, and all changed copies were refused.
 
 <!-- optimizer -->
 | Companies | Debts | Time to solve (middle of 3) | Slowest | Time to check | Peak memory |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 50 | 200 | 0.008 s | 0.013 s | 0.005 s | too short to measure |
-| 500 | 2,000 | 0.062 s | 0.063 s | 0.044 s | 6.2 MB |
-| 2,000 | 8,000 | 1.575 s | 1.636 s | 0.226 s | 18.1 MB |
-| 5,000 | 20,000 | 11.154 s | 11.462 s | 0.826 s | 41.7 MB |
+| 50 | 200 | 0.007 s | 0.011 s | 0.006 s | too short to measure |
+| 500 | 2,000 | 0.076 s | 0.082 s | 0.054 s | 6.2 MB |
+| 2,000 | 8,000 | 1.521 s | 1.643 s | 0.178 s | 18 MB |
+| 5,000 | 20,000 | 11.514 s | 11.682 s | 0.869 s | 41.8 MB |
+| 5,000, every payer limited to half | 20,000 | 24.329 s | 25.271 s | 0.589 s | 41.3 MB |
 <!-- end -->
 
 <!-- machine -->
 Machine: Intel(R) Xeon(R) Processor @ 2.10GHz, 16 GB of memory, linux 6.18.44-fc-v5705. The solver uses one core. Measured on 2026-12-23.
 <!-- end -->
 
+**Every debt in these networks may be paid in part.** A debt marked "all or nothing" is much harder. Up to eight of them in one network are solved with proof. With more, the optimizer gives a possible plan but no proof that it is the best one, and Clearing never settles such a plan.
+
 These are made-up networks, not real companies. This is the native program; the hosted API runs the same code as WebAssembly, accepts at most 256 KB per request, and was measured up to 50 companies and 125 debts ([performance notes](PERFORMANCE.md)). A network of 5,000 companies can be solved, but it **cannot be settled** in one transaction today.
 
 ## Measured: one settlement on Stellar
 
-`pnpm bench:chain` settles networks of growing size with the real contract. It uses a local Stellar network with raised limits, because Testnet refuses the biggest ones, and compares each with the limits read from Testnet. On Testnet itself the largest settlement we made had 12 companies and 13 debts ([evidence](../evidence/testnet/scenarios-merged.json)). Its 58,884 bytes are exactly what the size formula in `packages/stellar/src/plan.ts` gives.
+`pnpm bench:chain` settles networks of growing size with the real contract, each one twice on local Stellar networks. The first network has raised limits, so that even the biggest ones can be measured. The second has all of Testnet's own limits. "Fits Testnet" means that the settlement really went through on the second one. On Testnet itself the largest settlement we made had 12 companies and 13 debts ([evidence](../evidence/testnet/scenarios-merged.json)).
 
 <!-- chain -->
-| Companies | Debts | Transaction size, bytes (limit 132,096) | Of the limit | Instructions, millions (limit 400) | Entries written (limit 200) | Fits Testnet |
+| Companies | Debts | Event data, bytes (limit 16,384) | Transaction size, bytes (limit 132,096) | Instructions, millions (limit 400) | Entries written (limit 200) | Fits Testnet |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3 | 6 | 9,952 | 7.5% | 8.4 | 12 | yes |
-| 8 | 16 | 41,420 | 31.4% | 26.7 | 33 | yes |
-| 12 | 24 | 80,548 | 61.0% | 45.2 | 49 | yes |
-| 16 | 16 | 94,924 | 71.9% | 49.9 | 49 | yes |
-| 16 | 24 | 113,804 | 86.2% | 58.7 | 57 | yes |
-| 16 | 28 | 123,244 | 93.3% | 63.5 | 61 | yes |
-| 16 | 30 | 127,964 | 96.9% | 65.8 | 63 | yes |
-| 16 | 31 | 130,324 | 98.7% | 67.0 | 64 | yes |
-| 16 | 32 | 132,684 | 100.4% | 68.2 | 65 | **no** |
-| 20 | 40 | 197,324 | 149.4% | 94.7 | 81 | **no** |
+| 3 | 6 | 2,644 | 9,952 | 8.4 | 12 | yes |
+| 8 | 16 | 8,780 | 41,420 | 26.7 | 33 | yes |
+| 12 | 24 | 12,724 | 80,548 | 45.2 | 49 | yes |
+| 13 | 26 | 14,380 | 92,520 | 50.8 | 53 | yes |
+| 14 | 28 | 15,500 | 105,116 | 56.4 | 57 | yes |
+| 15 | 29 | 16,328 | 116,276 | 61.0 | 60 | yes |
+| 15 | 30 | 16,084 | 118,336 | 61.9 | 61 | yes |
+| 16 | 16 | 13,068 | 94,924 | 49.9 | 49 | yes |
+| 16 | 27 | 16,280 | 120,884 | 62.1 | 60 | yes |
+| 16 | 28 | 16,572 | 123,244 | 63.4 | 61 | **no** |
+| 16 | 31 | 17,448 | 130,324 | 67.0 | 64 | **no** |
+| 16 | 32 | 17,740 | 132,684 | 68.2 | 65 | **no** |
+| 20 | 40 | 22,220 | 197,324 | 94.7 | 81 | **no** |
 <!-- end -->
 
-**Why it stops at 16 companies.** Every company signs the full plan: every debt, every company and every payment. So the transaction holds one copy of the plan for each company, plus one. More companies means more copies, and each copy is longer. The transaction is full long before Stellar's other limits are reached.
+**Why it stops there.** Two limits are close together:
 
-The contract accepts 32 debts, but with 16 companies the 32nd debt makes the transaction 588 bytes too big. The API now refuses such a plan before anyone is asked to sign.
+- **Event data.** The contract writes an event for every debt, and every payment writes two. Stellar allows 16,384 bytes of events in one transaction. With 16 companies, of which 15 pay, this limit is reached first, after 27 debts.
+- **Transaction size.** Every company signs the full plan: every debt, every company and every payment. So the transaction holds one copy of the plan for each company, plus one.
+
+The contract itself accepts at most 16 companies and 32 debts. When fewer companies have to pay, there are fewer events, and up to 32 debts can fit. The API works out both sizes and refuses a plan that is too big before anyone is asked to sign. Its formulas are in `packages/stellar/src/plan.ts` and equal every measurement above to the byte.
+
+An earlier version of this document said 31 debts. That was wrong: we had not measured event data.
 
 A **Private** round is always exactly 3 companies in a circle. Its circuit is built for that shape.
 
@@ -59,17 +72,22 @@ A **Private** round is always exactly 3 companies in a circle. Its circuit is bu
 This estimate uses the measured size of each part. It has not been tested, and the real design may need more room.
 
 <!-- hash -->
-| Companies | Debts | Signing the full plan, bytes | Signing a hash, bytes | Entries written (limit 200) |
+| Companies | Debts | Signing the full plan, bytes | Signing a hash, bytes | Event data, bytes (limit 16,384) |
 | --- | ---: | ---: | ---: | ---: |
-| 16 | 32 | 132,684 | 23,820 | 65 |
-| 24 | 48 | 274,636 | 35,308 | 97 |
-| 32 | 64 | 467,276 | 46,796 | 129 |
-| 40 | 80 | 710,604 | 58,284 | 161 |
-| 49 | 98 | 1,044,936 | 71,208 | 197 |
-| 50 | 100 | 1,086,044 | 72,644 | 201 |
+| 14 | 28 | 105,116 | 20,948 | 15,500 |
+| 16 | 32 | 132,684 | 23,820 | 17,740 |
+| 24 | 48 | 274,636 | 35,308 | 26,700 |
+| 32 | 64 | 467,276 | 46,796 | 35,660 |
+| 40 | 80 | 710,604 | 58,284 | 44,620 |
 <!-- end -->
 
-If that holds, the next limit is the number of ledger entries one transaction may write. That would allow about 49 companies with two debts each.
+**So signing a hash is not enough by itself.** It makes the transaction much smaller, but it does not change the event data, which is already the first limit.
+
+<!-- hash_limit -->
+With two debts for each company, the event data is full at 14 companies. With one debt for each, at 20.
+<!-- end -->
+
+To settle for more companies, the contract would also have to write fewer or shorter events. That is a new contract. We have not designed it yet.
 
 A larger network would have to be split into several settlements. Splitting loses the savings from debt circles that cross the groups. We have not measured how much.
 
@@ -78,7 +96,7 @@ A larger network would have to be split into several settlements. Splitting lose
 **These are payments that already happened, not confirmed debts.** Nobody agreed to net them. The replay asks one question: if each day's payments between known institutions had been netted, how much less USDC would have moved? It assumes every company could pay its share, because their balances and rules are not public.
 
 <!-- flow_source -->
-2,758 payments, 2026-12-16 and the 6 days after it, from 352 public accounts of 146 institutions. Every account was read completely.
+2,758 payments, 2026-12-16 and the 6 days after it, from 352 public accounts under 146 names. Each of these accounts was read completely.
 <!-- end -->
 
 <!-- flow -->
@@ -96,9 +114,15 @@ A larger network would have to be split into several settlements. Splitting lose
 
 Read this table with care:
 
+- This shows what netting could save, not what one Clearing settlement can do today. Most of these days would need several settlements, or the payments would first have to be added up.
 - About 93% of the money is between Binance and Circle, the company that issues USDC. That is probably USDC being bought and redeemed, not companies paying each other for goods or services.
 - For the whole week, netting only that pair already gives almost all of the saving. Clearing adds about 0.1 percentage points to it.
 - On some days the money flowed one way, and netting saved almost nothing.
+- The names come from the public directory of StellarExpert. Some companies have more than one name there, and some names are services rather than institutions. Accounts that the directory does not name, and smart contract accounts, are not included.
+
+<!-- one_settlement -->
+On a single day there were 258 to 482 payments. One settlement holds 27 debts for certain. Added up first, so that all payments from one institution to another become one debt, a day has 10 to 13 debts and the whole week has 21.
+<!-- end -->
 
 Without the issuer, the sample is small but closer to companies paying each other:
 

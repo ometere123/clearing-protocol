@@ -4,7 +4,7 @@ import { z } from "zod";
 import { intentRepo, chainReader, randomId, ConflictError, type IntentRepo } from "@clearing/db";
 import { parseSnapshot, snapshotHash, SchemaError, deadlineWeight, referenceDay, type Snapshot } from "@clearing-stellar/schema";
 import { verifyResult } from "@clearing-stellar/verifier";
-import { buildPlan, MAX_TRANSACTION_BYTES, settlementBytes } from "@clearing-stellar/soroban";
+import { buildPlan, debtsThatFit, settlementTooBig } from "@clearing-stellar/soroban";
 import { ApiError } from "./errors";
 import type { AppEnv } from "./env";
 import { getChain } from "./hooks";
@@ -401,8 +401,8 @@ export function createApp() {
       const latest = ok ? await c.var.chain.latestLedger() : 0;
       const built = ok ? buildPlan({ snapshot, result, contractId: c.env.CLEARING_CONTRACT_ID, token: c.env.SETTLEMENT_TOKEN_ID, expiresLedger: latest + 720 }) : null;
       if (built) {
-        const companies = built.plan.participants.length, debts = built.plan.clearings.length, bytes = settlementBytes(companies, debts, built.transfers.length);
-        if (bytes > MAX_TRANSACTION_BYTES) throw new ApiError("INFEASIBLE", `This plan is too big for one Stellar transaction: ${companies} companies and ${debts} debts. Choose fewer debts.`, { companies, debts, bytes, max_bytes: MAX_TRANSACTION_BYTES });
+        const companies = built.plan.participants.length, debts = built.plan.clearings.length, payments = built.transfers.length, why = settlementTooBig(companies, debts, payments);
+        if (why) throw new ApiError("INFEASIBLE", `This plan is too big for one Stellar transaction: ${companies} companies and ${debts} debts. Choose fewer debts. ${debtsThatFit(16)} debts between 16 companies always fit.`, { companies, debts, payments, limit: why });
       }
       const id = await repo.createProposal({ snapshot_id: snap.id, solve_status: result.status, result_json: resultJson, created_by: address, status: "SOLVED", verified_ok: verdict.verified });
       if (!built) {

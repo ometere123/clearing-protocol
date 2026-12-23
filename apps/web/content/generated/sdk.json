@@ -1314,6 +1314,12 @@
           "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }, trusted?: readonly TrustAnchor[], codeHashOf?: ((contractId: string, rpcUrl: string) => Promise<string>) | undefined): Promise<BundleVerdict>"
         },
         {
+          "name": "CONTRACT_LIMITS",
+          "kind": "const",
+          "doc": "What the deployed contract was set up to accept in one settlement.",
+          "signature": ""
+        },
+        {
           "name": "ContractCallError",
           "kind": "class",
           "doc": "",
@@ -1325,6 +1331,12 @@
           "kind": "type",
           "doc": "",
           "signature": ""
+        },
+        {
+          "name": "debtsThatFit",
+          "kind": "function",
+          "doc": "How many debts always fit with this many companies, however many of them have to pay.",
+          "signature": "(companies: number): number"
         },
         {
           "name": "decodeEvents",
@@ -1500,6 +1512,12 @@
           "name": "MAX_AUTH_HORIZON_LEDGERS",
           "kind": "const",
           "doc": "Upper bound on how far in the future a signature may stay valid (≈ one day of 5-second ledgers).",
+          "signature": ""
+        },
+        {
+          "name": "MAX_EVENT_BYTES",
+          "kind": "const",
+          "doc": "The most event data one Testnet transaction may produce, in bytes (`tx_max_contract_events_size_bytes`, read on 23 December 2026).",
           "signature": ""
         },
         {
@@ -1861,8 +1879,20 @@
         {
           "name": "settlementBytes",
           "kind": "function",
-          "doc": "The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the\nsize grows with companies times debts. `payments` defaults to the most there can be. Equal to the byte to the settlements measured in\n`benchmarks/settlement-size.json`. A smart account's own signature can add to it.",
+          "doc": "The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the\nsize grows with companies times debts. `payments` defaults to the most there can be. Equal to the byte to the settlements measured in\n`benchmarks/settlement-size.json`. A token code of up to four letters, such as USDC, takes 8 bytes less per company. A smart account's own signature can add to it.",
           "signature": "(companies: number, debts: number, payments?: number): number"
+        },
+        {
+          "name": "settlementEventBytes",
+          "kind": "function",
+          "doc": "The event data a settlement produces, in bytes: one event for every debt, two for every payment, and one for the receipt. Equal to the byte to the\nsame measurements. Stellar checks this only when the transaction runs, after everyone has signed, so it must be checked before.",
+          "signature": "(debts: number, payments: number): number"
+        },
+        {
+          "name": "settlementTooBig",
+          "kind": "function",
+          "doc": "Why a settlement cannot fit one Testnet transaction, or null when it can. `payments` defaults to the most there can be.",
+          "signature": "(companies: number, debts: number, payments?: number): \"companies\" | \"debts\" | \"transaction\" | \"events\" | null"
         },
         {
           "name": "struct",

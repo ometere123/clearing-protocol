@@ -8,6 +8,7 @@
       "2026-12-16": {
         "payments": 427,
         "institutions": 7,
+        "debts_if_added_up": 12,
         "paid_separately_usdc": "124924390.3167924",
         "netting_pairs_only_usdc": "99383341.3094044",
         "pairs_only_saves_percent": 20.445,
@@ -18,6 +19,7 @@
       "2026-12-17": {
         "payments": 443,
         "institutions": 7,
+        "debts_if_added_up": 10,
         "paid_separately_usdc": "27200241.1338061",
         "netting_pairs_only_usdc": "27199571.1114953",
         "pairs_only_saves_percent": 0.002,
@@ -28,6 +30,7 @@
       "2026-12-18": {
         "payments": 482,
         "institutions": 8,
+        "debts_if_added_up": 10,
         "paid_separately_usdc": "30008277.0592649",
         "netting_pairs_only_usdc": "30006645.0753431",
         "pairs_only_saves_percent": 0.005,
@@ -38,6 +41,7 @@
       "2026-12-19": {
         "payments": 258,
         "institutions": 9,
+        "debts_if_added_up": 11,
         "paid_separately_usdc": "3042867.8179767",
         "netting_pairs_only_usdc": "3041204.9792575",
         "pairs_only_saves_percent": 0.054,
@@ -48,6 +52,7 @@
       "2026-12-20": {
         "payments": 342,
         "institutions": 7,
+        "debts_if_added_up": 10,
         "paid_separately_usdc": "8573.0210207",
         "netting_pairs_only_usdc": "7758.8634479",
         "pairs_only_saves_percent": 9.496,
@@ -58,6 +63,7 @@
       "2026-12-21": {
         "payments": 438,
         "institutions": 8,
+        "debts_if_added_up": 12,
         "paid_separately_usdc": "24176422.2102797",
         "netting_pairs_only_usdc": "24172778.6480277",
         "pairs_only_saves_percent": 0.015,
@@ -68,6 +74,7 @@
       "2026-12-22": {
         "payments": 368,
         "institutions": 8,
+        "debts_if_added_up": 13,
         "paid_separately_usdc": "11790132.0644063",
         "netting_pairs_only_usdc": "11788694.3880525",
         "pairs_only_saves_percent": 0.012,
@@ -79,6 +86,7 @@
     "whole_period": {
       "payments": 2758,
       "institutions": 12,
+      "debts_if_added_up": 21,
       "paid_separately_usdc": "221150903.6235468",
       "netting_pairs_only_usdc": "30850264.2211788",
       "pairs_only_saves_percent": 86.05,
@@ -92,6 +100,7 @@
       "2026-12-16": {
         "payments": 17,
         "institutions": 5,
+        "debts_if_added_up": 7,
         "paid_separately_usdc": "33551.9107307",
         "netting_pairs_only_usdc": "31912.0033427",
         "pairs_only_saves_percent": 4.887,
@@ -102,6 +111,7 @@
       "2026-12-17": {
         "payments": 33,
         "institutions": 6,
+        "debts_if_added_up": 6,
         "paid_separately_usdc": "219972.3926507",
         "netting_pairs_only_usdc": "219972.3926507",
         "pairs_only_saves_percent": 0,
@@ -112,6 +122,7 @@
       "2026-12-18": {
         "payments": 18,
         "institutions": 7,
+        "debts_if_added_up": 6,
         "paid_separately_usdc": "43674.2654593",
         "netting_pairs_only_usdc": "43324.1491487",
         "pairs_only_saves_percent": 0.801,
@@ -122,6 +133,7 @@
       "2026-12-19": {
         "payments": 18,
         "institutions": 8,
+        "debts_if_added_up": 8,
         "paid_separately_usdc": "41115.0288907",
         "netting_pairs_only_usdc": "39671.8083435",
         "pairs_only_saves_percent": 3.51,
@@ -132,6 +144,7 @@
       "2026-12-20": {
         "payments": 15,
         "institutions": 6,
+        "debts_if_added_up": 7,
         "paid_separately_usdc": "6251.4609257",
         "netting_pairs_only_usdc": "5493.2835429",
         "pairs_only_saves_percent": 12.128,
@@ -142,6 +155,7 @@
       "2026-12-21": {
         "payments": 15,
         "institutions": 6,
+        "debts_if_added_up": 7,
         "paid_separately_usdc": "16395.1459787",
         "netting_pairs_only_usdc": "13032.0123287",
         "pairs_only_saves_percent": 20.512,
@@ -152,6 +166,7 @@
       "2026-12-22": {
         "payments": 16,
         "institutions": 6,
+        "debts_if_added_up": 7,
         "paid_separately_usdc": "23059.0033643",
         "netting_pairs_only_usdc": "22150.7490945",
         "pairs_only_saves_percent": 3.938,
@@ -163,6 +178,7 @@
     "whole_period": {
       "payments": 132,
       "institutions": 10,
+      "debts_if_added_up": 15,
       "paid_separately_usdc": "384019.2080001",
       "netting_pairs_only_usdc": "307062.7256321",
       "pairs_only_saves_percent": 20.039,

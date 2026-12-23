@@ -22,6 +22,8 @@ export interface Saved {
   proposal?: Proposal; signed: Record<string, string>; transaction?: string;
   /** When this browser last sent the settlement, while its outcome is not known. */
   sentAt?: number;
+  /** A party here approved a settlement, so whoever holds that approval may send it. Stays true when a newer request replaces the signatures. */
+  approved?: boolean;
 }
 const key = (roundId: string) => `clearing.private-round.${roundId}`;
 const LAST = "clearing.private-round.last";

@@ -5,10 +5,11 @@ import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { parseObligationCsv } from "@clearing-stellar/sdk/src/csv";
 import { api } from "@/lib/api";
 import { DelegateActions } from "@/components/DelegateActions";
+import { forget, mayStillLand, pending } from "@/lib/pending";
 import { useSession } from "@/components/Session";
 import { Amount, Dialog, DataTable, Empty, Notice, PageHeader, Panel, Pill, Stat, useAsset, type Col, type Note } from "@/components/app/ui";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
-import { acceptObligation, cancelObligation, disputeObligation, obligationIdFor, parseUnits, payDirect, registerObligation, rejectObligation, readObligation, hashFile } from "@/lib/tx";
+import { acceptObligation, cancelObligation, disputeObligation, obligationIdFor, parseUnits, payDirect, payKey, registerObligation, rejectObligation, readObligation, hashFile } from "@/lib/tx";
 import { PRIORITY_RULE, priorityToday } from "@/lib/priority";
 import { JOINT_LABEL, jointFor, signJoint, startJoint, type JointKind } from "@/lib/joint";
 
@@ -70,7 +71,7 @@ export default function Obligations() {
     <DelegateActions />
     <RegisterDialog open={dlg === "register"} onClose={() => setDlg(null)} me={me} onDone={(t, oid) => { setNote({ ok: true, text: t }); if (oid) void refreshOne(oid); setTimeout(load, 6000); }} />
     <CsvDialog open={dlg === "csv"} onClose={() => setDlg(null)} me={me} onDone={() => setTimeout(load, 6000)} />
-    <DetailDialog o={detail} me={me} v={detail ? view(detail) : null} code={code} onClose={() => setDetail(null)} onChanged={(id, t) => { setNote({ ok: true, text: t }); void refreshOne(id); [3000, 8000].forEach((ms) => setTimeout(() => void refreshOne(id), ms)); setTimeout(load, 6000); }} />
+    <DetailDialog o={detail} me={me} v={detail ? view(detail) : null} code={code} onSeen={(id) => { void refreshOne(id); load(); }} onClose={() => setDetail(null)} onChanged={(id, t) => { setNote({ ok: true, text: t }); void refreshOne(id); [3000, 8000].forEach((ms) => setTimeout(() => void refreshOne(id), ms)); setTimeout(load, 6000); }} />
   </>);
 }
 
@@ -146,12 +147,23 @@ function CsvDialog({ open, onClose, me, onDone }: { open: boolean; onClose: () =
     </Dialog>);
 }
 
-function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; me: string; v: { state: string; version: number; remaining: string } | null; code: string; onClose: () => void; onChanged: (id: string, text: string) => void }) {
+function DetailDialog({ o, me, v, code, onClose, onChanged, onSeen }: { onSeen: (id: string) => void; o: Row | null; me: string; v: { state: string; version: number; remaining: string } | null; code: string; onClose: () => void; onChanged: (id: string, text: string) => void }) {
   const [hist, setHist] = useState<any[] | null>(null); const [joint, setJoint] = useState<any[] | null>(null); const [busy, setBusy] = useState<string | null>(null); const [err, setErr] = useState<Problem | null>(null); const [pay, setPay] = useState("");
   // The debtor agrees to what the chain says, so that is what this dialog shows.
   const [chain, setChain] = useState<any>(null); const [chainErr, setChainErr] = useState(false);
   const id = o?.id;
   const shown = useRef(id); shown.current = id; // an answer for an invoice that is no longer open is ignored
+  // A payment without an answer may still go through. Until the invoice on Stellar changes, or the payment can no longer arrive, do not offer to pay again.
+  const [unpaid, setUnpaid] = useState(false); const [paid, setPaid] = useState<string | null>(null);
+  const look = useCallback(async () => {
+    if (!id) return; const key = payKey(id); const sent = pending(key); setUnpaid(sent !== null); if (!sent) return;
+    const late = !mayStillLand(key); const now = await readObligation(id).catch(() => null); if (!now || shown.current !== id) return;
+    if (Number(now.version) !== Number(sent.note)) { forget(key); setErr(null); setPaid("This invoice changed on Stellar after your payment. Look at what is still owed before you pay again."); }
+    else if (late) { forget(key); setErr(null); setPaid("The earlier payment did not go through, and it no longer can. No money moved in it."); }
+    else return;
+    setUnpaid(false); setPay(""); onSeen(id);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPaid(null); setUnpaid(false); void look(); const t = setInterval(() => void look(), 5000); return () => clearInterval(t); }, [look]);
   const readChain = useCallback(() => { if (!id) return; setChainErr(false); readObligation(id).then((x) => { if (shown.current === id) setChain({ id, ...x }); }, () => { if (shown.current === id) setChainErr(true); }); }, [id]);
   useEffect(() => { setChain(null); setChainErr(false); readChain(); }, [readChain]);
   const reload = useCallback(() => { if (!id) return; api("GET", `/v1/obligations/${id}/history`).then((r) => setHist(r.events), () => { setHist([]); setErr({ code: "HISTORY", what: "The history of this invoice could not be loaded.", money: "none", next: "Close this and open it again in a minute." }); }); jointFor(id).then(setJoint, () => setJoint([])); }, [id]);
@@ -159,7 +171,7 @@ function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; m
   useEffect(() => { if (!joint?.some((j) => ["COLLECTING", "SUBMITTED"].includes(j.status))) return; const t = setInterval(reload, 6000); return () => clearInterval(t); }, [joint, reload]);
   if (!o || !v) return <Dialog open={false} onClose={onClose} title=""><span /></Dialog>;
   const isD = o.debtor === me, isC = o.creditor === me; const discharged = BigInt(o.original_amount) - BigInt(v.remaining);
-  const act = async (key: string, fn: () => Promise<{ hash: string }>, done: string) => { setBusy(key); setErr(null); try { const r = await fn(); onChanged(o.id, `${done} Transaction ${shortHash(r.hash)}.`); reload(); } catch (e: any) { setErr(problemOf(e)); } finally { setBusy(null); } };
+  const act = async (key: string, fn: () => Promise<{ hash: string }>, done: string) => { setBusy(key); setErr(null); try { const r = await fn(); onChanged(o.id, `${done} Transaction ${shortHash(r.hash)}.`); reload(); } catch (e: any) { setErr(problemOf(e)); } finally { setBusy(null); void look(); } };
   const startJ = (kind: JointKind) => act("j" + kind, async () => { const a = await startJoint(kind, o.id); if (a.my_request) await signJoint(a, me); return { hash: a.id }; }, `${JOINT_LABEL[kind]} started: your authorisation is signed; the counterparty must now sign theirs.`);
   const open = joint?.find((j) => j.status === "COLLECTING");
   const read = chain?.id === o.id ? chain : null; const today = read ? priorityToday({ priority: Number(read.priority), due: read.due }) : null;
@@ -188,7 +200,9 @@ function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; m
         {v.state === "Disputed" && !open && <button className="btn btn-primary" disabled={!!busy} onClick={() => void startJ("resolve_dispute")}>{JOINT_LABEL.resolve_dispute}</button>}
       </div>
       {v.state === "Accepted" && isD && <form className="row" onSubmit={(e) => { e.preventDefault(); void act("p", () => payDirect(me, o.id, v.version, parseUnits(pay)), "Direct payment recorded; the outstanding amount and version were updated on-chain."); }}>
-        <label className="field" style={{ minWidth: 200 }}>Pay directly ({code})<input inputMode="decimal" value={pay} onChange={(e) => setPay(e.target.value)} placeholder="Amount ≤ outstanding" /></label><button className="btn" type="submit" disabled={!!busy || !pay} style={{ alignSelf: "end" }}>Pay directly</button></form>}
+        <label className="field" style={{ minWidth: 200 }}>Pay directly ({code})<input inputMode="decimal" value={pay} onChange={(e) => setPay(e.target.value)} placeholder="Amount ≤ outstanding" /></label><button className="btn" type="submit" disabled={!!busy || !pay || unpaid} style={{ alignSelf: "end" }}>Pay directly</button></form>}
+      {unpaid && !err && <div className="banner warn" role="status">A payment for this invoice has no answer yet and may still go through. You cannot pay again until that is clear, at most three minutes after it was sent.</div>}
+      {paid && !unpaid && <div className="banner ok" role="status">{paid}</div>}
       {["Accepted", "Disputed"].includes(v.state) && <p className="label">Cancelling an accepted or disputed obligation, and resolving a dispute, need the authorisation of <b>both</b> parties. Each signs in their own wallet; the single transaction is submitted once both have signed.</p>}
       <div><h3 className="h3" style={{ marginBottom: 8 }}>History</h3>
         {!hist ? <div className="ws-skel"><i /><i /></div> : hist.length === 0 ? <p className="label">No indexed events yet.</p> :

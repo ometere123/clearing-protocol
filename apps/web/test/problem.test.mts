@@ -7,7 +7,8 @@ import { API_NEXT, MONEY, Trouble, WALLET_NEXT, problemOf } from "../lib/problem
 import { ApiFailure, api } from "../lib/api.ts";
 import { WalletError } from "../lib/wallet.ts";
 import { moneyIfUnanswered, obligationIdFor, prepare, readObligation, refusal, sendAndWait } from "../lib/tx.ts";
-import { loadBalances, quoteDex, submit } from "../lib/funding.ts";
+import { friendbot, loadBalances, quoteDex, submit } from "../lib/funding.ts";
+import { LANDS_WITHIN, assertNoneOpen, mayStillLand, noted, pending, remember } from "../lib/pending.ts";
 import { accountOf, server, trustedLatestLedger } from "../lib/trust.ts";
 import { ChainError } from "../features/private-round/lib/chain.ts";
 import { RoundError, explain, moneyIn, type Deployment } from "../features/private-round/lib/round.ts";
@@ -77,4 +78,17 @@ test("errors made for one place keep their own advice", () => { const p = new Tr
 test("the recorded round matches the commitments the chain stored", () => {
   assert.ok(isSettledRecord(recorded.view, recorded.own)); assert.deepEqual([recorded.totals.owed, recorded.totals.cleared, recorded.totals.open], [240n, 210n, 30n]);
   const changed = structuredClone(recorded.own); changed[0]!.remaining.amount += 1n; assert.ok(!isSettledRecord(recorded.view, changed));
+});
+
+test("what was sent without an answer is remembered, and nothing new starts until it can no longer arrive", async () => {
+  const lost = () => new Trouble("TX_UNKNOWN", "No answer.", "Wait.", "unknown");
+  await assert.rejects(noted("pay.a", "3", async () => { assert.ok(mayStillLand("pay.a"), "noted before it is sent"); throw lost(); })); assert.equal(pending("pay.a")?.note, "3");
+  const stop = await Promise.resolve().then(() => assertNoneOpen("pay.a")).then(() => null, (e) => problemOf(e)); assert.equal(stop?.code, "STILL_OPEN"); assert.equal(stop?.money, "unknown"); complete(stop!);
+  assert.doesNotThrow(() => assertNoneOpen("pay.b")); remember("pay.a", "3", Date.now() - LANDS_WITHIN - 1); assert.doesNotThrow(() => assertNoneOpen("pay.a")); assert.ok(LANDS_WITHIN > 120_000);
+  assert.equal(await noted("pay.c", undefined, async () => 7), 7); assert.equal(pending("pay.c"), null); await assert.rejects(noted("pay.c", undefined, async () => { throw new Trouble("TX_FAILED", "It failed.", "Reload."); })); assert.equal(pending("pay.c"), null);
+});
+test("a faucet that does not answer may have funded the account", async () => {
+  const real = globalThis.fetch; const said = async (f: typeof fetch) => { globalThis.fetch = f; try { return await friendbot("GA").then(() => null, problemOf); } finally { globalThis.fetch = real; } };
+  for (const f of [async () => { throw new TypeError("Failed to fetch"); }, async () => new Response("", { status: 504 })] as (typeof fetch)[]) { const p = (await said(f))!; assert.equal(p.money, "unknown"); complete(p); }
+  assert.equal((await said((async () => new Response("", { status: 429 })) as typeof fetch))!.money, "none"); assert.equal(await said((async () => new Response("already funded", { status: 400 })) as typeof fetch), null);
 });

@@ -101,9 +101,12 @@ Acceptance tests:
 
 ### Results (23 Dec)
 
-- Optimizer, one core of an Intel Xeon at 2.10 GHz: 5,000 companies and 20,000 debts in 11.15 s (median of three), 41.7 MB. All results accepted by the separate checker; all changed copies refused.
-- One settlement holds 16 companies and 31 debts (130,324 of 132,096 bytes). 16 and 32 does not fit (132,684). The product said 32 before; it now says 31, and the API refuses a plan that is too big before anyone signs.
+- Optimizer, one core of an Intel Xeon at 2.10 GHz: 5,000 companies and 20,000 debts in 11.5 s (median of three), or 24.3 s when every paying company is limited to half. 42 MB. All results accepted by the separate checker; all changed copies refused. Every debt in these networks may be paid in part.
+- **One settlement always holds 16 companies and 27 debts.** We said 32, then 31. Both were wrong. The fourth fresh reviewer found a limit we had not measured: event data, 16,384 bytes. `pnpm bench:chain` now settles every size a second time on a network with all of Testnet's limits, so Stellar decides what fits. The API refuses a plan that is too big, or that the contract would not accept, before anyone signs.
+- Signing a hash of the plan would not allow more companies by itself, because the event data stays the same. The estimate of 49 companies was wrong and is gone. This matters for v2 part B: the contract must also write fewer events.
 - A week of public USDC payments (16 to 22 Dec 2026): 2,758 payments between 12 institutions, 221,150,904 USDC. Netted per day, Clearing saves 0.5% to 46.1%. Over the whole week 86.1%, but netting pairs alone gives 86.05%. These are payments, not confirmed debts.
+- The same reviewer found seven more money messages that could be wrong. The serious ones: "No money moved" could stay on the screen after a settlement went through; a direct payment could be called unpaid although it may have arrived; and a purchase on the Testnet exchange could be sent twice. All fixed. `apps/web/lib/pending.ts` remembers what was sent without an answer, also after a reload. `qa/settlement-truth.ts` has eight new scenes for this, and `qa/private-round-wallets.cjs` one.
+- Hosted CI on `1712749`: nine of ten jobs. `private-round-testnet` failed once with "Account … does not exist on Testnet" for an account that had just been created. Same cause as before: one Testnet server was a ledger behind the other. The page now remembers in which ledger it saw the account. The unit test for this fails without the fix.
 
 ## Phase 5: savings report
 
@@ -114,6 +117,12 @@ Acceptance tests, written before the page:
 3. When Clearing saves no more than netting pairs, or nothing cancels, or the saving is under 5%, the page and the report say so.
 4. `apps/web/qa/savings.cjs`: after loading, the page works without any network, no request carries anything from the file, nothing is stored, and a leak made on purpose is noticed. At 390, 768 and 1280 px.
 
+### Results (23 Dec)
+
+- All four pass. A reviewer planted 27 faults and the first tests missed 15 of them, mostly in the report. One network worked out by hand now covers them: 17 of 17 planted faults are caught.
+
 ## Needed from the owner later
 
-- Phase 6: Circle Testnet USDC for one live Standard settlement. The exact address and amount will be given then. Nothing to fund yet.
+- Nothing to fund. The live Standard settlement needs Testnet USDC, and our throwaway wallets can buy it with free Testnet XLM (100 USDC for about 48 XLM on 23 December).
+- Phase 6: connect the Vercel project to this repository (`docs/RELEASE_RUNBOOK.md`, section 3), then say yes to one deployment.
+- A yes or no to deploying the Worker fix, sandbox first.

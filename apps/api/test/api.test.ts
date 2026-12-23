@@ -290,14 +290,18 @@ describe("full settlement flow against a deterministic chain", () => {
     expect((await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`)).json.proposal.status).toBe("READY");
   });
 
-  it("a plan too big for one Stellar transaction is refused before anyone signs; one debt fewer is planned", async () => {
+  it("a plan too big for one Stellar transaction is refused before anyone signs; 27 debts between 16 companies are planned", async () => {
     const people = Array.from({ length: 16 }, () => Keypair.random()); for (const k of people) chain.addParty(k.publicKey(), 1000n);
     const ids = Array.from({ length: 32 }, (_, i) => id(500 + i)); ids.forEach((x, i) => chain.addObligation({ id: x, debtor: people[i % 16]!.publicKey(), creditor: people[(i + (i < 16 ? 1 : 2)) % 16]!.publicKey(), amount: String(100 + i) }));
     const owner = new Client(people[0]!); await owner.login(); const org = (await owner.req("POST", "/v1/orgs", { name: "Sixteen" })).json.id;
     const propose = async (obligation_ids: string[]) => { const snap = await owner.req("POST", `/v1/orgs/${org}/snapshots`, { obligation_ids }); expect(snap.status, JSON.stringify(snap.json)).toBe(201); return owner.req("POST", `/v1/orgs/${org}/proposals`, { snapshot_id: snap.json.id }); };
     const big = await propose(ids); expect(big.status).toBe(422); expect(big.json.error.code).toBe("INFEASIBLE"); expect(big.json.error.message).toMatch(/too big for one Stellar transaction: 16 companies and 32 debts/);
     expect((await owner.req("GET", `/v1/orgs/${org}/proposals`)).json.proposals).toHaveLength(0);
-    const fits = await propose(ids.slice(0, 31)); expect(fits.status, JSON.stringify(fits.json)).toBe(201); expect(fits.json.planned).toBe(true); expect(fits.json.participants).toHaveLength(16);
+    // 28 debts between 16 companies would pass the trial run and fail on Stellar after everyone signed: too much event data.
+    const events = await propose(ids.slice(0, 28)); expect(events.status).toBe(422); expect(events.json.error).toMatchObject({ code: "INFEASIBLE", details: { companies: 16, debts: 28, limit: "events" } }); expect(events.json.error.message).toMatch(/27 debts between 16 companies always fit/);
+    const fits = await propose(ids.slice(0, 27)); expect(fits.status, JSON.stringify(fits.json)).toBe(201); expect(fits.json.planned).toBe(true); expect(fits.json.participants).toHaveLength(16);
+    const more = Array.from({ length: 40 }, (_, i) => id(700 + i)); more.forEach((x, i) => chain.addObligation({ id: x, debtor: people[i % 6]!.publicKey(), creditor: people[(i + 1 + (i % 5)) % 6]!.publicKey(), amount: String(100 + i) }));
+    const deployed = await propose(more); expect(deployed.status).toBe(422); expect(deployed.json.error.details.limit).toBe("debts");
   });
 
   it("a submit request that is refused says in plain words why, and whether the settlement was already sent", async () => {

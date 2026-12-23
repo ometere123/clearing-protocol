@@ -54,7 +54,7 @@ function chain(body) { // answers get_obligation and get_delegation the way Soro
 
     // Plan builder: a selection that cannot fit in one Stellar transaction is announced before the plan is built
     sixteen = true; await page.goto(`${BASE}/app/engine?mode=standard`); await page.getByRole("button", { name: "Select all" }).click(); const warning = page.getByText("32 debts between 16 companies"); await warning.waitFor(); check(/No money has moved.*Select fewer/.test(await warning.innerText()), "16 companies and 32 debts: the builder warns that they will not fit"); await tidy("too big");
-    await page.locator("tbody input[type=checkbox]").first().uncheck(); await page.getByText("31 selected").waitFor(); check(!(await warning.count()) && !(await page.getByText("will probably not fit").count()), "31 debts: no warning"); sixteen = false; await page.goto(`${BASE}/app/settlements/prop_1`);
+    for (let k = 0; k < 4; k++) await page.locator("tbody input[type=checkbox]").nth(k).uncheck(); await page.getByText("28 debts between 16 companies").waitFor(); check(true, "28 debts: still a warning, because the event data would not fit"); await page.locator("tbody input[type=checkbox]").nth(4).uncheck(); await page.getByText("27 selected").waitFor(); check(!(await page.getByText("This may be too big").count()), "27 debts: no warning"); sixteen = false; await page.goto(`${BASE}/app/settlements/prop_1`);
 
     // Everyone: before approving
     const scope = page.getByRole("region", { name: "Invoices and priorities" }); await scope.getByText("(×4)").waitFor(); const shown = await scope.innerText();

@@ -69,7 +69,7 @@ export class Chain {
     for (const name of QUESTIONS) { const ask = server[name].bind(server); server[name] = (...args: unknown[]) => whileBusy(async () => this.upToDate(await ask(...args))); }
     server.getAccount = async (address: string) => { const found = await this.account(address); if (!found) throw new ChainError(`Account ${address.slice(0, 4)}…${address.slice(-4)} does not exist on Testnet.`, "no-account"); return found; };
   }
-  /** The last ledger in which one of our transactions was confirmed. */
+  /** The last ledger in which we know that something happened: our transaction was confirmed, or a new account was there. */
   private confirmed = 0;
   /** Testnet has several servers, and one can be a ledger behind. Its answer would deny what we already know happened, so it is asked again like a busy server. */
   private upToDate<T>(answer: T): T {
@@ -79,7 +79,8 @@ export class Chain {
   }
   /** null when the account does not exist. The SDK's getAccount reports every failure, even a lost connection, as "Account not found". */
   async account(address: string): Promise<Account | null> {
-    const { entries } = await this.server.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(address).xdrPublicKey() })));
+    const { entries, latestLedger } = await this.server.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(address).xdrPublicKey() })));
+    if (entries[0]) this.confirmed = Math.max(this.confirmed, latestLedger); // or a server that is behind could say that this account does not exist
     return entries[0] ? new Account(address, String((entries[0].val as any).value.seqNum)) : null;
   }
   async fundIfNew(address: string) { if (!(await this.account(address))) await this.fund(address); }

@@ -67,3 +67,19 @@ test("the report says small savings plainly, and names cannot inject anything in
   assert.match(html("debtor,creditor,amount\nA,B,100\nB,C,1\nC,A,1"), /small/); const evil = html('debtor,creditor,amount\n"<img src=x onerror=alert(1)>",B,5'); assert.doesNotMatch(evil, /<img/); assert.match(evil, /&lt;img/); assert.doesNotMatch(evil, /<script|https?:\/\/(?!clearing-web)/);
   assert.match(html(SAMPLE), /made-up|past debts/i); assert.match(html(SAMPLE), /assumes that every company/i);
 });
+test("one network worked out by hand: every number on the page and in the report", () => {
+  // January: A owes B 100, B owes C 80. February: C owes A 60, B owes A 30.
+  const s = savings(ok("debtor,creditor,amount,date\nA,B,100,2026-01-05\nB,C,80,2026-01-20\nC,A,60,2026-02-01\nB,A,30,2026-02-28"));
+  assert.deepEqual([s.debts, s.companies, s.total, s.pairs, s.cash, s.cancelled], [4, 3, 270n * U, 210n * U, 20n * U, 250n * U]); assert.deepEqual([s.percent, s.pairsPercent], ["92.5%", "22.2%"]);
+  assert.deepEqual(s.byMonth, { months: 2, pairs: 270n * U, cash: 190n * U }); assert.equal(s.verdict, "Clearing needs 190.00 less cash than netting each pair of companies.");
+  assert.deepEqual(s.positions, [{ name: "A", owes: 100n * U, owed: 90n * U }, { name: "B", owes: 110n * U, owed: 100n * U }, { name: "C", owes: 60n * U, owed: 80n * U }]); assert.deepEqual(s.payments, [{ from: "A", to: "C", amount: 10n * U }, { from: "B", to: "C", amount: 10n * U }]);
+  const text = reportHtml(s, "a<b>.csv").replace(/<\/t[dh]>/g, " | ").replace(/<\/(tr|p|h\d|li)>/g, "\n").replace(/<style>.*?<\/style>/s, "").replace(/<[^>]+>/g, ""); const has = (x: string) => assert.ok(text.includes(x), `${x}\n---\n${text}`);
+  for (const line of ["File: a&lt;b&gt;.csv. 4 debts between 3 companies.", "Total owed 270.00. 250.00 could cancel (92.5%). Cash still needed: 20.00.", "Pay each debt separately | 270.00 | 0% |", "Net each pair of companies | 210.00 | 22.2% |", "Clearing: net everybody together | 20.00 | 92.5% |", "Net each pair, month by month (2 months) | 270.00 | 0% |", "Clearing, month by month (2 months) | 190.00 | 29.6% |",
+    "A | C | 10.00 |", "B | C | 10.00 |", "A | 100.00 | 90.00 | Pays 10.00 |", "B | 110.00 | 100.00 | Pays 10.00 |", "C | 60.00 | 80.00 | Receives 20.00 |"]) has(line);
+});
+test("a saving is called small below 5%, and debts of one month or without dates get no month line", () => {
+  const two = (back: string) => savings(ok(`debtor,creditor,amount\nA,B,100\nB,A,${back}`)); // saves twice what comes back
+  assert.doesNotMatch(two("2.7").verdict, /small/); assert.match(two("2.5").verdict, /The saving is small/); assert.equal(two("2.5").byMonth, null);
+  assert.equal(savings(ok("debtor,creditor,amount,date\nA,B,100,2026-01-05\nB,A,50,2026-01-31")).byMonth, null); assert.equal(savings(ok("debtor,creditor,amount,date\nA,B,100,2025-03-05\nB,A,50,2026-03-05")).byMonth?.months, 2);
+  assert.equal(ok("debtor,creditor,amount\nA,B,1.50000000000")[0]!.amount, 15n * U / 10n);
+});

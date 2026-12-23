@@ -6,6 +6,7 @@ import { Account, type FeeBumpTransaction, Keypair, Contract, type Transaction, 
 import { signTransaction } from "@stellar/varial-sdk";
 import { sha256Hex } from "@clearing-stellar/schema";
 import { PINNED, accountOf, ask, server } from "./trust";
+import { assertNoneOpen, noted } from "./pending";
 import { Trouble, type Money } from "./problem";
 import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
 
@@ -65,8 +66,10 @@ export async function sendAndWait(s: Pick<rpc.Server, "sendTransaction" | "pollT
   return { hash, ledger: done.ledger, returnValue: done.returnValue ? scValToNative(done.returnValue) : undefined };
 }
 
-/** Build → simulate → wallet signature → submit → wait for a final status. Throws with the contract's own error when it rejects the call. */
-export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]): Promise<TxOutcome> {
+/** Build → simulate → wallet signature → submit → wait for a final status. Throws with the contract's own error when it rejects the call.
+ *  `once` names a call that moves money: it is not started again while an earlier one may still go through. */
+export async function invokeAs(signer: string, method: string, args: xdr.ScVal[], once?: { key: string; note: string }): Promise<TxOutcome> {
+  if (once) assertNoneOpen(once.key);
   const wp = await walletPassphrase();
   if (wp !== PINNED.passphrase) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet, or its network could not be read.");
   const s = server();
@@ -76,7 +79,8 @@ export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]
   await assertActiveAccount(signer);
   const r = await signTransaction(prepared.toXDR(), { networkPassphrase: PINNED.passphrase, address: signer });
   if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "You declined the transaction in your wallet.");
-  return sendAndWait(s, TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase), moneyIfUnanswered(method));
+  const send = () => sendAndWait(s, TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase), moneyIfUnanswered(method));
+  return once ? noted(once.key, once.note, send) : send();
 }
 
 export const registerObligation = (creditor: string, p: { debtor: string; ref: string; amount: bigint; dueUnix?: bigint; partial: boolean; priority: number; documentText?: string; docCommitment?: string }) =>
@@ -87,7 +91,8 @@ export const acceptObligation = (debtor: string, id: string, version: number) =>
 export const rejectObligation = (debtor: string, id: string, version: number) => invokeAs(debtor, "reject", [bytes32(id), u32(version)]);
 export const cancelObligation = (creditor: string, id: string, version: number) => invokeAs(creditor, "cancel", [bytes32(id), u32(version)]);
 export const disputeObligation = (party: string, id: string, version: number) => invokeAs(party, "dispute", [bytes32(id), u32(version), addr(party)]);
-export const payDirect = (debtor: string, id: string, version: number, amount: bigint) => invokeAs(debtor, "pay_direct", [bytes32(id), u32(version), i128(amount)]);
+export const payKey = (id: string) => `pay.${id}`;
+export const payDirect = (debtor: string, id: string, version: number, amount: bigint) => invokeAs(debtor, "pay_direct", [bytes32(id), u32(version), i128(amount)], { key: payKey(id), note: String(version) });
 export const setPolicyV2 = (owner: string, p: { expectedVersion: number; maxDebit: bigint; minBalance: bigint; minReceipt: bigint; validUntilLedger: number; periodBudget: bigint; periodLedgers: number }) =>
   invokeAs(owner, "set_policy_v2", [addr(owner), u32(p.expectedVersion), i128(p.maxDebit), i128(p.minBalance), i128(p.minReceipt), u32(p.validUntilLedger), i128(p.periodBudget), u32(p.periodLedgers)]);
 export const revokePolicy = (owner: string, expectedVersion: number) => invokeAs(owner, "revoke_policy", [addr(owner), u32(expectedVersion)]);

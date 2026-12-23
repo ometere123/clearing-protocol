@@ -7,7 +7,7 @@ import { useSession } from "@/components/Session";
 import { ModeChoice } from "@/components/ModeChoice";
 import { Amount, DataTable, Empty, Notice, PageHeader, Panel, Stat, type Col } from "@/components/app/ui";
 import { shortAddr, shortHash } from "@/lib/format";
-import { MAX_TRANSACTION_BYTES, settlementBytes } from "@clearing-stellar/soroban";
+import { CONTRACT_LIMITS, debtsThatFit, settlementTooBig } from "@clearing-stellar/soroban";
 import { PRIORITY_RULE, priorityToday } from "@/lib/priority";
 
 /** A new settlement starts with the mode, before any amount. Only the address says which mode was chosen, so nothing can switch it silently. */
@@ -36,7 +36,7 @@ function Engine() {
   const total = useMemo(() => (rows ?? []).filter((o) => sel.has(o.id)).reduce((a, o) => a + BigInt(o.remaining), 0n), [rows, sel]);
   // Only a warning: companies without active limits are left out when the plan is built, so the plan can be smaller than the selection.
   const companies = useMemo(() => new Set((rows ?? []).filter((o) => sel.has(o.id)).flatMap((o) => [o.debtor, o.creditor])).size, [rows, sel]);
-  const tooBig = companies > 16 || sel.size > 32 || settlementBytes(companies, sel.size) > MAX_TRANSACTION_BYTES;
+  const tooBig = settlementTooBig(companies, sel.size) !== null;
   async function run() {
     setBusy(true); setErr(null); setExcluded(null); setReady(null);
     try {
@@ -70,7 +70,7 @@ function Engine() {
     <Panel title="Choose obligations" sub={<>The plan covers only what you select. Companies without active limits are left out when it is built. {PRIORITY_RULE}</>} actions={<><button className="btn sm" disabled={!rows?.length} onClick={() => setSel(new Set((rows ?? []).map((o) => o.id)))}>Select all</button><button className="btn sm" disabled={!sel.size} onClick={() => setSel(new Set())}>Clear</button></>}>
       <DataTable caption="Eligible obligations" rows={rows} cols={cols} rowKey={(o) => o.id} searchLabel="Search by id or address" pageSize={50}
         empty={<Empty title="Nothing to clear yet" body={scope === "mine" ? "No accepted obligations with an outstanding amount involve your address. Register obligations and have counterparties accept them." : "No accepted obligations between members of this network."} />} />
-      {sel.size > 0 && tooBig && <div className="banner warn" role="status">You selected {sel.size} debts between {companies} companies. One settlement holds at most 16 companies and 31 debts, so this will probably not fit. No money has moved. Select fewer, and settle the rest in a second settlement.</div>}
+      {sel.size > 0 && tooBig && <div className="banner warn" role="status">You selected {sel.size} debts between {companies} companies. Up to {CONTRACT_LIMITS.companies} companies and {debtsThatFit(CONTRACT_LIMITS.companies)} debts always fit one settlement. This may be too big. No money has moved. Select fewer, and settle the rest in a second settlement.</div>}
       <div className="ws-foot"><span>{sel.size ? `${sel.size} selected${rows && rows.length > sel.size ? `, ${rows.length - sel.size} left out` : ""}` : "Select at least one obligation."}</span><button className="btn btn-primary" disabled={!sel.size || busy} onClick={() => void run()}>{busy ? "Solving and verifying…" : `Build plan from ${sel.size} obligation${sel.size === 1 ? "" : "s"}`}</button></div>
     </Panel>
   </>);

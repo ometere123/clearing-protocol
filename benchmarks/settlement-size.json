@@ -1,9 +1,10 @@
 {
-  "what": "One Standard settlement, settled for real on a local Stellar network with raised limits. Every debt is cleared in full and every company signs. The size also depends a little on who pays whom; here nearly every company pays something.",
-  "measured_at": "2026-12-23T10:15:12.882Z",
+  "what": "One Standard settlement, settled for real on a local Stellar network with raised limits. fits_testnet says whether the same settlement also succeeded on a local network with all of Testnet's limits. Every debt is cleared in full and every company signs. The size also depends a little on who pays whom; here nearly every company pays something.",
+  "measured_at": "2026-12-23T14:09:25.168Z",
   "contract_wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
   "testnet_limits": {
     "transaction_bytes": 132096,
+    "event_bytes": 16384,
     "instructions": 400000000,
     "write_bytes": 132096,
     "write_entries": 200,
@@ -14,7 +15,8 @@
       "companies": 3,
       "debts": 6,
       "transaction_bytes": 9952,
-      "instructions": 8387179,
+      "event_bytes": 2644,
+      "instructions": 8394792,
       "write_bytes": 6268,
       "write_entries": 12,
       "footprint_entries": 22,
@@ -23,13 +25,15 @@
       "percent_of_transaction_bytes": 7.5,
       "fits_testnet": true,
       "over": [],
-      "local_tx": "715b5093acf5b4d12d1bd29f2d9820c9ae7493bd38fe070b142256101b4849b8"
+      "refused": null,
+      "local_tx": "cb8593d63b5c256e23837a6e73e3df2a9684adddbf26c8732b3e50b17cac4fbd"
     },
     {
       "companies": 8,
       "debts": 16,
       "transaction_bytes": 41420,
-      "instructions": 26681021,
+      "event_bytes": 8780,
+      "instructions": 26687393,
       "write_bytes": 15992,
       "write_entries": 33,
       "footprint_entries": 52,
@@ -38,13 +42,15 @@
       "percent_of_transaction_bytes": 31.4,
       "fits_testnet": true,
       "over": [],
-      "local_tx": "6e4e74c42ae6aa885aa940a55aefe5295ba8579df60282417812d05bcab3a0fb"
+      "refused": null,
+      "local_tx": "0c7937755cc66c0f5e375450357cb63a7ca4b8409828a64a5ef317fc4fe4f6fc"
     },
     {
       "companies": 12,
       "debts": 24,
       "transaction_bytes": 80548,
-      "instructions": 45229296,
+      "event_bytes": 12724,
+      "instructions": 45229998,
       "write_bytes": 23672,
       "write_entries": 49,
       "footprint_entries": 76,
@@ -53,12 +59,82 @@
       "percent_of_transaction_bytes": 61,
       "fits_testnet": true,
       "over": [],
-      "local_tx": "e65b1174882ab425d069751687c13e6f056e0bebf752e356071e3f9d952e28ce"
+      "refused": null,
+      "local_tx": "d2ce3076a46bcfa52182ce81086a65138ae5d67a7bf6eaad27f42b8e3bbdce38"
+    },
+    {
+      "companies": 13,
+      "debts": 26,
+      "transaction_bytes": 92520,
+      "event_bytes": 14380,
+      "instructions": 50814449,
+      "write_bytes": 25592,
+      "write_entries": 53,
+      "footprint_entries": 82,
+      "signatures": 13,
+      "payments": 12,
+      "percent_of_transaction_bytes": 70,
+      "fits_testnet": true,
+      "over": [],
+      "refused": null,
+      "local_tx": "410d1840f109ff3ecf101532a45124f00ba3d037f42ab9c94fa28e1df3a11300"
+    },
+    {
+      "companies": 14,
+      "debts": 28,
+      "transaction_bytes": 105116,
+      "event_bytes": 15500,
+      "instructions": 56362897,
+      "write_bytes": 27512,
+      "write_entries": 57,
+      "footprint_entries": 88,
+      "signatures": 14,
+      "payments": 13,
+      "percent_of_transaction_bytes": 79.6,
+      "fits_testnet": true,
+      "over": [],
+      "refused": null,
+      "local_tx": "bd8fd333cd65011db61539bca7b2e5839db6dc55f7b4620c6b04c9a3b58370fc"
+    },
+    {
+      "companies": 15,
+      "debts": 29,
+      "transaction_bytes": 116276,
+      "event_bytes": 16328,
+      "instructions": 60964495,
+      "write_bytes": 28604,
+      "write_entries": 60,
+      "footprint_entries": 93,
+      "signatures": 15,
+      "payments": 14,
+      "percent_of_transaction_bytes": 88,
+      "fits_testnet": true,
+      "over": [],
+      "refused": null,
+      "local_tx": "23f66e08e337abb4b01e37f5cbadc5b8d9516b2dea1f9425ec71e527f33cbd7e"
+    },
+    {
+      "companies": 15,
+      "debts": 30,
+      "transaction_bytes": 118336,
+      "event_bytes": 16084,
+      "instructions": 61901529,
+      "write_bytes": 29432,
+      "write_entries": 61,
+      "footprint_entries": 94,
+      "signatures": 15,
+      "payments": 13,
+      "percent_of_transaction_bytes": 89.6,
+      "fits_testnet": true,
+      "over": [],
+      "refused": null,
+      "local_tx": "8074cf4874b2a9708133949229ffb76fc4c888aa7f93632cf178fb1ba29943d5"
     },
     {
       "companies": 16,
       "debts": 16,
       "transaction_bytes": 94924,
+      "event_bytes": 13068,
       "instructions": 49861082,
       "write_bytes": 18104,
       "write_entries": 49,
@@ -68,73 +144,70 @@
       "percent_of_transaction_bytes": 71.9,
       "fits_testnet": true,
       "over": [],
-      "local_tx": "83d0d9483bec5859ec5edbbf8bba66a5c29403328295f19d46a6c57ae297d753"
+      "refused": null,
+      "local_tx": "8a59ade619aa24c73a44f2fcdff3c8fa4b60f1802c9ab9bd3e41e8f49dda2109"
     },
     {
       "companies": 16,
-      "debts": 24,
-      "transaction_bytes": 113804,
-      "instructions": 58670083,
-      "write_bytes": 24728,
-      "write_entries": 57,
-      "footprint_entries": 92,
+      "debts": 27,
+      "transaction_bytes": 120884,
+      "event_bytes": 16280,
+      "instructions": 62132190,
+      "write_bytes": 27212,
+      "write_entries": 60,
+      "footprint_entries": 95,
       "signatures": 16,
       "payments": 15,
-      "percent_of_transaction_bytes": 86.2,
+      "percent_of_transaction_bytes": 91.5,
       "fits_testnet": true,
       "over": [],
-      "local_tx": "fae67f4f36f3d809b5f280c390bd4c14c442a98b1cffe0db2ae28a24167be7da"
+      "refused": null,
+      "local_tx": "86e91971cec442231babeab04f99fbafeda5056f6cd50942297c12e01c1fae92"
     },
     {
       "companies": 16,
       "debts": 28,
       "transaction_bytes": 123244,
-      "instructions": 63511866,
+      "event_bytes": 16572,
+      "instructions": 63389667,
       "write_bytes": 28040,
       "write_entries": 61,
       "footprint_entries": 96,
       "signatures": 16,
       "payments": 15,
       "percent_of_transaction_bytes": 93.3,
-      "fits_testnet": true,
-      "over": [],
-      "local_tx": "5e19e28adb664b7a7d6e6be84b068f564a0b455a56fc64c03d4b77e12aa51349"
-    },
-    {
-      "companies": 16,
-      "debts": 30,
-      "transaction_bytes": 127964,
-      "instructions": 65833567,
-      "write_bytes": 29696,
-      "write_entries": 63,
-      "footprint_entries": 98,
-      "signatures": 16,
-      "payments": 15,
-      "percent_of_transaction_bytes": 96.9,
-      "fits_testnet": true,
-      "over": [],
-      "local_tx": "6773860e8f8acb42b533ede6575afe4153ead1abba056dce825cb7ece72c2666"
+      "fits_testnet": false,
+      "over": [
+        "event_bytes"
+      ],
+      "refused": "settle ended FAILED",
+      "local_tx": "95a5a05e9b21fcfa65a53bba1897fc336dd2ad23aa202d1476b6fee3daf203bb"
     },
     {
       "companies": 16,
       "debts": 31,
       "transaction_bytes": 130324,
-      "instructions": 67010901,
+      "event_bytes": 17448,
+      "instructions": 67024609,
       "write_bytes": 30524,
       "write_entries": 64,
       "footprint_entries": 99,
       "signatures": 16,
       "payments": 15,
       "percent_of_transaction_bytes": 98.7,
-      "fits_testnet": true,
-      "over": [],
-      "local_tx": "8b5040d0dc3f0748e51e21969bef71a105211231b108605309a5c9c8e2176504"
+      "fits_testnet": false,
+      "over": [
+        "event_bytes"
+      ],
+      "refused": "settle ended FAILED",
+      "local_tx": "14d6b01ee790e90f63b8b09ecdacedc35cf3f847ec71256df2a9dabc6d8df21e"
     },
     {
       "companies": 16,
       "debts": 32,
       "transaction_bytes": 132684,
-      "instructions": 68193062,
+      "event_bytes": 17740,
+      "instructions": 68217085,
       "write_bytes": 31352,
       "write_entries": 65,
       "footprint_entries": 100,
@@ -143,15 +216,18 @@
       "percent_of_transaction_bytes": 100.4,
       "fits_testnet": false,
       "over": [
-        "transaction_bytes"
+        "transaction_bytes",
+        "event_bytes"
       ],
-      "local_tx": "177d0ddc31f05b82998800c8dee65bff277db87abcf3dc80e26bebe8eeabf843"
+      "refused": "send ERROR",
+      "local_tx": "f8c3c7f5302ecc1f2fe1337d546efeeaa441867c4ed82377e080cfa2b7b680ba"
     },
     {
       "companies": 20,
       "debts": 40,
       "transaction_bytes": 197324,
-      "instructions": 94694242,
+      "event_bytes": 22220,
+      "instructions": 94717199,
       "write_bytes": 39032,
       "write_entries": 81,
       "footprint_entries": 124,
@@ -160,9 +236,11 @@
       "percent_of_transaction_bytes": 149.4,
       "fits_testnet": false,
       "over": [
-        "transaction_bytes"
+        "transaction_bytes",
+        "event_bytes"
       ],
-      "local_tx": "076e9698f1da959f0921625ff4666612da2098539cb6b68651b42b1e73a20b6f"
+      "refused": "send ERROR",
+      "local_tx": "7da54a2988ff891bca85bcefc734c2751077c99b1515ebc6d085646a19493564"
     }
   ]
 }

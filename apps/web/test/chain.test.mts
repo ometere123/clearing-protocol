@@ -39,6 +39,11 @@ test("an answer from before our own confirmed transaction is not believed; the q
     asked = 0; await chain.send(aTransaction()); assert.equal(await read(), "here"); assert.equal(asked, 2);
   } finally { Object.assign(p, real); }
 });
+test("a new account that one server has shown is not denied by a server that is behind", async () => {
+  const p = rpc.Server.prototype as any; const real = p.getLedgerEntries; const who = Keypair.random().publicKey(); const answers = [100, 99, 100]; let asked = 0;
+  p.getLedgerEntries = async () => { const latestLedger = answers[asked++]!; return { latestLedger, entries: latestLedger < 100 ? [] : [{ val: { value: { seqNum: 5n } } }] }; };
+  try { const chain = new Chain(); assert.equal((await chain.account(who))?.sequenceNumber(), "5"); assert.equal((await chain.server.getAccount(who)).sequenceNumber(), "5"); assert.equal(asked, 3); } finally { p.getLedgerEntries = real; }
+});
 const offline: [string, typeof fetch][] = [["offline", async () => { throw new TypeError("Failed to fetch"); }], ["502", async () => new Response("bad gateway", { status: 502 })], ["a web page instead of an answer", async () => new Response("<html></html>", { status: 200 })]];
 const aTransaction = () => new TransactionBuilder(new Account(Keypair.random().publicKey(), "0"), { fee: "100", networkPassphrase: Networks.TESTNET }).addOperation(Operation.bumpSequence({ bumpTo: "1" })).setTimeout(30).build();
 for (const [name, answer] of offline) test(`Testnet ${name}: a question is a network problem, and a sent transaction stays unconfirmed`, async () => {

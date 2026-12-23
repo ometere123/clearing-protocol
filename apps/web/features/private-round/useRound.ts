@@ -185,7 +185,7 @@ export function useRound() {
   const approve = (party: number) => run("Checking and signing the exact settlement", async () => {
     const v = (await refresh())!; await reviewFor(v, current.current!, party);
     const { signer } = await actor(party); const entry = await round!.approve(current.current!.proposal!, signer);
-    update((s) => { s.signed[signer.address] = entry; });
+    update((s) => { s.signed[signer.address] = entry; s.approved = true; });
   });
   const addApproval = (text: string) => run("Reading the approval", async () => {
     let entry: string, who: string | null; try { entry = text.trim(); who = Chain.entryAddress(entry); } catch { throw new RoundError("BAD_APPROVAL", "This is not an approval."); }
@@ -265,7 +265,7 @@ export function useRound() {
   const leave = () => { setSaved(null); current.current = null; setView(null); setError(null); setReadError(null); setKnown({ reviews: {} }); window.history.replaceState(null, "", window.location.pathname); };
   const forget = () => { if (current.current) store.forget(current.current.roundId); leave(); };
   const latest = (answered ? null : error) ?? readError;
-  const shown = latest && new RoundError(latest.code, latest.message, latest.next, moneyIn(latest, { settled: settled || Boolean(saved?.transaction), mayHaveSettled: Boolean(saved?.sentAt) || (saved?.mode === "wallet" && !isCoordinator && Object.keys(saved.signed).length > 0) }));
+  const shown = latest && new RoundError(latest.code, latest.message, latest.next, moneyIn(latest, { settled: settled || Boolean(saved?.transaction), mayHaveSettled: Boolean(saved?.sentAt) || (saved?.mode === "wallet" && !isCoordinator && Boolean(saved.approved)) }));
   /** The limits the chain holds for a party, if this browser set them. */
   const limitsNow = (party: number) => saved?.parties[party]?.limits[String(view?.parties[party]?.policy)];
   return { ready, saved, view, wallet, busy, error: shown, known, limitsNow, waiting: Boolean(saved?.sentAt) && !settled, refusals, controls, isCoordinator, step, expired: Boolean(view && !view.settlement && view.ledger > view.expiresLedger),
