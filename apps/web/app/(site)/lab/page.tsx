@@ -22,7 +22,8 @@ export default function Lab() {
       <div className="banner" role="note"><b>Sample data, no transactions.</b> The lab runs entirely in your browser.</div>
       <h1 className="h2" style={{ margin: "24px 0 16px" }}>Lab</h1>
       <div className="tabs" role="tablist" aria-label="Lab sections">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
-      <div style={{ marginTop: 24 }}>{tab === "baselines" ? <Baselines /> : tab === "frontier" ? <Frontier /> : tab === "checker" ? <Checker /> : <Testnet />}</div>
+      <h2 className="h3" style={{ marginTop: 24 }}>{tabs.find(([k]) => k === tab)![1]}</h2>
+      <div style={{ marginTop: 16 }}>{tab === "baselines" ? <Baselines /> : tab === "frontier" ? <Frontier /> : tab === "checker" ? <Checker /> : <Testnet />}</div>
     </div>
   );
 }

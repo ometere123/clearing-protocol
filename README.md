@@ -18,7 +18,7 @@ It is made for groups that pay each other again and again. The first ones we wan
 2. **Private.** Open [/private](https://the-clearing-protocol.vercel.app/private) and press *Start with throwaway keys*. Follow the page until all three companies have approved, and stop before *Settle on Testnet*. Your browser has now made a proof of a round whose amounts stay hidden.
 3. **Try to cheat.** Press *Try* next to *Change a payment*, *Use a bad proof* and *Leave out a signature*. The live contract refuses each one. Then press *Settle on Testnet*, and *Try* next to *Settle it again*: refused too. The last screen shows what the public sees next to what you know.
 
-With more time: [/proof/latest](https://the-clearing-protocol.vercel.app/proof/latest) checks a finished USDC settlement against Stellar, and [/savings](https://the-clearing-protocol.vercel.app/savings) shows what netting would have saved on your own list of debts. The file stays in your browser.
+With more time: [/proof/latest](https://the-clearing-protocol.vercel.app/proof/latest) shows a finished USDC settlement, with a button that checks it against Stellar, and [/savings](https://the-clearing-protocol.vercel.app/savings) shows what netting would have saved on your own list of debts. The file stays in your browser.
 
 ## Two modes
 

@@ -22,9 +22,9 @@ export default function Demo() {
   const [snap, setSnap] = useState<Snapshot>(base);
   const pick = (i: number) => { setIdx(i); setSnap(fixtureToSnapshot(CASES[i]!)); };
   const setParty = (a: string, k: "balance" | "reserve" | "max_debit" | "min_receipt", v: string) => setSnap((s) => ({ ...s, parties: s.parties.map((p) => (p.address === a ? { ...p, [k]: clean(v) } : p)) }));
-  const setEdge = (id: string, k: "amount" | "weight", v: string) => setSnap((s) => ({ ...s, edges: s.edges.map((e) => (e.id === id ? { ...e, [k]: k === "weight" ? Number(clean(v) || 0) : clean(v) } : e)) }));
+  const setEdge = (id: string, k: "amount" | "weight", v: string) => setSnap((s) => ({ ...s, edges: s.edges.map((e) => (e.id === id ? { ...e, [k]: k === "weight" && /^[0-9]{1,15}$/.test(clean(v)) ? Number(clean(v)) : clean(v) } as typeof e : e)) }));
   const togglePartial = (id: string) => setSnap((s) => ({ ...s, edges: s.edges.map((e) => (e.id === id ? { ...e, partial_allowed: !e.partial_allowed } : e)) }));
-  const valid = snap.edges.every((e) => /^[1-9][0-9]{0,15}$/.test(String(e.amount))) && snap.parties.every((p) => ["balance", "reserve", "max_debit", "min_receipt"].every((k) => /^(0|[1-9][0-9]{0,15})$/.test(String((p as any)[k]))));
+  const valid = snap.edges.every((e) => /^[1-9][0-9]{0,15}$/.test(String(e.amount)) && typeof e.weight === "number") && snap.parties.every((p) => ["balance", "reserve", "max_debit", "min_receipt"].every((k) => /^(0|[1-9][0-9]{0,15})$/.test(String((p as any)[k]))));
   return (
     <div className="wrap" style={{ paddingTop: 24 }}>
       <div className="banner" role="note"><b>Sample data, no transactions.</b> Everything here runs in your browser with the same solver and checker as the real path. No wallet, no network, no funds.</div>
@@ -49,10 +49,11 @@ export default function Demo() {
               <p className="label" style={{ marginTop: 8 }}>Cash and limits are sample units. “Spend cap” is the most a party may pay out net; “Min receipt” is the least it must net-receive to take part.</p>
               <button className="btn" style={{ marginTop: 12 }} onClick={() => setSnap(base)}>Reset to scenario</button></div>
           </div>
-          <div>{valid ? <SolveView snapshot={snap} /> : <div className="banner warn" role="alert">Enter whole, non-negative numbers (invoice amounts must be above zero).</div>}</div>
+          <div>{valid ? <SolveView snapshot={snap} /> : <div className="banner warn" role="alert">Use whole numbers only, without a point, a sign or letters. An invoice must be above zero. No plan is shown until every number is right.</div>}</div>
         </div>
       </div>
     </div>
   );
 }
-const clean = (v: string) => v.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 16);
+/** Keeps what was typed. A wrong number must be refused, never quietly turned into another one. */
+const clean = (v: string) => v.trim().replace(/^0+(?=\d+$)/, "");

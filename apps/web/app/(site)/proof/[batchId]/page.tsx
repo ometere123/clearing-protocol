@@ -48,7 +48,7 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
         <div className="stack" style={{ ["--gap" as any]: "16px" }}>
           <div className="banner warn"><b>Test network, test asset.</b> {ev.settlement_asset_note} This page renders a captured evidence file ({ev.source_file}, captured {new Date(ev.captured_at).toUTCString()}); use the checks below to confirm it against the public network yourself.</div>
           <div className="grid g3">
-            <div className="card ok"><div className="label">Status read from the chain</div><div className="big-num" style={{ fontSize: 30 }}>SUCCESS</div><p className="label" style={{ marginTop: 8 }}>ledger {ev.settle_ledger}</p></div>
+            <div className="card ok"><div className="label">Recorded status</div><div className="big-num" style={{ fontSize: 30 }}>SUCCESS</div><p className="label" style={{ marginTop: 8 }}>ledger {ev.settle_ledger}</p></div>
             <div className="card"><div className="label">Debt discharged</div><div className="big-num" style={{ fontSize: 30 }}>{fmtAmount(ev.gross_discharge_base_units, dec)}</div><p className="label" style={{ marginTop: 8 }}>{ev.asset_label ?? "CLRUSD (test)"}</p></div>
             <div className="card dark"><div className="label" style={{ color: "#c7d0e8" }}>Cash moved</div><div className="big-num" style={{ fontSize: 30 }}>{fmtAmount(ev.cash_moved_base_units, dec)}</div><p className="label" style={{ marginTop: 8, color: "#c7d0e8" }}>from {fmtAmount(ev.gross_discharge_base_units, dec)} discharged</p></div>
           </div>
