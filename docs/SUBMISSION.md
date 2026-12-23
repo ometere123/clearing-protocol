@@ -53,6 +53,10 @@ One transaction can hold the signature of every company, and all of it happens o
 
 The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the Standard contract, optimizer, checker, SDK, API and a first site. Built after it: all of Private mode, settlements with real wallets, due dates and CSV import, the independent settlement check, the 16-company settlement, the measured limits, the savings report, the company statement and the merged product.
 
+## Use of AI
+
+An AI coding assistant, Claude, helped write the code, tests and documents. The owner directed the work and is responsible for it.
+
 ## Limits
 
 Testnet only. Not audited. Standard holds 16 companies and 27 debts in one settlement. Private is for exactly three companies, the coordinator sees the amounts, and its keys were made by one person for a demo. Only the Varial wallet was tested.

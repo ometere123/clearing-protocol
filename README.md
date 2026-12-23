@@ -171,4 +171,6 @@ The submission period opened on 14 December 2026 at 16:00 UTC. The last commit b
 
 Older plans and logs are in [docs/archive](docs/archive/README.md) and are not kept up to date.
 
+**Use of AI.** An AI coding assistant, Claude, helped write the code, tests and documents. The owner directed the work and is responsible for it.
+
 MIT licence. Dependencies: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
