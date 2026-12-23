@@ -1,13 +1,13 @@
 "use client";
 // Makes the proof in this browser. The witness never leaves the page.
-import type { Prove, Deployment } from "./round.ts";
+import { RoundError, type Prove, type Deployment } from "./round.ts";
 import { toHex } from "@clearing-stellar/privacy-core/private-round";
 
 async function load(name: string, sha256: string): Promise<Uint8Array> {
   const r = await fetch(`/private-round/${name}`);
-  if (!r.ok) throw new Error(`Could not load ${name} (${r.status}).`);
+  if (!r.ok) throw new RoundError("PROVING_FILES", `The proving file ${name} could not be loaded (${r.status}).`);
   const data = new Uint8Array(await r.arrayBuffer());
-  if (toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", data))) !== sha256) throw new Error(`${name} does not match the deployed contract. No proof was made.`);
+  if (toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", data))) !== sha256) throw new RoundError("PROVING_FILES", `The proving file ${name} does not match the deployed contract. No proof was made.`);
   return data;
 }
 let files: Promise<[Uint8Array, Uint8Array]> | undefined;

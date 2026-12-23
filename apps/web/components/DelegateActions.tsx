@@ -1,4 +1,6 @@
 "use client";
+import { Trouble, problemOf } from "@/lib/problem";
+import { Notice, type Note } from "@/components/app/ui";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
 import { SCOPES, acceptAs, disputeAs, parseUnits, readDelegation, readObligation, registerAs } from "@/lib/tx";
@@ -14,26 +16,26 @@ export function DelegateActions() {
   const s = useSession();
   const [owner, setOwner] = useState(""); const [grant, setGrant] = useState<{ scope: number; expires_ledger: number } | null | undefined>(undefined);
   const [f, setF] = useState({ debtor: "", ref: "", amount: "", partial: true, priority: "100", id: "", version: "1" });
-  const [busy, setBusy] = useState(false); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
   // What this wallet would accept for the owner, read from the chain for exactly this id.
   const [seen, setSeen] = useState<any>(null);
   if (!s.address) return null;
   const me = s.address; const shown = seen?.id === f.id ? seen : null;
   async function load() {
     setNote(null); setGrant(undefined);
-    try { const d = await readDelegation(owner, me); const latest = await trustedLatestLedger(); setGrant(d && d.scope !== 0 && d.expires_ledger > latest ? d : null); if (!d || d.scope === 0 || d.expires_ledger <= latest) setNote({ ok: false, text: !d ? "This owner has not granted you anything." : d.scope === 0 ? "This delegation was revoked." : "This delegation has expired." }); }
-    catch (e: any) { setNote({ ok: false, text: e.message }); }
+    try { const d = await readDelegation(owner, me); const latest = await trustedLatestLedger(); setGrant(d && d.scope !== 0 && d.expires_ledger > latest ? d : null); if (!d || d.scope === 0 || d.expires_ledger <= latest) setNote({ code: "NO_GRANT", what: !d ? "This owner has not granted you anything." : d.scope === 0 ? "This delegation was revoked." : "This delegation has expired.", money: "none", next: "Ask the owner to grant it, then check again." }); }
+    catch (e: any) { setNote(problemOf(e)); }
   }
   async function run(scope: number, what: string, fn: () => Promise<{ ledger: number }>) {
     setBusy(true); setNote(null);
     try {
-      if (!grant || !(grant.scope & scope)) throw new Error(`You do not hold the "${what}" permission from this owner.`);
+      if (!grant || !(grant.scope & scope)) throw new Trouble("NO_GRANT", `You do not hold the "${what}" permission from this owner.`, "Ask the owner to grant it.");
       const r = await fn(); setNote({ ok: true, text: `Done on-chain at ledger ${r.ledger}, signed by you as delegate of ${owner.slice(0, 6)}…${owner.slice(-4)}.` });
-    } catch (e: any) { setNote({ ok: false, text: e.message }); } finally { setBusy(false); }
+    } catch (e: any) { setNote(problemOf(e)); } finally { setBusy(false); }
   }
   async function look() {
     setNote(null); setSeen(null); const id = f.id;
-    try { const o = await readObligation(id); setSeen({ id, ...o }); setF((x) => (x.id === id ? { ...x, version: String(o.version) } : x)); } catch { setNote({ ok: false, text: "This obligation could not be read from Stellar. Nothing was signed. Check the id and try again." }); }
+    try { const o = await readObligation(id); setSeen({ id, ...o }); setF((x) => (x.id === id ? { ...x, version: String(o.version) } : x)); } catch { setNote({ code: "NOT_READ", what: "This obligation could not be read from Stellar.", money: "none", next: "Nothing was signed. Check the id and try again." }); }
   }
   const okOwner = G.test(owner) && owner !== me;
   const can = (b: number) => !!grant && !!(grant.scope & b);
@@ -53,19 +55,19 @@ export function DelegateActions() {
               <label className="field">Priority<input inputMode="numeric" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} /></label></div>
             <label className="row"><input type="checkbox" checked={f.partial} onChange={(e) => setF({ ...f, partial: e.target.checked })} /> partial settlement allowed</label>
             <button className="btn btn-primary" disabled={!G.test(f.debtor) || f.debtor === owner || !f.ref.trim() || !f.amount} onClick={() => void run(SCOPES.register, "register", async () => {
-              const pr = Number(f.priority); if (!Number.isInteger(pr) || pr < 0 || pr > 1_000_000) throw new Error("Priority must be a whole number from 0 to 1,000,000.");
-              const a = parseUnits(f.amount); if (a <= 0n) throw new Error("Amount must be positive.");
+              const pr = Number(f.priority); if (!Number.isInteger(pr) || pr < 0 || pr > 1_000_000) throw new Trouble("BAD_PRIORITY", "This is not a valid priority.", "Enter a whole number from 0 to 1,000,000.");
+              const a = parseUnits(f.amount); if (a <= 0n) throw new Trouble("BAD_AMOUNT", "The amount is zero.", "Enter an amount above zero.");
               return registerAs(me, owner, { debtor: f.debtor, ref: f.ref.trim(), amount: a, partial: f.partial, priority: pr }); })}>Register for owner</button></fieldset>
           <fieldset style={{ border: 0, padding: 0 }} disabled={busy}><legend className="label">Accept or dispute an obligation</legend>
             <div className="grid g2"><label className="field">Obligation id<input className="mono" value={f.id} onChange={(e) => setF({ ...f, id: e.target.value.trim().toLowerCase() })} aria-invalid={f.id !== "" && !ID.test(f.id)} /></label>
               <label className="field">Expected version<input inputMode="numeric" value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} /></label></div>
-            {shown && <><dl className="kv"><dt>Creditor</dt><dd className="mono">{String(shown.creditor)}</dd><dt>Debtor</dt><dd className="mono">{String(shown.debtor)}{String(shown.debtor) === owner ? " (the owner)" : ""}</dd><dt>Outstanding</dt><dd>{fmtAmount(BigInt(shown.remaining), 7)}</dd><dt>Due</dt><dd>{Number(shown.due) ? new Date(Number(shown.due) * 1000).toISOString().slice(0, 10) : "No due date"}</dd><dt>Creditor&apos;s priority</dt><dd><b>{String(shown.priority)}</b> <span className="label">{priorityToday({ priority: Number(shown.priority), due: shown.due }).why}</span></dd></dl><p className="label">{PRIORITY_RULE}</p></>}
+            {shown && <><dl className="kv"><dt>Creditor</dt><dd className="mono">{String(shown.creditor)}</dd><dt>Debtor</dt><dd className="mono">{String(shown.debtor)}{String(shown.debtor) === owner ? " (the owner)" : ""}</dd><dt>Outstanding</dt><dd>{fmtAmount(BigInt(shown.remaining), 7)}</dd><dt>Due</dt><dd>{Number(shown.due) ? new Date(Number(shown.due) * 1000).toISOString().slice(0, 10) : "No due date"}</dd><dt>Partial discharge</dt><dd>{shown.partial_allowed ? "Allowed" : "Not allowed (all or nothing)"}</dd><dt>Creditor&apos;s priority</dt><dd><b>{String(shown.priority)}</b> <span className="label">{priorityToday({ priority: Number(shown.priority), due: shown.due }).why}</span></dd></dl><p className="label">{PRIORITY_RULE}</p></>}
             <div className="row">
               <button className="btn" disabled={!ID.test(f.id)} onClick={() => void look()}>Show the obligation</button>
-              <button className="btn" disabled={!can(SCOPES.accept) || !shown} onClick={() => void run(SCOPES.accept, "accept", async () => { const o = await readObligation(f.id); if (String(o.debtor) !== owner) throw new Error("The owner is not the debtor of this obligation."); return acceptAs(me, f.id, Number(f.version)); })}>Accept for owner</button>
-              <button className="btn" disabled={!can(SCOPES.dispute) || !ID.test(f.id)} onClick={() => void run(SCOPES.dispute, "dispute", async () => { const o = await readObligation(f.id); if (String(o.debtor) !== owner && String(o.creditor) !== owner) throw new Error("The owner is not a party to this obligation."); return disputeAs(me, owner, f.id, Number(f.version)); })}>Dispute for owner</button></div></fieldset>
+              <button className="btn" disabled={!can(SCOPES.accept) || !shown} onClick={() => void run(SCOPES.accept, "accept", async () => { const o = await readObligation(f.id); if (String(o.debtor) !== owner) throw new Trouble("WRONG_OWNER", "The owner is not the debtor of this obligation.", "Check the obligation id."); return acceptAs(me, f.id, Number(f.version)); })}>Accept for owner</button>
+              <button className="btn" disabled={!can(SCOPES.dispute) || !ID.test(f.id)} onClick={() => void run(SCOPES.dispute, "dispute", async () => { const o = await readObligation(f.id); if (String(o.debtor) !== owner && String(o.creditor) !== owner) throw new Trouble("WRONG_OWNER", "The owner is not a party to this obligation.", "Check the obligation id."); return disputeAs(me, owner, f.id, Number(f.version)); })}>Dispute for owner</button></div></fieldset>
         </>}
-        {note && <div className={`banner ${note.ok ? "ok" : "err"}`} role={note.ok ? "status" : "alert"}>{note.text}</div>}
+        <Notice n={note} />
       </div>
     </section>
   );

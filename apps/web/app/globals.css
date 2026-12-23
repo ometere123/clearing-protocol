@@ -267,3 +267,6 @@ pre.diagram { font-family: var(--mono); font-size: 12.5px; line-height: 1.35; ba
 .dx-sections::-webkit-scrollbar { display: none; }
 .dx-barin > * { flex-shrink: 0; } .dx-barin > .dx-sections { flex-shrink: 1; }
 @media (max-width: 1240px) { .dx .dx-hide-m { display: none; } .dx-searchbtn { min-width: 0; } .dx-searchbtn kbd { display: none; } }
+
+/* choosing Standard or Private */
+.modes { width: 100%; } .mode { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ink); } .mode .btn { margin-top: auto; } .mode-says { font-size: 18px; font-weight: 600; line-height: 1.4; }

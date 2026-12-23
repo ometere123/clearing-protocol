@@ -1,11 +1,12 @@
 "use client";
+import { problemOf } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/Session";
 import { api } from "@/lib/api";
 import { parseUnits, readTokenBalance, revokePolicy, setPolicyV2 } from "@/lib/tx";
 import { trustedLatestLedger } from "@/lib/trust";
 import { DelegationPanel } from "@/components/DelegationPanel";
-import { Amount, Dialog, Notice, PageHeader, Panel, Pill, Stat, useAsset } from "@/components/app/ui";
+import { Amount, Dialog, Notice, PageHeader, Panel, Pill, Stat, useAsset, type Note } from "@/components/app/ui";
 
 const BLANK = { maxDebit: "", minBalance: "0", minReceipt: "0", validDays: "30", budget: "", budgetDays: "1" };
 const LEDGERS_PER_DAY = 17280; // ~5 s per ledger
@@ -14,7 +15,7 @@ const money = /^(0|[1-9][0-9]{0,29})(\.[0-9]{1,7})?$/;
 export default function Liquidity() {
   const s = useSession(); const { code } = useAsset(); const me = s.address!;
   const [pol, setPol] = useState<any | null | undefined>(undefined); const [bal, setBal] = useState<bigint | null | undefined>(undefined); const [ledger, setLedger] = useState<number | null>(null);
-  const [f, setF] = useState(BLANK); const [dlg, setDlg] = useState<null | "set" | "revoke">(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [f, setF] = useState(BLANK); const [dlg, setDlg] = useState<null | "set" | "revoke">(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
   const load = useCallback(async () => {
     try { setPol((await api("GET", `/v1/policies/${me}`)).policy); } catch { setPol(null); }
     void readTokenBalance(me).then(setBal); void trustedLatestLedger().then(setLedger, () => {});
@@ -32,9 +33,9 @@ export default function Liquidity() {
       const budget = f.budget.trim() ? parseUnits(f.budget) : 0n; const periodLedgers = budget > 0n ? Math.round(Number(f.budgetDays) * LEDGERS_PER_DAY) : 0;
       const r = await setPolicyV2(me, { expectedVersion: pol ? Number(pol.version) : 0, maxDebit: parseUnits(f.maxDebit), minBalance: f.minBalance.trim() === "0" ? 0n : parseUnits(f.minBalance), minReceipt: f.minReceipt.trim() === "0" ? 0n : parseUnits(f.minReceipt), validUntilLedger: l + Math.round(Number(f.validDays) * LEDGERS_PER_DAY), periodBudget: budget, periodLedgers });
       setNote({ ok: true, text: `Policy ${pol ? "updated" : "created"} on-chain in ledger ${r.ledger}.` }); setDlg(null); setTimeout(load, 1500);
-    } catch (x: any) { setNote({ ok: false, text: x.message }); } finally { setBusy(false); }
+    } catch (x: any) { setNote(problemOf(x)); } finally { setBusy(false); }
   };
-  const revoke = async () => { setNote(null); setBusy(true); try { const r = await revokePolicy(me, Number(pol.version)); setNote({ ok: true, text: `Policy revoked on-chain (ledger ${r.ledger}). No settlement can use your funds until you publish a new one.` }); setDlg(null); setTimeout(load, 1500); } catch (x: any) { setNote({ ok: false, text: x.message }); } finally { setBusy(false); } };
+  const revoke = async () => { setNote(null); setBusy(true); try { const r = await revokePolicy(me, Number(pol.version)); setNote({ ok: true, text: `Policy revoked on-chain (ledger ${r.ledger}). No settlement can use your funds until you publish a new one.` }); setDlg(null); setTimeout(load, 1500); } catch (x: any) { setNote(problemOf(x)); } finally { setBusy(false); } };
 
   const active = !!pol?.enabled; const daysLeft = pol && ledger ? Math.max(0, (Number(pol.valid_until_ledger) - ledger) / LEDGERS_PER_DAY) : null;
   const hasBudget = pol?.period_budget && pol.period_budget !== "0";

@@ -14,7 +14,7 @@ test("a busy server is asked again and its later answer is used", async () => {
 test("a server that stays busy ends in one plain sentence, after a limited number of tries", async () => {
   let asked = 0; const e = await whileBusy(async () => { asked++; throw busy(); }, [1, 1]).then(() => null, (x) => x);
   assert.ok(e instanceof ChainError); assert.equal(asked, 3);
-  const shown = explain(e); assert.equal(shown.code, "NETWORK"); assert.match(shown.message, /too busy.*Nothing was sent/);
+  const shown = explain(e); assert.equal(shown.code, "NETWORK"); assert.match(shown.message, /too busy/); assert.equal(shown.money, "none"); assert.match(shown.next, /try again/);
 });
 test("other answers are not repeated and never shown as [object Object]", async () => {
   let asked = 0; const e = await whileBusy(async () => { asked++; throw { code: -32602, message: "bad request" }; }, [1, 1]).then(() => null, (x) => x);

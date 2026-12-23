@@ -1,5 +1,5 @@
 "use client";
-export class ApiFailure extends Error { constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown) { super(message); } }
+export class ApiFailure extends Error { constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown, readonly method?: string, readonly path?: string) { super(message); } }
 let csrf = typeof window !== "undefined" ? sessionStorage.getItem("clearing_csrf") ?? "" : "";
 export const setCsrf = (t: string) => { csrf = t; if (t) sessionStorage.setItem("clearing_csrf", t); else sessionStorage.removeItem("clearing_csrf"); };
 
@@ -11,10 +11,10 @@ export async function api<T = any>(method: "GET" | "POST" | "DELETE", path: stri
   if (method !== "GET") { headers["x-csrf-token"] = csrf; headers["idempotency-key"] = opts.idempotencyKey ?? `web-${crypto.randomUUID()}`; }
   let r: Response;
   try { r = await fetch(path, { method, headers, credentials: "same-origin", body: body === undefined ? undefined : JSON.stringify(body) }); }
-  catch { throw new ApiFailure(0, "NETWORK", "Cannot reach the Clearing API. Check your connection."); }
+  catch { throw new ApiFailure(0, "NETWORK", "The Clearing API could not be reached.", undefined, method, path); }
   const j: any = await r.json().catch(() => ({}));
   // A tab that kept the session cookie but lost its CSRF token recovers once, keeping the same idempotency key.
   if (r.status === 403 && method !== "GET" && !opts._retried && /CSRF/.test(j?.error?.message ?? "") && (await refreshCsrf())) return api<T>(method, path, body, { idempotencyKey: headers["idempotency-key"], _retried: true });
-  if (!r.ok) throw new ApiFailure(r.status, j?.error?.code ?? "UNKNOWN", j?.error?.message ?? r.statusText, j?.error?.details);
+  if (!r.ok) throw new ApiFailure(r.status, j?.error?.code ?? "UNKNOWN", j?.error?.message ?? `The Clearing API answered with an error (${r.status}).`, j?.error?.details, method, path);
   return j as T;
 }

@@ -1,17 +1,27 @@
 import Link from "next/link";
+import { ModeChoice } from "@/components/ModeChoice";
 import { WorkedExample } from "@/components/WorkedExample";
 
 export default function Home() {
   return (
     <div className="wrap">
       <section className="hero dark" aria-labelledby="h">
+        <div className="stack" style={{ ["--gap" as any]: "24px" }}>
+          <span className="eyebrow">Obligation clearing · Stellar Soroban</span>
+          <h1 id="h" className="h1"><span className="hl" style={{ backgroundImage: "linear-gradient(transparent 64%, #b88a50 64% 90%, transparent 90%)" }}>Settle more.</span> Keep your business running.</h1>
+          <p className="lede">Clearing lets companies that owe each other cancel what they can and pay only the difference, in one Stellar transaction.</p>
+          <ModeChoice standard={{ href: "/demo", label: "Try Standard" }} private={{ href: "/private", label: "Try Private" }} />
+          <div className="row"><span>Neither demo needs a wallet. Have invoices to clear?</span><Link className="btn btn-ghost" href="/app">Open the app</Link></div>
+          <p className="mono" style={{ fontSize: 12, letterSpacing: ".1em", color: "#b9c4e3", textTransform: "uppercase" }}>Testnet only · Non-custodial · No real funds</p>
+        </div>
+      </section>
+
+      <section className="block" aria-labelledby="ex">
         <div className="grid g2" style={{ alignItems: "center", gap: 40 }}>
-          <div className="stack" style={{ ["--gap" as any]: "24px" }}>
-            <span className="eyebrow">Obligation clearing · Stellar Soroban</span>
-            <h1 id="h" className="h1"><span className="hl" style={{ backgroundImage: "linear-gradient(transparent 64%, #b88a50 64% 90%, transparent 90%)" }}>Settle more.</span> Keep your business running.</h1>
-            <p className="lede">Companies owe each other in circles. Clearing finds the payments that cancel out, discharges as much as your own limits allow, and moves only the cash that is left. Nothing executes unless every party signs and the contract re-checks every limit.</p>
-            <div className="row"><Link className="btn btn-bronze" href="/demo">Try the demo</Link><Link className="btn btn-ghost" href="/app">Connect wallet</Link></div>
-            <p className="mono" style={{ fontSize: 12, letterSpacing: ".1em", color: "#b9c4e3", textTransform: "uppercase" }}>Testnet only · Non-custodial · No real funds</p>
+          <div>
+            <span className="eyebrow">How it works</span>
+            <h2 id="ex" className="h2" style={{ marginTop: 12 }}>Debts cancel in a circle. Only the rest is paid.</h2>
+            <p className="lede" style={{ marginTop: 12 }}>Clearing cancels as much as your own limits allow and moves only the cash that is left. Nothing executes unless every party signs and the contract checks the limits.</p>
           </div>
           <WorkedExample />
         </div>

@@ -1,4 +1,6 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
+import { Notice } from "@/components/app/ui";
 import { useEffect, useMemo, useState } from "react";
 import type { Snapshot } from "@clearing-stellar/schema";
 import { solveAndVerify } from "@/lib/solver";
@@ -16,7 +18,7 @@ export function FrontierPanel({ snapshot, party, decimals = 7 }: { snapshot: Sna
     const set = new Set<bigint>([0n, base / 4n, base / 2n, (base * 3n) / 4n, base, base + base / 2n, base * 2n]);
     return [...set].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [held, setHeld] = useState<{ key: string; pts: Pt[] } | null>(null); const [err, setErr] = useState<string | null>(null);
+  const [held, setHeld] = useState<{ key: string; pts: Pt[] } | null>(null); const [err, setErr] = useState<Problem | null>(null);
   useEffect(() => {
     if (!me) return; let live = true; setErr(null); setHeld(null);
     const ctl = new AbortController();
@@ -28,11 +30,11 @@ export function FrontierPanel({ snapshot, party, decimals = 7 }: { snapshot: Sna
         pts.push({ cap, status: r.result.status, D: r.result.D ?? undefined, W: r.result.W ?? undefined, cash: r.result.cash_moved ?? undefined, ok: r.verdict.verified });
       }
       if (live) setHeld({ key, pts });
-    })().catch((e) => live && e.name !== "SolveCancelled" && setErr(e.message));
+    })().catch((e) => live && e.name !== "SolveCancelled" && setErr(problemOf(e)));
     return () => { live = false; ctl.abort(); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!me) return null;
-  if (err) return <div className="banner err" role="alert">{err}</div>;
+  if (err) return <Notice n={err} />;
   const pts = held && held.key === key ? held.pts : null;
   if (!pts) return <div className="card" aria-busy="true">Solving {caps.length} what-if cases on this snapshot…</div>;
   const f = (v: string) => fmtAmount(v, decimals);

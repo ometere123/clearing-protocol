@@ -3,6 +3,7 @@
 // purchase with a hard maximum XLM input. Nothing here touches mainnet; transactions are signed by the user's wallet.
 import { Asset, Horizon, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { signTransaction } from "@stellar/varial-sdk";
+import { Trouble } from "./problem";
 import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
 
 export const HORIZON = "https://horizon-testnet.stellar.org";
@@ -21,17 +22,22 @@ export async function loadBalances(address: string, code: string, issuer: string
 }
 export async function friendbot(address: string): Promise<void> {
   const r = await fetch(`${FRIENDBOT}?addr=${encodeURIComponent(address)}`);
-  if (!r.ok && r.status !== 400) throw new Error(`Friendbot responded ${r.status}. It is rate limited; wait a minute and retry, or use another funded Testnet account.`);
-  if (r.status === 400) { const t = await r.text(); if (!/already funded|createAccountAlreadyExist/i.test(t)) throw new Error("Friendbot refused this address."); }
+  if (!r.ok && r.status !== 400) throw new Trouble("FAUCET", `The free Testnet faucet did not fund this account (it answered ${r.status}).`, "Wait a minute and try again, or use an account that already has Testnet XLM.");
+  if (r.status === 400) { const t = await r.text(); if (!/already funded|createAccountAlreadyExist/i.test(t)) throw new Trouble("FAUCET", "The free Testnet faucet refused this address.", "Check the address, or use an account that already has Testnet XLM."); }
 }
 async function signSend(address: string, build: (acct: Horizon.AccountResponse) => TransactionBuilder): Promise<string> {
-  if ((await walletPassphrase()) !== Networks.TESTNET) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet. Nothing was signed.");
+  if ((await walletPassphrase()) !== Networks.TESTNET) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet.");
   const acct = await h().loadAccount(address);
   const tx = build(acct).setTimeout(120).build();
   await assertActiveAccount(address);
   const r = await signTransaction(tx.toXDR(), { networkPassphrase: Networks.TESTNET, address });
-  if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "The transaction was declined in your wallet.");
-  const res = await h().submitTransaction(TransactionBuilder.fromXDR(r.signedTxXdr, Networks.TESTNET) as any);
+  if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "You declined the transaction in your wallet.");
+  const res = await h().submitTransaction(TransactionBuilder.fromXDR(r.signedTxXdr, Networks.TESTNET) as any).catch((e: any) => {
+    const codes = e?.response?.data?.extras?.result_codes;
+    // A result code means Stellar decided. Anything else, such as a timeout, means we do not know.
+    if (codes) throw new Trouble("TX_FAILED", `Stellar refused the transaction (${[codes.transaction, ...(codes.operations ?? [])].filter(Boolean).join(", ")}).`, "Reload your balances, then try again.");
+    throw new Trouble("TX_UNKNOWN", "Stellar has not confirmed the transaction yet. It may still go through.", "Do not repeat it. Reload your balances in a minute.", "unknown");
+  });
   return res.hash;
 }
 export const addTrustline = (address: string, code: string, issuer: string) =>

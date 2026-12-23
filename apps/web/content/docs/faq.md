@@ -14,4 +14,6 @@ summary: Short answers.
 
 **Can the relayer move my money?** No. It only pays transaction fees.
 
-**Is the data private?** No. Obligations are on a public ledger.
+**Is the data private?** It depends on the mode you choose at the start. In Standard, everyone can check the amounts. In a [private round](/docs/private-rounds), the public never sees the amounts, but the coordinator does. Who takes part and the final payments are public in both modes.
+
+**Can a public invoice become private later?** No. Public invoices never become private, and a private round that fails never becomes a public one.

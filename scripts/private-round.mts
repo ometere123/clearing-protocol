@@ -1,6 +1,7 @@
 // Runs one private round on Testnet without a browser, using the page's own code.
 //   pnpm round             settle the 240 round once
 //   pnpm round --attacks   also send every attack to the ledger and check nothing moves
+//   --save-recording        write the settled round that /private/recorded shows
 //   --record               write evidence/private-round/*.json
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Account, Address, Contract, Keypair, Operation, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
@@ -135,6 +136,10 @@ async function main() {
     while ((await chain.ledger()) <= w2.v.expiresLedger) await new Promise((f) => setTimeout(f, 2000));
     await mustFail("expired_round", args2, entries2, live.data, "ROUND_EXPIRED", w2);
     evidence.attacks = attacks;
+  }
+  if (has("--save-recording")) {
+    const r = settled.settlement!; const debts = settled.debts.map((x, i) => ({ version: x.version, record_id: String(x.recordId), commitment: String(x.commitment), owed: String(DEMO.owed[i]), open: String(made.statement.residuals[i]!.amount), salt: String(made.statement.residuals[i]!.salt) }));
+    writeFileSync(`${root}apps/web/features/private-round/recorded.json`, `${JSON.stringify({ what: "A private round settled on Stellar Testnet with throwaway keys. The amounts and salts are published on purpose: the numbers are the public example.", recorded_at: evidence.ran_at, transaction: done.hash, round_id: w.round.roundId, decimals: settled.decimals, domain: String(settled.domain), parties: settled.parties.map((p) => p.address), debts, settlement: { ledger: r.ledger, token: r.token, payments: r.payments.map((p) => ({ ...p, amount: String(p.amount) })), residual_commitments: r.residualCommitments.map(String) } }, null, 2)}\n`);
   }
   if (has("--record")) { const dir = `${root}evidence/private-round`; mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/${has("--attacks") ? "attacks" : "settlement"}.json`, `${JSON.stringify(evidence, null, 2)}\n`); }
   console.log(JSON.stringify(evidence, null, 2));

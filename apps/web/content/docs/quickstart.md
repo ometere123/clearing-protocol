@@ -40,4 +40,4 @@ Exit code `0` means `EXECUTION_VERIFIED`, `3` means `MATHEMATICALLY_VERIFIED` on
 
 ## 4. Try the web app
 
-The [Judge Lab](/demo) runs a live Testnet scenario; the organization app (`/app`) requires a Stellar wallet. Everything signs on your device; the relayer never holds participant authority.
+To see it without a wallet, try [Standard](/demo) or a [private round](/private). The [Lab](/lab) runs a live Standard settlement on Testnet; the organization app (`/app`) requires a Stellar wallet. Everything signs on your device; the relayer never holds participant authority.

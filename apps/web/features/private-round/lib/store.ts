@@ -3,7 +3,7 @@
 // script on this origin could read it, so it is not suitable for real money.
 import { Keypair } from "@stellar/stellar-sdk";
 import { createEncryptionKey, fromHex, toHex, type EncryptionKey } from "@clearing-stellar/privacy-core/private-round";
-import type { Proposal } from "./round.ts";
+import { RoundError, type Proposal } from "./round.ts";
 
 export interface SavedPolicy { balance: string; reserve: string; spendCap: string; minReceipt: string }
 export interface SavedParty { signingSecret?: string; encryptionSecret: string; encryptionPublic: string; owed: Record<number, string>; policy?: SavedPolicy }
@@ -21,19 +21,16 @@ const key = (roundId: string) => `clearing.private-round.${roundId}`;
 const LAST = "clearing.private-round.last";
 export const load = (roundId: string): Saved | null => { try { return JSON.parse(localStorage.getItem(key(roundId)) ?? "null"); } catch { return null; } };
 export const lastRound = (): string | null => { try { return localStorage.getItem(LAST); } catch { return null; } };
+const allRounds = (): Saved[] => { try { return Object.keys(localStorage).filter((k) => /^clearing\.private-round\.[0-9a-f]{64}$/.test(k)).flatMap((k) => load(k.slice(k.lastIndexOf(".") + 1)) ?? []); } catch { return []; } };
+/** Wallet rounds in this browser whose result it has not recorded. */
+export const withoutResult = (except: string) => allRounds().filter((s) => s.mode === "wallet" && s.roundId !== except && !s.remaining);
 /** What this browser recorded as still owed between the same three parties, in the same order and token, when their latest round settled. */
 export function carriedOver(token: string, parties: string[], except: string): { from: string; amounts: Record<number, string> } | null {
   let best: { from: string; ledger: number; amounts: Record<number, string> } | null = null;
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)!; if (!/^clearing\.private-round\.[0-9a-f]{64}$/.test(k)) continue;
-      const s = load(k.slice(k.lastIndexOf(".") + 1)); const r = s?.remaining;
-      if (s && r && s.roundId !== except && r.token === token && r.parties.join() === parties.join() && (!best || r.ledger > best.ledger)) best = { from: s.roundId, ledger: r.ledger, amounts: r.amounts };
-    }
-  } catch { return null; }
+  for (const s of allRounds()) { const r = s.remaining; if (r && s.roundId !== except && r.token === token && r.parties.join() === parties.join() && (!best || r.ledger > best.ledger)) best = { from: s.roundId, ledger: r.ledger, amounts: r.amounts }; }
   return best;
 }
-export function save(s: Saved) { try { localStorage.setItem(key(s.roundId), JSON.stringify(s)); localStorage.setItem(LAST, s.roundId); } catch { throw new Error("This browser blocks local storage, so it cannot keep your private round record."); } }
+export function save(s: Saved, latest = true) { try { localStorage.setItem(key(s.roundId), JSON.stringify(s)); if (latest) localStorage.setItem(LAST, s.roundId); } catch { throw new RoundError("STORAGE", "This browser blocks local storage, so it cannot keep your private round record."); } }
 export function forget(roundId: string) { localStorage.removeItem(key(roundId)); if (lastRound() === roundId) localStorage.removeItem(LAST); }
 
 export const packKey = (k: EncryptionKey) => ({ secret: toHex(k.secret), public: toHex(k.public) });

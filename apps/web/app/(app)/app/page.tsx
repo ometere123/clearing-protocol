@@ -1,10 +1,11 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
-import { Amount, DataTable, Empty, PageHeader, Panel, Stat, useAsset, type Col } from "@/components/app/ui";
+import { Amount, DataTable, Empty, PageHeader, Panel, Stat, useAsset, type Col, Notice } from "@/components/app/ui";
 import { readTokenBalance } from "@/lib/tx";
 import { shortHash } from "@/lib/format";
 
@@ -12,10 +13,10 @@ import { shortHash } from "@/lib/format";
 export default function Overview() {
   const s = useSession(); const org = s.activeOrg!; const { code } = useAsset(); const me = s.address!;
   const [obs, setObs] = useState<any[] | null>(null); const [props, setProps] = useState<any[] | null>(null); const [inbox, setInbox] = useState<any[] | null>(null);
-  const [bal, setBal] = useState<bigint | null | undefined>(undefined); const [err, setErr] = useState<string | null>(null);
+  const [bal, setBal] = useState<bigint | null | undefined>(undefined); const [err, setErr] = useState<Problem | null>(null);
   useEffect(() => {
-    api("GET", `/v1/obligations?party=${me}`).then((r) => setObs(r.obligations), (e) => setErr(e.message));
-    api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setProps(r.proposals), (e) => setErr(e.message));
+    api("GET", `/v1/obligations?party=${me}`).then((r) => setObs(r.obligations), (e) => setErr(problemOf(e)));
+    api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setProps(r.proposals), (e) => setErr(problemOf(e)));
     api("GET", "/v1/me/inbox").then((r) => setInbox(r.inbox), () => setInbox([]));
     void readTokenBalance(me).then(setBal);
   }, [org.id, me]);
@@ -39,7 +40,7 @@ export default function Overview() {
   ];
   return (<>
     <PageHeader title={org.name} sub={<>Positions in {code} on Stellar Testnet. Receivables are never counted as spendable cash.</>} actions={<><Link className="btn" href="/app/obligations">Register obligation</Link><Link className="btn btn-primary" href="/app/engine">New settlement</Link></>} />
-    {err && <div className="banner err" role="alert">{err}</div>}
+    {err && <Notice n={err} />}
     <div className="ws-stats">
       <Stat k="Available liquidity" v={bal === undefined ? "…" : bal === null ? "unavailable" : <Amount v={bal} />} n="Live balance of your wallet on-chain" />
       <Stat k="Receivable outstanding" v={f ? <Amount v={f.rec} /> : "…"} n={f ? `${f.recN} accepted obligation${f.recN === 1 ? "" : "s"} owed to you` : undefined} />
@@ -56,7 +57,7 @@ export default function Overview() {
       </Panel>
     </div>
     <Panel title="Recent settlement proposals" actions={<Link className="btn sm" href="/app/settlements">All settlements</Link>}>
-      <DataTable caption="Recent settlement proposals" rows={props ? [...props].sort((a, b) => b.created_at - a.created_at).slice(0, 6) : null} cols={cols} rowKey={(p) => p.id} empty={<Empty title="No settlements yet" body="Select accepted obligations in the Engine to build and verify a settlement plan." action={<Link className="btn btn-primary sm" href="/app/engine">Open the Engine</Link>} />} />
+      <DataTable caption="Recent settlement proposals" rows={props ? [...props].sort((a, b) => b.created_at - a.created_at).slice(0, 6) : null} cols={cols} rowKey={(p) => p.id} empty={<Empty title="No settlements yet" body="Choose a mode, then select accepted obligations to build and check a plan." action={<Link className="btn btn-primary sm" href="/app/engine">New settlement</Link>} />} />
     </Panel>
   </>);
 }

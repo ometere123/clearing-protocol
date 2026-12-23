@@ -1,10 +1,11 @@
 "use client";
+import { problemOf } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/Session";
 import { ROLE_HELP, ROLE_LABEL } from "@/components/AppGate";
 import { api } from "@/lib/api";
 import { shortAddr } from "@/lib/format";
-import { DataTable, Empty, Notice, PageHeader, Panel, Pill, type Col } from "@/components/app/ui";
+import { DataTable, Empty, Notice, PageHeader, Panel, Pill, type Col, type Note } from "@/components/app/ui";
 
 const ROLES = ["owner", "treasury_approver", "accountant", "reviewer"] as const;
 const G = /^G[A-Z2-7]{55}$/;
@@ -13,16 +14,16 @@ export default function Team() {
   const s = useSession(); const org = s.activeOrg!; const isOwner = org.role === "owner";
   const [members, setMembers] = useState<any[] | null>(null); const [invites, setInvites] = useState<any[]>([]); const [ents, setEnts] = useState<any[] | null>(null); const [reqs, setReqs] = useState<any[]>([]);
   const [addr, setAddr] = useState(""); const [role, setRole] = useState<string>("accountant"); const [ea, setEa] = useState(""); const [el, setEl] = useState(""); const [name, setName] = useState("");
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [msg, setMsg] = useState<Note | null>(null);
   const load = useCallback(async () => {
     try {
       setMembers((await api("GET", `/v1/orgs/${org.id}/members`)).members); setEnts((await api("GET", `/v1/orgs/${org.id}/entities`)).entities);
       if (isOwner) setInvites((await api("GET", `/v1/orgs/${org.id}/invitations`)).invitations);
       setReqs((await api("GET", "/v1/me/entity-requests")).requests);
-    } catch (e: any) { setMsg({ ok: false, text: e.message }); }
+    } catch (e: any) { setMsg(problemOf(e)); }
   }, [org.id, isOwner]);
   useEffect(() => { void load(); }, [load]);
-  const run = async (f: () => Promise<unknown>, done: string) => { setMsg(null); try { await f(); setMsg({ ok: true, text: done }); await load(); } catch (e: any) { setMsg({ ok: false, text: e.message }); } };
+  const run = async (f: () => Promise<unknown>, done: string) => { setMsg(null); try { await f(); setMsg({ ok: true, text: done }); await load(); } catch (e: any) { setMsg(problemOf(e)); } };
 
   const mcols: Col<any>[] = [
     { key: "a", label: "Wallet", render: (m) => <><span className="mono" title={m.address}>{shortAddr(m.address)}</span>{m.address === s.address && <span className="muted"> (you)</span>}</>, text: (m) => m.address },

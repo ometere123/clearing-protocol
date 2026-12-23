@@ -1,22 +1,35 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { problemOf, type Problem } from "@/lib/problem";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
+import { ModeChoice } from "@/components/ModeChoice";
 import { Amount, DataTable, Empty, Notice, PageHeader, Panel, Stat, type Col } from "@/components/app/ui";
 import { shortAddr, shortHash } from "@/lib/format";
 import { PRIORITY_RULE, priorityToday } from "@/lib/priority";
 
+/** A new settlement starts with the mode, before any amount. Only the address says which mode was chosen, so nothing can switch it silently. */
+export default function NewSettlement() { return <Suspense><Choose /></Suspense>; }
+function Choose() {
+  if (useSearchParams().get("mode") === "standard") return <Engine />;
+  return (<>
+    <PageHeader title="New settlement" sub="First choose who may see the amounts. Public invoices never become private, and private rounds never become public." />
+    <ModeChoice standard={{ href: "/app/engine?mode=standard", label: "Continue with Standard" }} private={{ href: "/private", label: "Open private rounds" }} />
+    <p className="label">A private round starts with new debts between three companies. It does not use the invoices registered in this workspace, because their amounts are already public.</p>
+  </>);
+}
+
 /** Engine: choose scope and obligations → the API builds a snapshot from LIVE chain state, solves it, and the independent checker verifies it. Nothing is signed here. */
-export default function Engine() {
+function Engine() {
   const s = useSession(); const org = s.activeOrg!; const router = useRouter(); const me = s.address!;
   const [nets, setNets] = useState<any[]>([]); const [scope, setScope] = useState("mine"); const [rows, setRows] = useState<any[] | null>(null);
-  const [sel, setSel] = useState<Set<string>>(new Set()); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null); const [excluded, setExcluded] = useState<any[] | null>(null); const [ready, setReady] = useState<string | null>(null);
+  const [sel, setSel] = useState<Set<string>>(new Set()); const [busy, setBusy] = useState(false); const [err, setErr] = useState<Problem | null>(null); const [excluded, setExcluded] = useState<any[] | null>(null); const [ready, setReady] = useState<string | null>(null);
   useEffect(() => { api("GET", `/v1/orgs/${org.id}/networks`).then((r) => setNets(r.networks.filter((n: any) => n.status === "active")), () => {}); }, [org.id]);
   useEffect(() => {
     setRows(null); setSel(new Set()); setErr(null);
     const p = scope === "mine" ? api("GET", `/v1/obligations?party=${me}`) : api("GET", `/v1/networks/${scope}/obligations`);
-    p.then((r) => setRows(r.obligations.filter((o: any) => o.state === "Accepted" && o.remaining !== "0")), (e) => setErr(e.message));
+    p.then((r) => setRows(r.obligations.filter((o: any) => o.state === "Accepted" && o.remaining !== "0")), (e) => setErr(problemOf(e)));
   }, [scope, me]);
   const toggle = (id: string) => setSel((x) => { const n = new Set(x); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const total = useMemo(() => (rows ?? []).filter((o) => sel.has(o.id)).reduce((a, o) => a + BigInt(o.remaining), 0n), [rows, sel]);
@@ -28,7 +41,7 @@ export default function Engine() {
       const prop = await api("POST", `/v1/orgs/${org.id}/proposals`, { snapshot_id: snap.id });
       // Stop here when an invoice was dropped, so nobody misses it.
       if (snap.excluded?.length) setReady(prop.id); else router.push(`/app/settlements/${prop.id}`);
-    } catch (e: any) { setErr(`${e.code ?? ""} ${e.message}`.trim()); if (e.details?.excluded) setExcluded(e.details.excluded); }
+    } catch (e: any) { setErr(problemOf(e)); if (e.details?.excluded) setExcluded(e.details.excluded); }
     finally { setBusy(false); }
   }
   const cols: Col<any>[] = [
@@ -40,7 +53,7 @@ export default function Engine() {
     { key: "p", label: "Priority", num: true, sort: (a, b) => a.priority - b.priority, render: (o) => { const t = priorityToday(o); return <span title={t.why}>{o.priority}{t.times > 1 && <span className="sub">×{t.times} now</span>}</span>; } },
   ];
   return (<>
-    <PageHeader title="Engine" sub={<>Select accepted obligations to clear. Clearing builds a snapshot from live chain state, solves it exactly, and has an independent checker verify the result. Nothing is signed or sent from here.</>}
+    <PageHeader title="New Standard settlement" sub={<>Everyone can check the amounts. Select accepted obligations to clear. Clearing builds a snapshot from live chain state, solves it exactly, and has an independent checker verify the result. Nothing is signed or sent from here.</>}
       actions={<><select aria-label="Scope" value={scope} onChange={(e) => setScope(e.target.value)} style={{ width: "auto" }}><option value="mine">My obligations</option>{nets.map((n) => <option key={n.id} value={n.id}>Network: {n.name}</option>)}</select></>} />
     <Notice n={err} />
     {excluded && <div className="banner warn"><b>Left out of the snapshot:</b><ul>{excluded.map((x: any) => <li key={x.id}>{shortHash(x.id)}: {x.reason}</li>)}</ul>{ready && <><p>The plan was built without {excluded.length === 1 ? "it" : "them"}, and is optimal only for the invoices that remain.</p><button className="btn btn-primary" onClick={() => router.push(`/app/settlements/${ready}`)}>Open the plan</button></>}</div>}

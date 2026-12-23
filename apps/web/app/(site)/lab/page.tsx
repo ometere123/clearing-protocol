@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { problemOf, type Problem } from "@/lib/problem";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fixtureToSnapshot, type FixtureCase } from "@clearing/fixtures/src/core";
 import cases from "../../../../../packages/fixtures/data/reference_cases.json";
@@ -76,7 +78,7 @@ function Checker() {
     <div className="row"><button className="btn" onClick={() => void load()}>Load a sample</button><button className="btn" onClick={tamper} disabled={!resT}>Tamper with the result (+1 discharged)</button></div>
     <div className="grid g2"><label className="field">Snapshot JSON<textarea value={snapT} onChange={(e) => setSnapT(e.target.value)} spellCheck={false} /></label><label className="field">Result JSON<textarea value={resT} onChange={(e) => setResT(e.target.value)} spellCheck={false} /></label></div>
     <div><button className="btn btn-primary" onClick={check} disabled={!snapT || !resT}>Verify certificate</button></div>
-    {out && ("parse" in out ? <div className="banner err" role="alert">Could not read the input: {out.parse}</div> : (<div className="card" aria-live="polite"><div className="row">{out.verified ? <span className="chip ok"><span className="dot" />verified</span> : <span className="chip err">rejected</span>}</div>
+    {out && ("parse" in out ? <div className="banner err" role="alert"><b>The input could not be read.</b> {out.parse} No money is involved. Correct it and try again.</div> : (<div className="card" aria-live="polite"><div className="row">{out.verified ? <span className="chip ok"><span className="dot" />verified</span> : <span className="chip err">rejected</span>}</div>
       <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>{out.checks.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.ok ? <span className="chip ok">pass</span> : <span className="chip err">fail</span>}</td><td className="mono" style={{ fontSize: 12 }}>{c.detail}</td></tr>)}</tbody></table></div>
       {out.errors.length > 0 && <ul>{out.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}</div>))}
   </div>);
@@ -84,21 +86,21 @@ function Checker() {
 
 function Testnet() {
   const [steps, setSteps] = useState<JudgeStep[]>([]); const [res, setRes] = useState<JudgeResult | null>(null);
-  const [err, setErr] = useState<string | null>(null); const [running, setRunning] = useState(false);
+  const [err, setErr] = useState<Problem | null>(null); const [running, setRunning] = useState(false);
   const ctl = useRef<AbortController | null>(null);
   async function go() {
     setSteps([]); setRes(null); setErr(null); setRunning(true);
     const c = new AbortController();
     ctl.current = c;
     try { const { runJudgeOnTestnet } = await import("@/lib/judge-run"); setRes(await runJudgeOnTestnet((s) => setSteps((x) => [...x, s]), c.signal)); }
-    catch (e: any) { setErr(e?.message ?? String(e)); } finally { setRunning(false); }
+    catch (e: any) { setErr(problemOf(e)); } finally { setRunning(false); }
   }
   return (<div className="stack" style={{ ["--gap" as any]: "16px" }}>
     <p className="lede">This runs a genuine Stellar <b>Testnet</b> settlement from your browser. It creates five throwaway keys in this tab (your wallet is never used), funds them from Friendbot, deploys a fresh contract, registers four obligations, solves and independently verifies the plan, collects each participant&rsquo;s own authorization, and settles on-chain. Takes roughly one to two minutes. No real funds are involved.</p>
     <div className="banner" role="note"><b>Asset: CLRUSD (disposable sandbox asset), not USDC.</b> The Judge Lab needs no wallet and no account. It issues its own worthless <code>CLRUSD</code> to keys created in this tab and deploys its own throwaway contract, so it never touches the Circle Testnet USDC environment used by the business application. Circle USDC flows (funded from the faucet or the Testnet DEX) are exercised in the app, not here.</div>
     <div className="row"><button className="btn btn-primary" disabled={running} onClick={() => void go()}>{running ? "Running on Testnet…" : "Run on Stellar Testnet"}</button>{running && <button className="btn" onClick={() => ctl.current?.abort()}>Cancel</button>}</div>
     {steps.length > 0 && <ol className="card" aria-live="polite" style={{ margin: 0, paddingLeft: 28, display: "grid", gap: 6 }}>{steps.map((s, i) => <li key={i}><b>{s.name}</b> <span className="label">+{(s.at / 1000).toFixed(1)}s</span>{s.detail && <div className="mono" style={{ fontSize: 12, wordBreak: "break-all" }}>{JSON.stringify(s.detail)}</div>}</li>)}</ol>}
-    {err && <div className="banner err" role="alert"><b>The run stopped:</b> {err}. Nothing is hidden or retried silently; run it again to start from scratch with new keys.</div>}
+    {err && <div className="banner err" role="alert"><b>The run stopped.</b> {err.what} Only worthless test tokens from this run could have moved. Run it again to start with new keys, or see <Link href="/proof/latest">a recorded settlement</Link>.</div>}
     {res && <div className="card"><div className="chip ok"><span className="dot" />confirmed on Testnet</div>
       <dl className="kv" style={{ marginTop: 12 }}><dt>Settlement tx</dt><dd className="mono"><a href={`https://stellar.expert/explorer/testnet/tx/${res.settleTx}`} target="_blank" rel="noreferrer">{res.settleTx}</a></dd><dt>Ledger</dt><dd>{res.settleLedger}</dd><dt>Contract</dt><dd className="mono">{res.contract}</dd><dt>Batch id</dt><dd className="mono">{res.batchId}</dd><dt>Discharged</dt><dd>{fmtAmount(res.grossDischarge, 7)} CLRUSD</dd><dt>Cash moved</dt><dd>{fmtAmount(res.cashMoved, 7)} CLRUSD</dd></dl>
       <button className="btn" style={{ marginTop: 12 }} onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(res, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `clearing-judge-run-${res.settleTx.slice(0, 8)}.json`; a.click(); URL.revokeObjectURL(url); }}>Download run as JSON</button></div>}

@@ -149,6 +149,10 @@ jobs:
       - run: pnpm --filter @clearing/web build
       - name: The deployed contracts are the ones recorded in deployments/
         run: pnpm exec tsx scripts/check-deployed-contracts.mts
+      - name: Testnet keeps those contracts for at least 14 more days
+        run: pnpm exec tsx scripts/private-contracts-lifetime.mts
+      - name: The recorded settlement fees match the chain
+        run: pnpm exec tsx scripts/report-fees.mts
       - name: Settle a private round and send every attack
         run: pnpm round --attacks
       - name: Settle rounds through the page (two widths, other debts, three wallets, declared balances, the next round, errors)
@@ -221,6 +225,8 @@ jobs:
         run: node apps/web/qa/playground-mutation.cjs
       - name: Priority and left-out invoices are shown before anyone agrees (390, 768 and 1280 px)
         run: node --no-warnings apps/web/qa/standard-priority.cjs
+      - name: Two modes, one choice, and every failure explained (390, 768 and 1280 px)
+        run: node --no-warnings apps/web/qa/two-modes.cjs
 
   localnet:
     runs-on: ubuntu-24.04

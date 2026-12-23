@@ -1,19 +1,20 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
-import { DataTable, Empty, Notice, PageHeader, Panel, Pill, type Col } from "@/components/app/ui";
+import { DataTable, Empty, Notice, PageHeader, Panel, Pill, type Col, type Note } from "@/components/app/ui";
 import { shortAddr, shortHash } from "@/lib/format";
 import { JOINT_LABEL, myJointActions, signJoint, type JointKind } from "@/lib/joint";
 
 export default function Inbox() {
   const me = useSession().address!;
-  const [rows, setRows] = useState<any[] | null>(null); const [joint, setJoint] = useState<any[] | null>(null); const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const load = useCallback(() => { api("GET", "/v1/me/inbox").then((r) => setRows(r.inbox), (e) => setErr(e.message)); myJointActions().then(setJoint, () => setJoint([])); }, []);
+  const [rows, setRows] = useState<any[] | null>(null); const [joint, setJoint] = useState<any[] | null>(null); const [err, setErr] = useState<Problem | null>(null);
+  const [busy, setBusy] = useState<string | null>(null); const [note, setNote] = useState<Note | null>(null);
+  const load = useCallback(() => { api("GET", "/v1/me/inbox").then((r) => setRows(r.inbox), (e) => setErr(problemOf(e))); myJointActions().then(setJoint, () => setJoint([])); }, []);
   useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
-  const sign = async (a: any) => { setBusy(a.id); setNote(null); try { const r = await signJoint(a, me); setNote({ ok: true, text: r.status === "COLLECTING" ? "Your authorisation was recorded. The counterparty must now sign theirs." : `Both parties authorised. Submitted as transaction ${shortHash(r.tx_hash ?? "")}.` }); load(); } catch (e: any) { setNote({ ok: false, text: e.message }); } finally { setBusy(null); } };
+  const sign = async (a: any) => { setBusy(a.id); setNote(null); try { const r = await signJoint(a, me); setNote({ ok: true, text: r.status === "COLLECTING" ? "Your authorisation was recorded. The counterparty must now sign theirs." : `Both parties authorised. Submitted as transaction ${shortHash(r.tx_hash ?? "")}.` }); load(); } catch (e: any) { setNote(problemOf(e)); } finally { setBusy(null); } };
   const scols: Col<any>[] = [
     { key: "p", label: "Settlement", render: (r) => <span className="mono">{shortHash(r.proposal_id)}</span>, text: (r) => r.proposal_id },
     { key: "o", label: "Coordinator", render: (r) => r.org_name, text: (r) => r.org_name },

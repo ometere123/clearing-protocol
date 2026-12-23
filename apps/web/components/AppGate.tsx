@@ -1,4 +1,5 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSession } from "./Session";
@@ -18,11 +19,11 @@ export const ROLE_HELP: Record<string, string> = {
 
 /** Pending invitations addressed to the signed-in wallet. Accepting changes membership only after this wallet's own session says so. */
 export function Invitations({ onChange }: { onChange: () => void }) {
-  const [list, setList] = useState<any[]>([]); const [err, setErr] = useState<string | null>(null);
+  const [list, setList] = useState<any[]>([]); const [err, setErr] = useState<Problem | null>(null);
   const load = useCallback(async () => { try { setList((await api("GET", "/v1/me/invitations")).invitations); } catch {} }, []);
   useEffect(() => { void load(); }, [load]);
   if (!list.length) return null;
-  const act = async (id: string, verb: "accept" | "decline") => { setErr(null); try { await api("POST", `/v1/invitations/${id}/${verb}`, {}); await load(); onChange(); } catch (e: any) { setErr(e.message); } };
+  const act = async (id: string, verb: "accept" | "decline") => { setErr(null); try { await api("POST", `/v1/invitations/${id}/${verb}`, {}); await load(); onChange(); } catch (e: any) { setErr(problemOf(e)); } };
   return (
     <section className="banner" aria-label="Invitations">
       <b>You have {list.length} pending invitation{list.length > 1 ? "s" : ""}</b>
@@ -46,9 +47,9 @@ function Auth({ children, wide }: { children: ReactNode; wide?: boolean }) {
 
 export function AppGate({ children }: { children: ReactNode }) {
   const s = useSession();
-  const [name, setName] = useState(""); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const [name, setName] = useState(""); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState(false);
   if (s.apiUp === null) return <Auth><h1>Connecting…</h1><div className="ws-skel" aria-busy="true"><i style={{ width: "70%" }} /><i style={{ width: "50%" }} /></div></Auth>;
-  if (s.apiUp === false) return <Auth><h1>The Clearing API is not reachable</h1><div className="banner warn" role="alert">The workspace needs the API for wallet sign-in and organisation data. Check your connection and retry. The <Link href="/demo">no-wallet demo</Link> and <Link href="/lab">Judge Lab</Link> keep working.</div><button className="btn btn-primary" onClick={() => void s.refresh()}>Retry</button></Auth>;
+  if (s.apiUp === false) return <Auth><h1>The Clearing API is not reachable</h1><div className="banner warn" role="alert"><b>The workspace could not load.</b> No money moved. Check your connection and try again. The <Link href="/demo">Standard demo</Link>, <Link href="/private">private rounds</Link> and the <Link href="/lab">Lab</Link> work without it.</div><button className="btn btn-primary" onClick={() => void s.refresh()}>Retry</button></Auth>;
   if (!s.address) return (
     <Auth wide>
       <div><h1>Sign in to your workspace</h1><p className="label" style={{ marginTop: 4 }}>Clearing signs you in with a Stellar wallet. No password and no account on our side that can move money.</p></div>
@@ -57,7 +58,8 @@ export function AppGate({ children }: { children: ReactNode }) {
         <li><span><b>Connect and sign a message.</b> This proves you control the address. It authorises no transaction and moves no funds.</span></li>
         <li><span><b>Fund the wallet</b> with Testnet XLM and Circle Testnet USDC from <Link href="/app/wallet">Wallet &amp; funding</Link> after signing in.</span></li>
       </ol>
-      <div className="row"><button className="btn btn-primary" disabled={s.busy} onClick={() => void s.signIn()}>{s.busy ? "Waiting for wallet…" : "Connect wallet"}</button><Link className="btn" href="/demo">Try the no-wallet demo</Link></div>
+      <div className="row"><button className="btn btn-primary" disabled={s.busy} onClick={() => void s.signIn()}>{s.busy ? "Waiting for wallet…" : "Connect wallet"}</button><Link className="btn" href="/demo">Try Standard</Link><Link className="btn" href="/private">Try Private</Link></div>
+      <p className="label">This workspace is for Standard settlements, where everyone can check the amounts. A private round does not need this sign-in.</p>
       <Notice n={s.error} />
       <p className="label">Wallet support: Varial (formerly Freighter) is the supported wallet. Other wallets are evaluated in the <Link href="/docs/wallets">compatibility matrix</Link>; a wallet is listed as supported only after it has signed Clearing's transactions and authorisation entries.</p>
     </Auth>);
@@ -65,7 +67,7 @@ export function AppGate({ children }: { children: ReactNode }) {
     <Auth wide>
       <div><h1>Set up your organisation</h1><p className="label" style={{ marginTop: 4 }}>An organisation is the business entity that owns obligations. Your wallet address becomes its first authorised address; you can add team members and addresses later.</p></div>
       <Invitations onChange={() => void s.refresh()} />
-      <form className="ws-form" onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy(true); try { await api("POST", "/v1/orgs", { name }); await s.refresh(); } catch (x: any) { setErr(x.message); } finally { setBusy(false); } }}>
+      <form className="ws-form" onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy(true); try { await api("POST", "/v1/orgs", { name }); await s.refresh(); } catch (x: any) { setErr(problemOf(x)); } finally { setBusy(false); } }}>
         <label className="field">Organisation name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required autoComplete="organization" /><span className="hint">For example “Northwind Logistics Ltd”. Shown to counterparties and network members.</span></label>
         <button className="btn btn-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Creating…" : "Create organisation"}</button>
         <Notice n={err} />

@@ -18,7 +18,7 @@ export const keypairSigner = (kp: Keypair): EntrySigner => ({
 });
 
 export class ChainError extends Error {
-  readonly kind: "simulation" | "submission" | "network" | "signature"; readonly contractCode?: number; readonly contractId?: string;
+  readonly kind: "simulation" | "submission" | "network" | "signature" | "faucet" | "unconfirmed"; readonly contractCode?: number; readonly contractId?: string;
   constructor(message: string, kind: ChainError["kind"], contractCode?: number, contractId?: string) { super(message); this.kind = kind; this.contractCode = contractCode; this.contractId = contractId; }
 }
 export const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) as Uint8Array<ArrayBuffer>;
@@ -33,8 +33,8 @@ export async function whileBusy<T>(ask: () => Promise<T>, waits = [1000, 2000, 4
       if (e instanceof Error) throw e;
       // The SDK throws the server's error object as it came.
       const { code, message } = (e ?? {}) as { code?: number; message?: string };
-      if (code !== BUSY) throw new ChainError(`Testnet could not answer: ${message ?? "no reason given"}. Nothing was sent.`, "network");
-      if (i >= waits.length) throw new ChainError("Testnet is too busy right now. Nothing was sent. Wait a minute and try again.", "network");
+      if (code !== BUSY) throw new ChainError(`Testnet could not answer: ${message ?? "no reason given"}.`, "network");
+      if (i >= waits.length) throw new ChainError("Testnet is too busy right now.", "network");
       await sleep(waits[i]!);
     }
   }
@@ -78,10 +78,10 @@ export class Chain {
         const body = await r.text();
         if (/already|op_already_exists/i.test(body)) break;
         throw new Error(`friendbot ${r.status}`);
-      } catch (e) { if (attempt >= 5) throw new ChainError(`Testnet faucet did not fund ${address}: ${e}`, "network"); await sleep(1000 * 2 ** attempt); }
+      } catch { if (attempt >= 4) throw new ChainError("The free Testnet faucet did not give this round's accounts their test money. It is a public service and is sometimes busy or down.", "faucet"); await sleep(1000 * 2 ** attempt); }
     }
     for (let i = 0; i < 30; i++) { try { await this.server.getAccount(address); return; } catch { await sleep(1000); } }
-    throw new ChainError(`${address} was not visible after funding`, "network");
+    throw new ChainError("The Testnet faucet answered, but the new account did not appear in time.", "faucet");
   }
 
   private build(account: Account, contractId: string, method: string, args: xdr.ScVal[], auth?: xdr.SorobanAuthorizationEntry[]) {
@@ -136,16 +136,20 @@ export class Chain {
   }
 
   async send(tx: ReturnType<TransactionBuilder["build"]>) {
-    let sent = await this.server.sendTransaction(tx);
-    for (let i = 0; sent.status === "TRY_AGAIN_LATER" && i < 10; i++) { await sleep(2000); sent = await this.server.sendTransaction(tx); }
+    const hash = Buffer.from(tx.hash()).toString("hex");
+    // Once sent, the transaction may land even if no answer comes back, so say that instead of "nothing was sent".
+    const unconfirmed = () => new ChainError(`Stellar has not confirmed transaction ${hash.slice(0, 10)}… yet. It may still go through.`, "unconfirmed");
+    const post = () => this.server.sendTransaction(tx).catch(() => { throw unconfirmed(); });
+    let sent = await post();
+    for (let i = 0; sent.status === "TRY_AGAIN_LATER" && i < 10; i++) { await sleep(2000); sent = await post(); }
     if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new ChainError(`The network refused the transaction: ${sent.errorResult?.toXDR("base64") ?? sent.status}`, "submission");
     for (let i = 0; i < 60; i++) {
-      const r = await this.server.getTransaction(sent.hash);
-      if (r.status === rpc.Api.GetTransactionStatus.SUCCESS) return r;
-      if (r.status === rpc.Api.GetTransactionStatus.FAILED) throw new ChainError(`Transaction ${sent.hash} failed; no state changed.`, "submission");
+      const r = await this.server.getTransaction(sent.hash).catch(() => null); // a missed answer is asked for again
+      if (r?.status === rpc.Api.GetTransactionStatus.SUCCESS) return r;
+      if (r?.status === rpc.Api.GetTransactionStatus.FAILED) throw new ChainError(`Transaction ${sent.hash.slice(0, 10)}… failed, and it changed nothing.`, "submission");
       await sleep(1000);
     }
-    throw new ChainError(`Transaction ${sent.hash} was not confirmed in time. Check it in the explorer before retrying.`, "network");
+    throw unconfirmed();
   }
 
   /** Prepare, sign with every available signer and submit. */

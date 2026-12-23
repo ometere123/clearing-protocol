@@ -6,6 +6,7 @@ import { Account, Keypair, Contract, TransactionBuilder, rpc, scValToNative, xdr
 import { signTransaction } from "@stellar/varial-sdk";
 import { sha256Hex } from "@clearing-stellar/schema";
 import { PINNED } from "./trust";
+import { Trouble } from "./problem";
 import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
 
 const server = () => new rpc.Server(PINNED.rpcUrl);
@@ -20,31 +21,51 @@ const sha = (s: string) => sha256Hex(new TextEncoder().encode(s));
 /** "12.5" -> 125000000n for 7 decimals. Strings only, never floats; rejects anything that is not a plain positive decimal. */
 export function parseUnits(text: string, decimals = 7): bigint {
   const m = /^(0|[1-9][0-9]{0,29})(?:\.([0-9]{1,7}))?$/.exec(text.trim());
-  if (!m) throw new Error("Enter a positive amount with at most 7 decimals (for example 125.50).");
+  if (!m) throw new Trouble("BAD_AMOUNT", "This is not a valid amount.", "Enter a positive amount with at most 7 decimals, for example 125.50.");
   const v = BigInt(m[1]!) * 10n ** BigInt(decimals) + BigInt((m[2] ?? "").padEnd(decimals, "0") || "0");
-  if (v <= 0n) throw new Error("Amount must be greater than zero.");
+  if (v <= 0n) throw new Trouble("BAD_AMOUNT", "The amount is zero.", "Enter an amount above zero.");
   return v;
 }
 
 export interface TxOutcome { hash: string; ledger: number; returnValue?: unknown }
 
+/** What the Clearing contract means by each error number a single call can return (contracts/clearing/src/types.rs). */
+const REFUSED: Record<number, [string, string]> = {
+  3: ["This invoice does not exist on Stellar.", "Check the id."], 4: ["This company has not set its limits.", "Set limits first."], 6: ["The amount is not allowed.", "Enter an amount above zero that is not more than what is owed."],
+  7: ["A company cannot owe itself.", "Enter another company's address."], 8: ["The priority is not allowed.", "Use a whole number from 0 to 1,000,000."], 9: ["You already registered an invoice with this reference.", "Use another reference."],
+  10: ["This changed on Stellar since you opened it.", "Reload the page and try again."], 11: ["This is not possible in the invoice's current state.", "Reload the page to see its state."], 12: ["This account is not a party to the invoice.", "Connect the right account."],
+  13: ["This invoice must be paid in full.", "Enter the full amount."], 14: ["These limits are not valid.", "Check the numbers and the end date."], 34: ["The owner has not given you this right.", "Ask the owner to grant it."],
+  35: ["Your right to act for the owner has expired.", "Ask the owner to grant it again."], 36: ["This grant is not valid.", "Check the address, the rights and the end date."],
+};
+export function refusal(e: unknown): Error {
+  const said = String((e as Error)?.message ?? e); const n = Number(/Error\(Contract, #(\d+)\)/.exec(said)?.[1]);
+  if (REFUSED[n]) return new Trouble(`CONTRACT_${n}`, REFUSED[n]![0], REFUSED[n]![1]);
+  if (e instanceof TypeError) return e;
+  if (/balance is not sufficient|trustline|not within the allowed range/i.test(said)) return new Trouble("LOW_FUNDS", "The paying account does not hold enough tokens, or one side cannot hold this token.", "Open Wallet & funding, add funds or the trustline, then try again.");
+  return new Trouble("CONTRACT_REFUSED", `The contract refused this step${Number.isNaN(n) ? "" : ` (error ${n})`}.`, "Reload the page to see the latest state, then try again.");
+}
+
 /** Build → simulate → wallet signature → submit → wait for a final status. Throws with the contract's own error when it rejects the call. */
 export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]): Promise<TxOutcome> {
   const wp = await walletPassphrase();
-  if (wp !== PINNED.passphrase) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet (or its network could not be read). Nothing was signed.");
+  if (wp !== PINNED.passphrase) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet, or its network could not be read.");
   const s = server();
   let account: Account;
   try { account = await s.getAccount(signer); }
-  catch { throw new Error("This Testnet account does not exist yet. Fund it with Friendbot first, then retry."); }
+  catch (e) { if (!/not found/i.test(String((e as Error)?.message))) throw e; throw new Trouble("NO_ACCOUNT", "This account does not exist on Testnet yet.", "Open Wallet & funding, fund it, then try again."); }
   const raw = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call(method, ...args)).setTimeout(120).build();
-  const prepared = await s.prepareTransaction(raw).catch((e) => { throw new Error(`The contract rejected this call in simulation: ${e?.message ?? e}`); });
+  const prepared = await s.prepareTransaction(raw).catch((e) => { throw refusal(e); });
   await assertActiveAccount(signer);
   const r = await signTransaction(prepared.toXDR(), { networkPassphrase: PINNED.passphrase, address: signer });
-  if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "The transaction was declined in your wallet.");
-  const sent = await s.sendTransaction(TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase));
-  if (sent.status === "ERROR") throw new Error("The network refused the transaction.");
-  const done = await s.pollTransaction(sent.hash, { attempts: 30, sleepStrategy: () => 1000 });
-  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error(`Transaction ${sent.hash.slice(0, 10)}… did not succeed (${done.status}).`);
+  if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "You declined the transaction in your wallet.");
+  const signed = TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase); const hash = Buffer.from(signed.hash()).toString("hex");
+  // From here the transaction may land even if we never get an answer, so do not claim otherwise.
+  const unclear = () => new Trouble("TX_UNKNOWN", `Stellar has not confirmed transaction ${hash.slice(0, 10)}… yet. It may still go through.`, "Do not repeat it. Reload this page in a minute and look at the invoice's state.", method === "pay_direct" ? "unknown" : "none");
+  const sent = await s.sendTransaction(signed).catch(() => { throw unclear(); });
+  if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new Trouble("TX_REFUSED", "Stellar refused the transaction, so it did not run.", "Wait a minute and try again.");
+  const done = await s.pollTransaction(sent.hash, { attempts: 30, sleepStrategy: () => 1000 }).catch(() => { throw unclear(); });
+  if (done.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw unclear();
+  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Trouble("TX_FAILED", `Transaction ${sent.hash.slice(0, 10)}… failed, and the contract changed nothing.`, "Reload the page to see the latest state, then try again.");
   return { hash: sent.hash, ledger: done.ledger, returnValue: done.returnValue ? scValToNative(done.returnValue) : undefined };
 }
 

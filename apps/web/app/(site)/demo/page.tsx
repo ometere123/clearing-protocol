@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { fixtureToSnapshot, type FixtureCase } from "@clearing/fixtures/src/core";
 import cases from "../../../../../packages/fixtures/data/reference_cases.json";
@@ -24,8 +25,9 @@ export default function Demo() {
   return (
     <div className="wrap" style={{ paddingTop: 24 }}>
       <div className="banner" role="note"><b>Sample data, no transactions.</b> Everything here runs in your browser with the same solver and checker as the real path. No wallet, no network, no funds.</div>
-      <h1 className="h2" style={{ margin: "24px 0 8px" }}>Try the clearing engine</h1>
-      <p className="lede">Pick a scenario, then change any limit or invoice. The plan, the certificate check and the baseline comparison recompute instantly.</p>
+      <h1 className="h2" style={{ margin: "24px 0 8px" }}>Try a Standard settlement</h1>
+      <p className="lede">In Standard mode everyone can check the amounts. To hide them from the public, use a <Link href="/private">private round</Link>.</p>
+      <p className="lede" style={{ marginTop: 8 }}>Pick a scenario, then change any limit or invoice. The plan, the certificate check and the baseline comparison recompute instantly.</p>
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr)", marginTop: 24 }}>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", alignItems: "start" }}>
           <div className="stack" style={{ ["--gap" as any]: "16px" }}>

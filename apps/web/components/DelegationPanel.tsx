@@ -1,4 +1,6 @@
 "use client";
+import { Trouble, problemOf } from "@/lib/problem";
+import { Notice, type Note } from "@/components/app/ui";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
 import { SCOPES, grantDelegate, readDelegation, revokeDelegate } from "@/lib/tx";
@@ -10,23 +12,23 @@ const G = /^G[A-Z2-7]{55}$/;
 export function DelegationPanel() {
   const s = useSession();
   const [delegate, setDelegate] = useState(""); const [scope, setScope] = useState<number>(SCOPES.register | SCOPES.accept); const [days, setDays] = useState("30");
-  const [cur, setCur] = useState<any>(undefined); const [busy, setBusy] = useState(false); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [cur, setCur] = useState<any>(undefined); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
   const valid = G.test(delegate) && delegate !== s.address;
   const toggle = (b: number) => setScope((x) => (x & b ? x & ~b : x | b));
-  async function check() { setNote(null); try { setCur(await readDelegation(s.address!, delegate)); } catch (e: any) { setNote({ ok: false, text: e.message }); } }
+  async function check() { setNote(null); try { setCur(await readDelegation(s.address!, delegate)); } catch (e: any) { setNote(problemOf(e)); } }
   async function grant() {
     setBusy(true); setNote(null);
     try {
-      const d = Number(days); if (!Number.isInteger(d) || d < 1 || d > 365) throw new Error("Choose between 1 and 365 days.");
+      const d = Number(days); if (!Number.isInteger(d) || d < 1 || d > 365) throw new Trouble("BAD_DAYS", "This is not a valid number of days.", "Choose between 1 and 365 days.");
       const latest = await trustedLatestLedger();
       const r = await grantDelegate(s.address!, delegate, scope, latest + Math.round((d * 86400) / 5));
       setNote({ ok: true, text: `Delegation recorded on-chain (ledger ${r.ledger}).` }); setCur(await readDelegation(s.address!, delegate));
-    } catch (e: any) { setNote({ ok: false, text: e.message }); } finally { setBusy(false); }
+    } catch (e: any) { setNote(problemOf(e)); } finally { setBusy(false); }
   }
   async function revoke() {
     setBusy(true); setNote(null);
     try { const r = await revokeDelegate(s.address!, delegate); setNote({ ok: true, text: `Delegation revoked on-chain (ledger ${r.ledger}). It takes effect immediately.` }); setCur(await readDelegation(s.address!, delegate)); }
-    catch (e: any) { setNote({ ok: false, text: e.message }); } finally { setBusy(false); }
+    catch (e: any) { setNote(problemOf(e)); } finally { setBusy(false); }
   }
   if (!s.address) return null;
   return (
@@ -44,7 +46,7 @@ export function DelegationPanel() {
           <button className="btn" disabled={!valid || busy} onClick={() => void check()}>Read current</button>
           <button className="btn" disabled={!valid || busy} onClick={() => void revoke()}>Revoke</button></div>
         {cur !== undefined && <p className="label" role="status">{cur === null ? "No delegation on chain for this address." : cur.scope === 0 ? `Revoked (record version ${cur.version}).` : `Scope ${[cur.scope & 1 ? "register" : "", cur.scope & 2 ? "accept/reject" : "", cur.scope & 4 ? "dispute" : ""].filter(Boolean).join(", ")} until ledger ${cur.expires_ledger}.`}</p>}
-        {note && <div className={`banner ${note.ok ? "ok" : "err"}`} role={note.ok ? "status" : "alert"}>{note.text}</div>}
+        <Notice n={note} />
       </div>
     </div>
   );

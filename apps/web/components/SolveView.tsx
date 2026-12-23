@@ -1,4 +1,6 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
+import { Notice } from "@/components/app/ui";
 import { useEffect, useMemo, useState } from "react";
 import type { Snapshot } from "@clearing-stellar/schema";
 import { transferPlan } from "@clearing-stellar/schema";
@@ -11,17 +13,17 @@ import { dischargeById, netByAddress } from "@/lib/results";
 /** Shared result panel: the plan, why it is what it is, certificate status, and honest comparison against fair baselines. */
 export function SolveView({ snapshot, decimals = 0, unit = "sample units" }: { snapshot: Snapshot; decimals?: number; unit?: string }) {
   const [held, setHeld] = useState<{ key: string; solved: Solved } | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<Problem | null>(null);
   const key = JSON.stringify(snapshot);
   useEffect(() => {
     let live = true; setErr(null); setHeld(null);
     const ctl = new AbortController();
-    const t = setTimeout(() => { solveAndVerify(snapshot, { signal: ctl.signal }).then((r) => live && setHeld({ key, solved: r }), (e) => live && e.name !== "SolveCancelled" && setErr(String(e.message))); }, 120);
+    const t = setTimeout(() => { solveAndVerify(snapshot, { signal: ctl.signal }).then((r) => live && setHeld({ key, solved: r }), (e) => live && e.name !== "SolveCancelled" && setErr({ ...problemOf(e), next: "Reload the page. This runs only in your browser." })); }, 120);
     return () => { live = false; clearTimeout(t); ctl.abort(); }; // an edit cancels the in-flight solve instead of queueing behind it
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const baselines: BaselineResult[] = useMemo(() => { try { return runBaselines(snapshot); } catch { return []; } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (err) return <div className="banner err" role="alert">{err}</div>;
+  if (err) return <Notice n={err} />;
   // a result is only ever shown against the exact snapshot it was computed for
   const s = held && held.key === key && held.solved.result.snapshot_hash ? held.solved : null;
   if (!s) return <div className="card" aria-busy="true">Solving…</div>;

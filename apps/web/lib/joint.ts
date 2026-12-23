@@ -1,6 +1,7 @@
 "use client";
 // Mutual obligation actions (cancel an accepted/disputed obligation; resolve a dispute). Both parties authorise ONE on-chain call,
 // each in their own wallet. The browser verifies the authorisation it is asked to sign against the pinned deployment first.
+import { Trouble } from "./problem";
 import { verifyJointAuthorization } from "@clearing-stellar/soroban";
 import { api } from "./api";
 import { PINNED, trustedLatestLedger } from "./trust";
@@ -14,7 +15,7 @@ export const jointFor = async (obligationId: string) => (await api("GET", `/v1/o
 
 /** Verify the request locally, ask the wallet to sign exactly that authorisation, and hand the signature to the API. */
 export async function signJoint(action: any, signer: string): Promise<any> {
-  const req = action.my_request; if (!req) throw new Error("There is nothing left for you to sign.");
+  const req = action.my_request; if (!req) throw new Trouble("NOTHING_TO_SIGN", "There is nothing left for you to sign.", "Reload the page to see the latest state.");
   const wp = await walletPassphrase();
   if (wp !== PINNED.passphrase) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet (or its network could not be read). Nothing was signed.");
   const verified = verifyJointAuthorization({ req, call: { method: action.kind, id: action.obligation_id, version: action.obligation_version }, trusted: PINNED, latestLedger: await trustedLatestLedger(), signer });

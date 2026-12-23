@@ -1,11 +1,12 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buildReview } from "@clearing-stellar/soroban";
 import { transferPlan } from "@clearing-stellar/schema";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
-import { DataTable, Empty, Notice, PageHeader, Panel, Stat, useAsset, type Col } from "@/components/app/ui";
+import { DataTable, Empty, Notice, PageHeader, Panel, Stat, useAsset, type Col, type Note } from "@/components/app/ui";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
 import { planFromApi } from "@/lib/plan";
 
@@ -14,8 +15,8 @@ const cell = (v: unknown) => { const t = String(v ?? ""); return /[",\n]/.test(t
 /** Reconciliation: what was actually settled on-chain. Rows exist only for proposals confirmed against the on-chain receipt. */
 export default function Reconciliation() {
   const s = useSession(); const org = s.activeOrg!; const { code } = useAsset();
-  const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals.filter((x: any) => x.status === "CONFIRMED")), (e) => setErr(e.message)); }, [org.id]);
+  const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
+  useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals.filter((x: any) => x.status === "CONFIRMED")), (e) => setErr(problemOf(e))); }, [org.id]);
   const exportLedger = async () => {
     setBusy(true); setNote(null);
     try {
@@ -29,7 +30,7 @@ export default function Reconciliation() {
       }
       for (const [name, rows] of [[`clearing-settled-invoices-${code}.csv`, lines], [`clearing-cash-movements-${code}.csv`, cash]] as const) { const url = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url); }
       setNote({ ok: true, text: `Exported ${lines.length - 1} settled invoice line(s) and ${cash.length - 1} cash movement(s) from ${p?.length ?? 0} confirmed settlement(s).` });
-    } catch (e: any) { setNote({ ok: false, text: e.message }); } finally { setBusy(false); }
+    } catch (e: any) { setNote(problemOf(e)); } finally { setBusy(false); }
   };
   const cols: Col<any>[] = [
     { key: "id", label: "Settlement", render: (x) => <Link className="mono" href={`/app/settlements/${x.id}`}>{shortHash(x.id)}</Link>, text: (x) => x.id },

@@ -1,17 +1,18 @@
 "use client";
+import { problemOf } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/Session";
 import { api } from "@/lib/api";
 import { shortAddr, shortHash } from "@/lib/format";
-import { Amount, DataTable, Dialog, Empty, Notice, PageHeader, Panel, Pill, type Col } from "@/components/app/ui";
+import { Amount, DataTable, Dialog, Empty, Notice, PageHeader, Panel, Pill, type Col, type Note } from "@/components/app/ui";
 
 export default function Networks() {
   const s = useSession(); const org = s.activeOrg!; const isOwner = org.role === "owner";
   const [nets, setNets] = useState<any[] | null>(null); const [name, setName] = useState(""); const [invite, setInvite] = useState<Record<string, string>>({});
-  const [disc, setDisc] = useState<Record<string, any[]>>({}); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [dlg, setDlg] = useState<null | "new" | { leave: any }>(null);
-  const load = useCallback(async () => { try { setNets((await api("GET", `/v1/orgs/${org.id}/networks`)).networks); } catch (e: any) { setMsg({ ok: false, text: e.message }); setNets([]); } }, [org.id]);
+  const [disc, setDisc] = useState<Record<string, any[]>>({}); const [msg, setMsg] = useState<Note | null>(null); const [dlg, setDlg] = useState<null | "new" | { leave: any }>(null);
+  const load = useCallback(async () => { try { setNets((await api("GET", `/v1/orgs/${org.id}/networks`)).networks); } catch (e: any) { setMsg(problemOf(e)); setNets([]); } }, [org.id]);
   useEffect(() => { void load(); }, [load]);
-  const run = async (f: () => Promise<unknown>, ok: string) => { setMsg(null); try { await f(); setMsg({ ok: true, text: ok }); await load(); } catch (e: any) { setMsg({ ok: false, text: e.message }); } };
+  const run = async (f: () => Promise<unknown>, ok: string) => { setMsg(null); try { await f(); setMsg({ ok: true, text: ok }); await load(); } catch (e: any) { setMsg(problemOf(e)); } };
   const dcols: Col<any>[] = [
     { key: "id", label: "Obligation", render: (o) => <span className="mono">{shortHash(o.id)}</span>, text: (o) => o.id },
     { key: "d", label: "Debtor", render: (o) => <span className="mono">{shortAddr(o.debtor)}</span>, text: (o) => o.debtor },

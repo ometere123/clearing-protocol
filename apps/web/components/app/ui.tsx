@@ -1,5 +1,6 @@
 "use client";
 // Shared workspace components: the component standard for the authenticated business application.
+import { MONEY, type Problem } from "@/lib/problem";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "../Session";
 import { fmtAmount } from "@/lib/format";
@@ -30,8 +31,12 @@ export function Stat({ k, v, n, tone }: { k: string; v: ReactNode; n?: ReactNode
 export function Pill({ tone = "", children }: { tone?: "ok" | "warn" | "err" | "info" | ""; children: ReactNode }) { return <span className={`ws-pill ${tone}`}><i />{children}</span>; }
 export function Empty({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) { return <div className="ws-empty"><b>{title}</b>{body && <span style={{ maxWidth: 52 + "ch" }}>{body}</span>}{action}</div>; }
 export function Skeleton({ rows = 4 }: { rows?: number }) { return <div className="ws-skel" aria-busy="true" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <i key={i} style={{ width: `${95 - i * 12}%` }} />)}</div>; }
-export function Notice({ n }: { n: { ok: boolean; text: string } | string | null }) {
-  if (!n) return null; const o = typeof n === "string" ? { ok: false, text: n } : n;
+export type Note = { ok: true; text: string } | Problem;
+/** An error always says what happened, whether money moved and what to do next. */
+export function Notice({ n }: { n: Note | null }) {
+  if (!n) return null;
+  if ("what" in n) return <div className="banner err" role="alert" data-code={n.code}><b>{n.what}</b> {MONEY[n.money]} {n.next}</div>;
+  const o = n;
   return <div className={`banner ${o.ok ? "ok" : "err"}`} role={o.ok ? "status" : "alert"}>{o.text}</div>;
 }
 
@@ -48,7 +53,7 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
 export interface Col<T> { key: string; label: string; num?: boolean; sort?: (a: T, b: T) => number; render: (r: T) => ReactNode; text?: (r: T) => string; hideBelow?: number }
 export interface Filter<T> { label: string; options: { value: string; label: string }[]; pred: (r: T, value: string) => boolean }
 /** Searchable, sortable, filterable table with loading / empty / error states. Search matches the `text` of every column. */
-export function DataTable<T>({ rows, cols, rowKey, filters = [], searchLabel = "Search", empty, loading, error, pageSize = 25, caption, defaultSort }: { rows: T[] | null; cols: Col<T>[]; rowKey: (r: T) => string; filters?: Filter<T>[]; searchLabel?: string; empty: ReactNode; loading?: boolean; error?: string | null; pageSize?: number; caption: string; defaultSort?: { key: string; dir: 1 | -1 } }) {
+export function DataTable<T>({ rows, cols, rowKey, filters = [], searchLabel = "Search", empty, loading, error, pageSize = 25, caption, defaultSort }: { rows: T[] | null; cols: Col<T>[]; rowKey: (r: T) => string; filters?: Filter<T>[]; searchLabel?: string; empty: ReactNode; loading?: boolean; error?: Problem | null; pageSize?: number; caption: string; defaultSort?: { key: string; dir: 1 | -1 } }) {
   const [q, setQ] = useState(""); const [fv, setFv] = useState<Record<string, string>>({}); const [sort, setSort] = useState(defaultSort ?? null); const [shown, setShown] = useState(pageSize);
   const view = useMemo(() => {
     if (!rows) return [];
@@ -84,6 +89,7 @@ export const ICONS: Record<string, string> = {
   inbox: "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5",
   networks: "M12 5a2 2 0 1 1 0 .01M5 19a2 2 0 1 1 0 .01M19 19a2 2 0 1 1 0 .01M12 7v5M12 12l-6 5M12 12l6 5",
   team: "M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M21 20v-2a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
+  lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2",
   proof: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   help: "M12 17v.01M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18",
   panel: "M4 5h16v14H4zM9 5v14",

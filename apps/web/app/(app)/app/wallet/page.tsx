@@ -1,19 +1,20 @@
 "use client";
+import { problemOf } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/Session";
 import { CIRCLE_FAUCET, addTrustline, buyOnDex, friendbot, loadBalances, quoteDex, type Balances, type DexQuote } from "@/lib/funding";
-import { Dialog, Notice, PageHeader, Panel, Pill, Stat, useAsset } from "@/components/app/ui";
+import { Dialog, Notice, PageHeader, Panel, Pill, Stat, useAsset, type Note } from "@/components/app/ui";
 
 export default function WalletPage() {
   const s = useSession(); const me = s.address!; const { code, sandbox } = useAsset(); const issuer: string | null = s.config?.settlement_asset?.issuer ?? null;
-  const [b, setB] = useState<Balances | null>(null); const [busy, setBusy] = useState<string | null>(null); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [b, setB] = useState<Balances | null>(null); const [busy, setBusy] = useState<string | null>(null); const [note, setNote] = useState<Note | null>(null);
   const [dex, setDex] = useState(false); const [amt, setAmt] = useState("100"); const [q, setQ] = useState<DexQuote | null | undefined>(undefined);
-  const load = useCallback(() => { loadBalances(me, code, issuer).then(setB, (e) => setNote({ ok: false, text: `Could not read balances: ${e.message}` })); }, [me, code, issuer]);
+  const load = useCallback(() => { loadBalances(me, code, issuer).then(setB, (e) => setNote({ ...problemOf(e), what: "Your balances could not be read from Stellar." })); }, [me, code, issuer]);
   useEffect(() => { load(); }, [load]);
   const run = async (key: string, fn: () => Promise<string | void>, done: string) => {
     setBusy(key); setNote(null);
     try { const h = await fn(); setNote({ ok: true, text: done + (h ? ` Transaction ${String(h).slice(0, 12)}…` : "") }); setTimeout(load, 1500); }
-    catch (e: any) { setNote({ ok: false, text: e?.response?.data?.extras?.result_codes ? `The network rejected it: ${JSON.stringify(e.response.data.extras.result_codes)}` : e.message }); }
+    catch (e: any) { setNote(problemOf(e)); }
     finally { setBusy(null); }
   };
   const steps = [

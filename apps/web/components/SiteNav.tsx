@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Wordmark } from "./Wordmark";
 import { WalletButton } from "./WalletButton";
 
-const LINKS = [["/", "Home"], ["/demo", "Demo"], ["/lab", "Lab"], ["/app", "App"], ["/developers", "Developers"], ["/docs", "Docs"]] as const;
+const LINKS = [["/demo", "Standard"], ["/private", "Private"], ["/lab", "Lab"], ["/app", "App"], ["/developers", "Developers"], ["/docs", "Docs"]] as const;
 const active = (p: string, h: string) => (h === "/" ? p === "/" : p === h || p.startsWith(h + "/"));
 
 export function SiteNav() {
@@ -25,7 +25,7 @@ export function SiteNav() {
       </div>
       {open && (
         <div className="wrap"><nav id="mnav" className="mobile-menu" aria-label="Mobile">
-          {LINKS.map(([h, l]) => <Link key={h} href={h} aria-current={active(p, h) ? "page" : undefined} onClick={() => setOpen(false)}>{l}</Link>)}
+          {([["/", "Home"], ...LINKS] as const).map(([h, l]) => <Link key={h} href={h} aria-current={active(p, h) ? "page" : undefined} onClick={() => setOpen(false)}>{l}</Link>)}
           <div style={{ padding: "8px" }}><WalletButton /></div>
         </nav></div>
       )}

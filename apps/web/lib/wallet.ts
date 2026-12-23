@@ -7,11 +7,11 @@ const b64 = (v: unknown): string => (typeof v === "string" ? v : btoa(String.fro
 
 export async function connectWallet(expectedPassphrase: string): Promise<string> {
   const c = await isConnected();
-  if (!c.isConnected) throw new WalletError("NO_WALLET", "No Stellar wallet found. Install Varial (formerly Freighter) to sign in, or use the no-wallet demo.");
+  if (!c.isConnected) throw new WalletError("NO_WALLET", "No Stellar wallet was found in this browser.");
   const a = await requestAccess();
   if (a.error || !a.address) throw new WalletError("REFUSED", "Access to your wallet was declined.");
   const n = await getNetworkDetails();
-  if (!n.error && n.networkPassphrase !== expectedPassphrase) throw new WalletError("WRONG_NETWORK", `Your wallet is on “${n.network}”. Switch Varial to Stellar Testnet.`);
+  if (!n.error && n.networkPassphrase !== expectedPassphrase) throw new WalletError("WRONG_NETWORK", `Your wallet is on “${n.network}”, not on Stellar Testnet.`);
   return a.address;
 }
 const short = (a: string) => `${a.slice(0, 5)}…${a.slice(-4)}`;
@@ -19,8 +19,8 @@ const short = (a: string) => `${a.slice(0, 5)}…${a.slice(-4)}`;
 export async function assertActiveAccount(expected: string): Promise<void> {
   let a: { address?: string; error?: unknown } = {};
   try { a = await getAddress(); } catch { /* treated as not connected */ }
-  if (a.error || !a.address) throw new WalletError("ACCOUNT_CHANGED", `Varial has not given this site access to ${short(expected)}. Reconnect your wallet (sign out and sign in again) before signing.`);
-  if (a.address !== expected) throw new WalletError("ACCOUNT_CHANGED", `Varial's active account is ${short(a.address)}, but you are signed in as ${short(expected)}. Switch Varial back to ${short(expected)}, or sign out and sign in with the other account.`);
+  if (a.error || !a.address) throw new WalletError("ACCOUNT_CHANGED", `Varial has not given this site access to ${short(expected)}.`);
+  if (a.address !== expected) throw new WalletError("ACCOUNT_CHANGED", `Varial's active account is ${short(a.address)}, but you are signed in as ${short(expected)}.`);
 }
 export async function signChallenge(message: string, address: string): Promise<string> {
   const r = await signMessage(message, { address });

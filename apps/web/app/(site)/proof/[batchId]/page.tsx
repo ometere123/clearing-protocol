@@ -1,4 +1,6 @@
 "use client";
+import { type Problem } from "@/lib/problem";
+import { Notice } from "@/components/app/ui";
 import { use, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
@@ -9,7 +11,7 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
   const { batchId } = use(params);
   const [ev, setEv] = useState<Ev | null>(null);
   const [live, setLive] = useState<any>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<Problem | null>(null);
   const [chk, setChk] = useState<{ state: "idle" | "busy" | "done" | "fail"; text?: string }>({ state: "idle" });
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
     <div className="wrap" style={{ paddingTop: 24 }}>
       <span className="eyebrow">Settlement proof</span>
       <h1 className="h2" style={{ margin: "12px 0 16px" }}>{batchId === "latest" ? "A real settlement on Stellar Testnet" : `Batch ${shortHash(batchId)}`}</h1>
-      {err && <div className="banner err" role="alert">{err}</div>}
+      {err && <Notice n={err} />}
       {ev && (
         <div className="stack" style={{ ["--gap" as any]: "16px" }}>
           <div className="banner warn"><b>Test network, test asset.</b> {ev.settlement_asset_note} This page renders a captured evidence file ({ev.source_file}, captured {new Date(ev.captured_at).toUTCString()}); use the checks below to confirm it against the public network yourself.</div>

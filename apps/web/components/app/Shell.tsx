@@ -11,7 +11,7 @@ import { Icon, ICONS, useAsset } from "./ui";
 export const ROLE_LABEL: Record<string, string> = { owner: "Owner", treasury_approver: "Treasury approver", accountant: "Accountant", reviewer: "Reviewer" };
 const NAV: { group: string; items: [string, string, string][] }[] = [
   { group: "Workspace", items: [["/app", "Overview", "overview"], ["/app/obligations", "Obligations", "obligations"], ["/app/liquidity", "Liquidity", "liquidity"]] },
-  { group: "Clearing", items: [["/app/engine", "Engine", "engine"], ["/app/settlements", "Settlements", "settlements"], ["/app/inbox", "Approvals", "inbox"], ["/app/reconciliation", "Reconciliation", "proof"]] },
+  { group: "Clearing", items: [["/app/engine", "New settlement", "engine"], ["/private", "Private rounds", "lock"], ["/app/settlements", "Settlements", "settlements"], ["/app/inbox", "Approvals", "inbox"], ["/app/reconciliation", "Reconciliation", "proof"]] },
   { group: "Organisation", items: [["/app/networks", "Networks", "networks"], ["/app/team", "Team & authority", "team"], ["/app/wallet", "Wallet & funding", "liquidity"]] },
 ];
 const titleOf = (p: string) => { for (const g of NAV) for (const [h, l] of g.items) if (h === "/app" ? p === "/app" : p.startsWith(h)) return [g.group, l] as const; return ["Workspace", "App"] as const; };

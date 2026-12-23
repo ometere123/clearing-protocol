@@ -1,10 +1,11 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, setCsrf } from "@/lib/api";
-import { connectWallet, signChallenge, WalletError } from "@/lib/wallet";
+import { problemOf, type Problem } from "@/lib/problem";
+import { connectWallet, signChallenge } from "@/lib/wallet";
 
 interface OrgRow { id: string; name: string; kind: string; role: string }
-interface S { address: string | null; orgs: OrgRow[]; activeOrg: OrgRow | null; selectOrg(id: string): void; busy: boolean; error: string | null; apiUp: boolean | null; config: any; signIn(): Promise<void>; signOut(): Promise<void>; refresh(): Promise<void> }
+interface S { address: string | null; orgs: OrgRow[]; activeOrg: OrgRow | null; selectOrg(id: string): void; busy: boolean; error: Problem | null; apiUp: boolean | null; config: any; signIn(): Promise<void>; signOut(): Promise<void>; refresh(): Promise<void> }
 const Ctx = createContext<S>(null as unknown as S);
 export const useSession = () => useContext(Ctx);
 
@@ -12,7 +13,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [orgs, setOrgs] = useState<OrgRow[]>([]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Problem | null>(null);
   const [apiUp, setApiUp] = useState<boolean | null>(null);
   const [config, setConfig] = useState<any>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const sig = await signChallenge(ch.message, addr);
       const v = await api("POST", "/v1/session/verify", { address: addr, nonce: ch.nonce, signature_b64: sig });
       setCsrf(v.csrf_token); setAddress(addr); setOrgs(v.orgs);
-    } catch (e) { setError(e instanceof WalletError || e instanceof Error ? e.message : "Sign-in failed"); }
+    } catch (e) { setError(problemOf(e)); }
     finally { setBusy(false); }
   }, [config]);
   const signOut = useCallback(async () => { try { await api("POST", "/v1/session/logout", {}); } catch {} setCsrf(""); setAddress(null); setOrgs([]); }, []);

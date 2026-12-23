@@ -1,4 +1,5 @@
 "use client";
+import { problemOf, type Problem } from "@/lib/problem";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -9,8 +10,8 @@ import { EXPLORER, shortHash } from "@/lib/format";
 
 export default function Settlements() {
   const s = useSession(); const org = s.activeOrg!;
-  const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals), (e) => setErr(e.message)); }, [org.id]);
+  const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<Problem | null>(null);
+  useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals), (e) => setErr(problemOf(e))); }, [org.id]);
   const cols: Col<any>[] = [
     { key: "id", label: "Proposal", render: (x) => <Link className="mono" href={`/app/settlements/${x.id}`}>{shortHash(x.id)}</Link>, text: (x) => x.id },
     { key: "st", label: "Status", render: (x) => <StatusChip s={x.status} />, text: (x) => x.status },
@@ -21,9 +22,9 @@ export default function Settlements() {
   ];
   const statuses = [...new Set((p ?? []).map((x) => x.status))].map((v) => ({ value: v, label: v }));
   return (<>
-    <PageHeader title="Settlements" sub="Proposals built by the Engine. Only a transaction confirmed against the on-chain receipt counts as settled." actions={<Link className="btn btn-primary" href="/app/engine">New settlement</Link>} />
+    <PageHeader title="Settlements" sub="Standard settlement plans. Only a transaction confirmed against the on-chain receipt counts as settled." actions={<Link className="btn btn-primary" href="/app/engine">New settlement</Link>} />
     <Panel title="All proposals"><DataTable caption="Settlement proposals" rows={p} error={err} cols={cols} rowKey={(x) => x.id} searchLabel="Search proposals" defaultSort={{ key: "when", dir: -1 }}
       filters={[{ label: "Status", options: statuses, pred: (x, v) => x.status === v }]}
-      empty={<Empty title="No settlements yet" body="Start in the Engine: choose accepted obligations and Clearing will build, verify and present a plan." action={<Link className="btn btn-primary" href="/app/engine">Open the Engine</Link>} />} /></Panel>
+      empty={<Empty title="No settlements yet" body="Choose a mode, then select accepted obligations. Clearing builds and checks a plan." action={<Link className="btn btn-primary" href="/app/engine">New settlement</Link>} />} /></Panel>
   </>);
 }

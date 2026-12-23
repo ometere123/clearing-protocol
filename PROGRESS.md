@@ -52,13 +52,36 @@ Acceptance tests, written before the work:
 - Cause of the sandbox failures: `getLatestLedger` returns the whole ledger (1.47 MB) and the SDK decodes it. Replaced with `getHealth` everywhere. Details in `docs/PERFORMANCE.md`. Not deployed.
 - First fresh-clone run of `pnpm reproduce` failed: Testnet answered "queue full". Reads now wait and ask again for up to 30 s; sending is never repeated.
 
+- `pnpm reproduce` then passed from a fresh clone of `4b8eb01`. Hosted CI on that commit passed nine of ten jobs. `localnet` failed because the generated API reference was not regenerated (fixed in `dae3095`).
+- A second fresh reviewer found twelve problems, all fixed. The main ones: reloading while the demo was being created left a round that could never settle; "nothing was sent" could appear after a transaction was sent; the priority rule promised an order the optimizer does not follow; Accept did not compare partial discharge with Stellar; an older saved record could be shown as the latest; the fee check compared nothing; and three private contracts were paid for only until about 30 December.
+- Storage of those three contracts was extended to 60 days ([transaction](https://stellar.expert/explorer/testnet/tx/9ceadf5575a982a4d58e9fedd2189f0804b3ebe0edaaf33f77fe0ea36f0ebc8a)). No code or state changed. `scripts/private-contracts-lifetime.mts` checks it in CI.
+
 ### Known and left for later
 
-- `/private` is linked from only one documentation page. Phase 3 adds it to the homepage, navigation, footer and app.
+- What the private page does if its contracts are ever archived is untested.
+- `qa/app-a11y.cjs` needs a signed-in test wallet that is not in the repository, so it was not run. `two-modes.cjs` checks the same kind of pages with a stand-in API.
+
 - The two npm release tags (`npm/cli/…`, `npm/sdk/…`) exist only in the old repository. They point at a commit this repository also has. The owner decides whether to copy them.
 - npm publishing from this repository needs the owner to change the Trusted Publisher setting first (`docs/RELEASE_RUNBOOK.md`).
 - `docs/COMMERCIAL.md` has two links to files that never existed. Fix with the phase 7 clean-up.
 - GitHub shows new commits as "Unverified": they are signed by the build environment's key, not the owner's.
+
+## Phase 3: one product
+
+Acceptance tests, written before the work:
+
+1. `apps/web/qa/two-modes.cjs`, homepage: one sentence says what Clearing does, then two choices with these words. Standard: "Everyone can check the amounts." Private: "The public never sees the amounts. The coordinator does."
+2. Both modes are in the site navigation (desktop and phone menu), the footer and the app sidebar.
+3. In the app, "New settlement" shows the choice of mode, and no amount or invoice, until a mode is chosen. Registering an invoice says its amount will be public before the amount field.
+4. Nothing moves a public invoice into a private round, or a failed private round into a public one. The private page sends no request to the Clearing API except reading its settings, and says that public invoices stay public.
+5. When the faucet refuses, the private demo explains it and offers a round labelled "Recorded". The recorded page works with Testnet blocked, has no button that signs or sends, and its amounts match the commitments on the chain.
+6. `apps/web/test/problem.test.mts`: every error code of the API, the wallet, a Standard transaction and a private round has three parts: what happened, whether money moved, what to do next. After a transaction was sent, no message says that nothing was sent.
+7. Home, both modes, the choice, loading, empty and error states at 390, 768 and 1280 px: no sideways scroll, no axe violations, visible keyboard focus.
+
+### Results (23 Dec)
+
+- All seven tests pass locally, with eight live Testnet rounds through the page.
+- The recorded round is a real one: [`6b7f3c23…`](https://stellar.expert/explorer/testnet/tx/6b7f3c23ff46d241dd1201e07a81fd2b4195966f2d2a7c409f0134204131cf15).
 
 ## Needed from the owner later
 
