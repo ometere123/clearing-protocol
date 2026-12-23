@@ -7,7 +7,7 @@ One page for every claim, how to check it, and every attack we tried. Everything
 - **In a browser, without a wallet:** https://the-clearing-protocol.vercel.app/demo for Standard and https://the-clearing-protocol.vercel.app/private for Private.
 - **One finished USDC settlement, without our site:** from a fresh clone, `pnpm install && pnpm exec tsx packages/cli/src/main.ts verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online`. It must print `EXECUTION_VERIFIED`. The published npm version (`0.1.0-testnet.2`) checks the mathematics, but it cannot confirm a settlement that is more than about a week old, because Stellar's RPC servers forget it. The version in this repository then asks Horizon, which keeps everything.
 - **Private mode from a fresh clone:** `pnpm install && pnpm reproduce`. It checks the keys, circuit and contracts, settles a new round on Testnet and sends all ten attacks.
-- **All tests:** `cargo test --workspace --profile ci && pnpm test`. The same checks run on GitHub for every push to `main`: [CI runs](https://github.com/ometere123/clearing-protocol/actions/workflows/ci.yml).
+- **All tests:** the steps under "Run it" in the [README](README.md#run-it), with the tools they need. In short: `pnpm install`, `cargo build --release --locked -p clearing-optimizer`, `pnpm build:solver`, `cargo test --workspace --profile ci --locked`, `(cd contracts && cargo test --workspace --locked)` and `pnpm test`. The same checks run on GitHub for every push to `main`: [CI runs](https://github.com/ometere123/clearing-protocol/actions/workflows/ci.yml).
 
 ## Claims: Standard
 

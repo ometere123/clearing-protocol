@@ -33,13 +33,17 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - **The coordinator sees every amount.** Its browser makes the proof. Only the public sees nothing but the payments.
 - The payments are public. In a circle of three they also show the differences between the cleared amounts.
 - The demo uses a test token, `CLRTEST`. One round was settled in Circle's Testnet USDC by a script with test keys, not with wallet extensions.
+- **Whole tokens only.** Each debt is a whole number from 1 to 1,000,000. No cents.
+- **Each company declares its own balance and reserve.** The proof uses those numbers, but the contract does not compare them with the live balance. If a company that pays holds too little, the whole settlement reverts and no money moves.
 - **It takes many confirmations.** Each company confirms five things, so a round takes 15.
 - A company that never signs can stall a round until it expires. No money moves.
-- What stays open after a round cannot be carried into the next round in a provable way yet.
+- What stays open after a round cannot be carried into the next round in a provable way yet. After the 240 example A still owes B 20 and B still owes C 10, but C owes A nothing. That is no longer a circle, so another private round needs a new debt from C to A.
+- We have not tested what the page does if Stellar has archived its contracts. A check on every push fails if their storage runs low.
 
 ## Wallets and browsers
 
 - Only Varial (formerly Freighter) was tested, on a computer. Phones can use the demos, but we have not tested a phone wallet.
+- One accessibility test, `apps/web/qa/app-a11y.cjs`, needs a signed-in test wallet that is not in this repository, so it does not run on every push. The other pages are checked.
 - You have to trust your wallet to show what you sign, and your browser not to be infected.
 
 ## Running the service

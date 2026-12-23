@@ -22,9 +22,10 @@ With more time: [/proof/latest](https://the-clearing-protocol.vercel.app/proof/l
 
 | | Standard | Private |
 | --- | --- | --- |
-| Amounts | Public | Hidden from the public. The coordinator, whose browser makes the proof, sees all of them |
+| Amounts | Public | Hidden from the public. The coordinator, whose browser makes the proof, sees all of them. Whole tokens only, from 1 to 1,000,000 for each debt |
 | Who can take part | Up to 16 companies and 27 debts in one settlement, in any pattern | Exactly 3 companies in a circle |
 | Limits each company sets | Most it will spend, balance it keeps, least it must receive, budget per period | Most it will spend, balance it keeps, least it must receive |
+| Is the balance checked? | Yes, against the live balance | No, each company declares its own. If a payer holds too little, the whole settlement reverts |
 | What makes the plan trustworthy | A certificate that a separate checker verifies. The contract checks every limit again | A zero-knowledge proof that the contract verifies |
 | Token | Circle's Testnet USDC | A test token, `CLRTEST`, in the demo. One round was settled in USDC by a script |
 
@@ -102,21 +103,33 @@ What we have not seen in another Stellar project: each company's own money limit
 
 ## Run it
 
-You need Node 22 and pnpm 10.
+| For | You need |
+| --- | --- |
+| The site | Git, Node 22 and pnpm 10 (`npm install -g pnpm@10.28.0`) |
+| All tests and `pnpm reproduce` | Also [rustup](https://rustup.rs), a C compiler (`build-essential` on Ubuntu, Xcode tools on a Mac) and bash 4 or newer (a Mac comes with 3.2). rustup downloads Rust 1.97.0 and 1.100.1 with their targets by itself |
+| `pnpm install`, `pnpm reproduce` | Internet access. `reproduce` uses Stellar Testnet and its free faucet |
+
+We ran these steps on Linux only.
 
 ```bash
 git clone https://github.com/ometere123/clearing-protocol && cd clearing-protocol
 pnpm install && pnpm demo
 ```
 
-This opens the site on http://localhost:3000. `/demo`, `/lab`, `/savings` and `/private` work without anything else.
+This builds the site and serves it on http://localhost:3000. Stop it with Ctrl+C. `/demo`, `/lab`, `/savings` and `/private` work without anything else.
 
-To build everything and run all tests you also need Rust with the `wasm32-unknown-unknown` and `wasm32v1-none` targets, and `stellar-cli` 30.0.1:
+All tests:
 
 ```bash
-cargo build --release -p clearing-optimizer
-cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:check
+pnpm install
+cargo build --release --locked -p clearing-optimizer
+pnpm build:solver
+cargo test --workspace --profile ci --locked
+(cd contracts && cargo test --workspace --locked)
+pnpm typecheck && pnpm lint && pnpm test && pnpm docs:check
 ```
+
+The Private contracts are a separate workspace in `contracts/`, with their own Rust version, so they need their own command.
 
 `pnpm reproduce` checks the private keys, circuit and contracts, settles a new private round on Testnet and sends all ten attacks.
 
