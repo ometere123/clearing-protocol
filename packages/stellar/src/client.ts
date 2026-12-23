@@ -51,7 +51,8 @@ export class Chain {
     }
   }
 
-  async latestLedger(): Promise<number> { return (await this.server.getLatestLedger()).sequence; }
+  /** The number comes from getHealth: getLatestLedger also returns the whole ledger (over 1 MB on a busy network), and the SDK decodes all of it. */
+  async latestLedger(): Promise<number> { return (await this.server.getHealth()).latestLedger; }
 
   private async finish(hashHex: string) {
     for (let i = 0; i < 60; i++) {

@@ -100,7 +100,7 @@
         "ASSET_CLASS": "sandbox"
       },
       "triggers": {
-        "crons": ["* * * * *"]
+        "crons": ["*/5 * * * *"]
       }
     }
   }

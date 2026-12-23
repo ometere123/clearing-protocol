@@ -18,7 +18,7 @@ export function stellarChain(env: Env): ChainClient {
 
   return {
     async health() {
-      try { const h = await chain.server.getHealth(); const l = await chain.server.getLatestLedger(); return { ok: h.status === "healthy", latestLedger: l.sequence, oldestLedger: (h as any).oldestLedger }; }
+      try { const h = await chain.server.getHealth(); return { ok: h.status === "healthy", latestLedger: h.latestLedger, oldestLedger: h.oldestLedger }; }
       catch (e) { return { ok: false, error: String((e as Error).message) }; }
     },
     latestLedger: () => chain.latestLedger(),

@@ -11,7 +11,7 @@ const targets = [
 ];
 (async () => {
 const out: any = { rpc: RPC, observed_at: new Date().toISOString(), entries: [] as any[] };
-const latest = (await server.getLatestLedger()).sequence; out.latest_ledger = latest;
+const latest = (await server.getHealth()).latestLedger; out.latest_ledger = latest;
 for (const t of targets) {
   const key = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract: new Address(t.id).toScAddress(), key: xdr.ScVal.scvLedgerKeyContractInstance(), durability: xdr.ContractDataDurability.persistent as any }));
   const r = await server.getLedgerEntries(key); const e = r.entries[0];

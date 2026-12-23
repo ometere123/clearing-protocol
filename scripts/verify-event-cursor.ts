@@ -9,7 +9,7 @@ const checks: { name: string; ok: boolean; detail?: string }[] = [];
 const check = (name: string, ok: boolean, detail?: string) => { checks.push({ name, ok, detail }); console.log(ok ? "✓" : "✗", name, detail ?? ""); };
 
 (async () => {
-  const health = await server.getLatestLedger();
+  const health = await server.getHealth();
   const all: any = await server.getEvents({ startLedger: manifest.deploy_ledger, filters, limit: 200 } as any);
   const ids: string[] = all.events.map((e: any) => e.id);
   check("full fetch returns events for the pinned contract", ids.length > 0, `${ids.length} events from ledger ${manifest.deploy_ledger}`);
@@ -29,7 +29,7 @@ const check = (name: string, ok: boolean, detail?: string) => { checks.push({ na
   const rids = resumed.events.map((e: any) => e.id);
   check("resuming after a stored checkpoint id yields exactly the later events", JSON.stringify(rids) === JSON.stringify(ids.slice(k + 1)), `checkpoint ${ids[k]} → ${rids.length} events`);
   // retention boundary
-  check("RPC reports a retention window", health.sequence > 0 && all.oldestLedger > 0, `oldest ${all.oldestLedger}, latest ${all.latestLedger} (~${Math.round((all.latestLedger - all.oldestLedger) / 17280 * 10) / 10} days)`);
+  check("RPC reports a retention window", health.latestLedger > 0 && all.oldestLedger > 0, `oldest ${all.oldestLedger}, latest ${all.latestLedger} (~${Math.round((all.latestLedger - all.oldestLedger) / 17280 * 10) / 10} days)`);
   let beyond = "";
   try { await server.getEvents({ startLedger: Math.max(1, all.oldestLedger - 1000), filters, limit: 1 } as any); beyond = "accepted"; } catch (e: any) { beyond = String(e?.message ?? e).slice(0, 160); }
   check("a start ledger older than retention is refused (so the indexer must treat it as a gap)", beyond !== "accepted", beyond);
