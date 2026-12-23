@@ -136,18 +136,26 @@ function Joining({ api }: P) {
 }
 
 
+const oneName = (slot: number) => `${PARTY_NAMES[slot]} to ${PARTY_NAMES[creditorOf(slot)]}`;
 function Debts({ api }: P) {
   const v = api.view!; const open = PARTIES.filter((s) => v.debts[s]!.state === "empty" || v.debts[s]!.state === "rejected"); const mine = open.filter((s) => api.controls.includes(s));
-  const judge = api.saved!.mode === "judge"; const [amounts, setAmounts] = useState(() => PARTIES.map((s) => (judge ? String(DEMO.owed[s]) : "")));
-  const rejected = open.filter((s) => v.debts[s]!.state === "rejected");
+  const judge = api.saved!.mode === "judge"; const left = api.carried;
+  // A debt with nothing left is not carried over, so its field stays empty.
+  const start = (c: Record<number, string> | null) => PARTIES.map((s) => (c ? (c[s] && c[s] !== "0" ? c[s]! : "") : judge ? String(DEMO.owed[s]) : ""));
+  const [amounts, setAmounts] = useState(() => start(left)); const key = JSON.stringify(left); const before = useRef(key);
+  useEffect(() => { if (before.current !== key) { before.current = key; setAmounts(start(left)); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rejected = open.filter((s) => v.debts[s]!.state === "rejected"); const gone = mine.filter((s) => left?.[s] === "0"); const kept = mine.filter((s) => left?.[s] && left[s] !== "0");
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); void api.enterDebts(Object.fromEntries(mine.map((s) => [s, BigInt(amounts[s]!)]))); }}>
       <WalletBar api={api} />
-      <p>{judge ? "These example amounts are public. Change them if you like. " : ""}Each amount is encrypted here, in the debtor's browser. The chain stores only a commitment.</p>
+      {left ? <p>{kept.length > 0 && <>Filled in from your record of the last round: {list(kept.map((s) => `${debtName(s)} ${left[s]}`))}. Check {kept.length > 1 ? "them" : "it"} before you go on. </>}Both sides must agree again. The chain does not link the two rounds.</p>
+        : <p>{judge ? "These example amounts are public. Change them if you like. " : ""}Each amount is encrypted here, in the debtor's browser. The chain stores only a commitment.</p>}
+      {gone.length > 0 && <div className="pr-note warn" role="status">{list(gone.map(debtName))} nothing after the last round, so there is no full circle. Enter a new debt from {list(gone.map(oneName))} to run this round. If there is none, pay what is left directly.</div>}
       {rejected.length > 0 && <div className="pr-note err" role="status">{list(rejected.map((s) => `${PARTY_NAMES[creditorOf(s)]} rejected the debt “${debtName(s)}”`))}. Enter it again.</div>}
       <div className="grid g3">{mine.map((s) => <Amount key={s} label={debtName(s)} min={1} value={amounts[s]!} onChange={(x) => setAmounts(amounts.map((a, k) => (k === s ? x : a)))} />)}</div>
       {mine.length > 0 ? <button className="btn btn-primary" disabled={isBusy(api) || mine.some((s) => !whole(amounts[s]!) || Number(amounts[s]) < 1)}>{mine.length > 1 ? "Enter the debts" : "Enter the debt"}</button>
         : <p>Waiting for {list(open.map((s) => `party ${PARTY_NAMES[s]}`))} to enter a debt.</p>}
+      {!judge && !left && mine.length > 0 && <label className="field">Continuing an earlier round? Load your saved record<input type="file" accept="application/json,.json" disabled={isBusy(api)} onChange={(e) => { const f = e.target.files?.[0]; if (f) void api.loadRecord(f); e.target.value = ""; }} /></label>}
     </form>
   );
 }
@@ -156,12 +164,13 @@ function Accept({ api }: P) {
   const v = api.view!; const waiting = PARTIES.filter((s) => v.debts[s]!.state === "proposed"); const mine = waiting.filter((s) => api.controls.includes(creditorOf(s)));
   const [amounts, setAmounts] = useState<Record<number, string>>({}); const read = api.readAsCreditor; const key = mine.map((s) => `${s}:${v.debts[s]!.commitment}`).join();
   useEffect(() => { let live = true; for (const s of mine) read(s).then((a) => a !== null && live && setAmounts((x) => ({ ...x, [s]: String(a) })), (e: Error) => live && setAmounts((x) => ({ ...x, [s]: e.message }))); return () => { live = false; }; }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const left = api.carried;
   return (
     <div className="stack">
       <WalletBar api={api} />
       <p>Each creditor decrypts the amount and checks it against the chain before accepting.</p>
       <ul className="pr-list">{PARTIES.map((s) => (
-        <li key={s}><span>{debtName(s)} {mine.includes(s) && <b>{amounts[s] ?? "…"}</b>}</span>
+        <li key={s}><span>{debtName(s)} {mine.includes(s) && <b>{amounts[s] ?? "…"}</b>}{mine.includes(s) && left?.[s] !== undefined && amounts[s] !== undefined && <small className={left[s] === amounts[s] ? undefined : "pr-bad"}>{left[s] === amounts[s] ? "Same as your record of the last round." : `Your record of the last round says ${left[s]} was left.`}</small>}</span>
           {mine.includes(s) ? <button className="btn" disabled={isBusy(api)} onClick={() => void api.answerDebts([s], false)}>Reject<span className="sr-only"> {debtName(s)}</span></button>
             : <span className={`chip ${v.debts[s]!.state === "accepted" ? "ok" : "warn"}`}>{v.debts[s]!.state === "accepted" ? "Accepted" : `Waiting for ${PARTY_NAMES[creditorOf(s)]}`}</span>}
         </li>))}</ul>
@@ -173,13 +182,13 @@ function Accept({ api }: P) {
 const FIELDS: [keyof SavedPolicy, string][] = [["balance", "Balance you declare"], ["reserve", "Keep at least"], ["spendCap", "Pay at most"], ["minReceipt", "Receive at least"]];
 function Limits({ api }: P) {
   const v = api.view!; const judge = api.saved!.mode === "judge"; const mine = api.controls; const missing = PARTIES.filter((i) => !v.parties[i]!.policy);
-  const [p, setP] = useState<SavedPolicy[]>(() => PARTIES.map((i) => api.saved!.parties[i]?.policy ?? (judge ? Object.fromEntries(Object.entries(DEMO.policies[i]!).map(([k, x]) => [k, String(x)])) as unknown as SavedPolicy : { balance: "", reserve: "0", spendCap: "", minReceipt: "0" })));
+  const [p, setP] = useState<SavedPolicy[]>(() => PARTIES.map((i) => api.saved!.parties[i]?.policy ?? (judge && api.saved!.continues ? { balance: "1000", reserve: "0", spendCap: "1000", minReceipt: "0" } : judge ? Object.fromEntries(Object.entries(DEMO.policies[i]!).map(([k, x]) => [k, String(x)])) as unknown as SavedPolicy : { balance: "", reserve: "0", spendCap: "", minReceipt: "0" })));
   const todo = mine.filter((i) => missing.includes(i));
   const fine = (x: SavedPolicy) => FIELDS.every(([k]) => whole(x[k]));
   return (
-    <form className="stack" onSubmit={(e) => { e.preventDefault(); void api.setLimits(Object.fromEntries(todo.map((i) => [i, p[i]!])), judge); }}>
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); void api.setLimits(Object.fromEntries(todo.map((i) => [i, p[i]!]))); }}>
       <WalletBar api={api} />
-      <p>Only the coordinator can read these. Balances are self-declared{judge ? "; this demo gives each paying party that many test tokens" : ""}.</p>
+      <p>Only the coordinator can read these. Balances are self-declared.{judge && ` In this demo every party gets the same ${MAX_AMOUNT.toLocaleString("en")} test tokens, whatever it declares.`}</p>
       {todo.map((i) => (
         <fieldset key={i} className="pr-party"><legend>Party {PARTY_NAMES[i]}</legend>
           <div className="grid g4">{FIELDS.map(([k, label]) => <Amount key={k} label={label} value={p[i]![k]} onChange={(x) => setP(p.map((q, n) => (n === i ? { ...q, [k]: x } : q)))} />)}</div>
@@ -200,7 +209,7 @@ function ChangeLimits({ api }: P) {
   const [p, setP] = useState(() => PARTIES.map((i) => api.saved!.parties[i]?.policy));
   if (!mine.length) return null;
   if (!open) return <button className="btn" disabled={isBusy(api)} onClick={() => { setP(PARTIES.map((i) => api.saved!.parties[i]?.policy)); setOpen(true); }}>Change limits</button>;
-  return <form className="stack" onSubmit={(e) => { e.preventDefault(); setOpen(false); void api.setLimits(Object.fromEntries(mine.filter((i) => JSON.stringify(p[i]) !== JSON.stringify(api.saved!.parties[i]!.policy)).map((i) => [i, p[i]!])), true); }}>
+  return <form className="stack" onSubmit={(e) => { e.preventDefault(); setOpen(false); void api.setLimits(Object.fromEntries(mine.filter((i) => JSON.stringify(p[i]) !== JSON.stringify(api.saved!.parties[i]!.policy)).map((i) => [i, p[i]!]))); }}>
     {mine.map((i) => <fieldset key={i} className="pr-party"><legend>Party {PARTY_NAMES[i]}</legend><div className="grid g4">{FIELDS.map(([k, label]) => <Amount key={k} label={label} value={p[i]![k]} onChange={(x) => setP(p.map((q, n) => (n === i ? { ...q!, [k]: x } : q)))} />)}</div></fieldset>)}
     <button className="btn btn-primary" disabled={isBusy(api) || mine.some((i) => FIELDS.some(([k]) => !whole(p[i]![k])))}>Save new limits</button>
   </form>;
@@ -283,7 +292,31 @@ function Settled({ api }: P) {
       </div>
       {mine.length > 0 && <div className="pr-note warn stack"><p><b>Keep your private record.</b> It holds what is still owed and the salt that proves it. If you lose it, the private record is gone. The chain cannot restore it.</p>
         <div className="row">{mine.map((i) => <button key={i} className="btn" onClick={() => save(i)}>Download {PARTY_NAMES[i]}'s record</button>)}</div></div>}
+      {mine.length > 0 ? s.remaining && <NextRound api={api} left={s.remaining.amounts} /> : api.isCoordinator && <NextRound api={api} />}
       {s.mode === "judge" && s.proposal && <Attacks api={api} kinds={["replay"]} />}
     </div>
+  );
+}
+
+function NextRound({ api, left }: P & { left?: Record<number, string> }) {
+  // A coordinator who is not a party holds no record. Each party's own browser fills in what is left.
+  if (!left) return (
+    <section className="pr-attacks stack" aria-labelledby="pr-next"><h3 id="pr-next">Start the next round with what is left</h3>
+      <p>This opens a new round for the same three parties. Each party's browser fills in what is left from its own record, and both sides accept every debt again. A round needs a debt on all three sides, so a debt that is fully cleared needs a new one in its place.</p>
+      <p>The chain does not link the rounds, so it cannot stop someone entering the same debt twice.</p>
+      <button className="btn" disabled={isBusy(api)} onClick={() => void api.startNext(DEFAULT_ROUND_LEDGERS)}>Start the next round</button>
+    </section>
+  );
+  const known = PARTIES.filter((i) => left[i] !== undefined); const open = known.filter((i) => left[i] !== "0"); const gone = known.filter((i) => left[i] === "0");
+  return (
+    <section className="pr-attacks stack" aria-labelledby="pr-next"><h3 id="pr-next">Start the next round with what is left</h3>
+      {open.length === 0 ? <p>Nothing is left between {known.length === 3 ? "these parties" : "you and the others"}, so there is nothing to carry over.</p> : <>
+        <p>Still owed: {list(open.map((i) => `${debtName(i)} ${left[i]}`))}.</p>
+        {gone.length > 0 && <p>{list(gone.map(debtName))} nothing now. A private round needs a debt on all three sides, so what is left is not a full circle. You need a new debt from {list(gone.map(oneName))} to run another round. Without one, pay what is left directly.</p>}
+        <p>Both sides accept every debt again. The chain does not link the rounds, so it cannot stop someone entering the same debt twice. Check each amount against your own record.</p>
+        {api.isCoordinator ? <button className="btn" disabled={isBusy(api)} onClick={() => void api.startNext(DEFAULT_ROUND_LEDGERS)}>Start the next round</button>
+          : <p>Ask the coordinator to open a new round for the same three parties. This browser will fill in what is left.</p>}
+      </>}
+    </section>
   );
 }

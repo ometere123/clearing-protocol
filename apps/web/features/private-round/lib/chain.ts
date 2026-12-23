@@ -24,6 +24,22 @@ export class ChainError extends Error {
 export const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) as Uint8Array<ArrayBuffer>;
 export const toBase64 = (b: Uint8Array) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The server's answer when its queue is full. It is given before anything runs, so asking the same question again is safe. */
+const BUSY = -32004;
+/** Asks again for about 30 seconds while Testnet says it is busy. Used only for questions, never for sending a transaction. */
+export async function whileBusy<T>(ask: () => Promise<T>, waits = [1000, 2000, 4000, 8000, 15_000]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await ask(); } catch (e) {
+      if (e instanceof Error) throw e;
+      // The SDK throws the server's error object as it came.
+      const { code, message } = (e ?? {}) as { code?: number; message?: string };
+      if (code !== BUSY) throw new ChainError(`Testnet could not answer: ${message ?? "no reason given"}. Nothing was sent.`, "network");
+      if (i >= waits.length) throw new ChainError("Testnet is too busy right now. Nothing was sent. Wait a minute and try again.", "network");
+      await sleep(waits[i]!);
+    }
+  }
+}
+const QUESTIONS = ["simulateTransaction", "getHealth", "getAccount", "getTransaction"] as const;
 
 /** Finds which contract raised the final error: codes repeat between contracts, so the code alone is ambiguous. */
 export function simulationError(sim: { error: string; events?: xdr.DiagnosticEvent[] }): ChainError {
@@ -46,9 +62,13 @@ export interface Submitted { hash: string; ledger: number; value: any; envelopeB
 export class Chain {
   readonly server: rpc.Server;
   readonly passphrase: string;
-  constructor(passphrase: string = TESTNET.passphrase, rpcUrl: string = TESTNET.rpcUrl) { this.passphrase = passphrase; this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://localhost") }); }
+  constructor(passphrase: string = TESTNET.passphrase, rpcUrl: string = TESTNET.rpcUrl) { this.passphrase = passphrase; this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://localhost") });
+    const server = this.server as any;
+    for (const name of QUESTIONS) { const ask = server[name].bind(server); server[name] = (...args: unknown[]) => whileBusy(() => ask(...args)); }
+  }
 
-  async ledger() { return (await this.server.getLatestLedger()).sequence; }
+  /** From getHealth, because getLatestLedger downloads the whole ledger (over 1 MB) to give the same number. */
+  async ledger() { return (await this.server.getHealth()).latestLedger; }
 
   async fund(address: string) {
     for (let attempt = 0; ; attempt++) {

@@ -56,7 +56,8 @@ export function explain(error: unknown, d?: Deployment): RoundError {
     return new RoundError("REJECTED", `Testnet rejected this step and nothing moved. ${error.message.split("\n")[0]!.slice(0, 160)}`);
   }
   if (error instanceof TypeError && /fetch|network/i.test(error.message)) return new RoundError("NETWORK", "Testnet could not be reached. Check your connection and try again.");
-  return new RoundError("FAILED", error instanceof Error ? error.message : String(error));
+  const said = error instanceof Error ? error.message : (error as { message?: unknown } | null)?.message;
+  return new RoundError("FAILED", typeof said === "string" ? said : "Something went wrong in this page. Reload it and look at the round before trying again.");
 }
 
 const addr = (a: string) => Address.fromString(a).toScVal();
@@ -239,10 +240,29 @@ export class PrivateRound {
     return this.chain.submit(source, p.prepared, entries);
   }
 }
+/** The no-wallet demo gives every party this many tokens before anyone enters a limit. It is the most a round can move, so it is always enough and says nothing about a declared balance. */
+export const DEMO_MINT = core.MAX_AMOUNT;
 export const mintTestToken = (chain: Chain, d: Deployment, source: Keypair, to: string, units: bigint) => chain.invoke(source, d.testToken, "mint", [addr(to), nativeToScVal(units * 10_000_000n, { type: "i128" })]);
+const commitmentOf = (v: RoundView, slot: number, o: Opening) => core.residualCommitment({ domain: v.domain, record: v.debts[slot]!.recordId, slot, ...o });
+/** True only if these remaining amounts are the ones the settled round committed to on the chain. */
+export const isSettledRecord = (v: RoundView, own: Review["own"]) => Boolean(v.settlement) && own.every((o) => commitmentOf(v, o.slot, o.remaining) === v.settlement!.residualCommitments[o.slot]);
 export async function tokenBalance(chain: Chain, token: string, who: string): Promise<bigint> { return BigInt(await chain.read(token, "balance", [addr(who)])); }
 /** The private record a party keeps. Losing it means losing the private record of what is still owed. */
 export function residualFile(v: RoundView, party: number, own: Review["own"], d: Deployment) {
   return { format: "clearing-private-round-remaining/v1", warning: "Keep this file. Without the salt nobody can prove the remaining amount, and it cannot be recovered from the chain.", network: "Stellar Testnet", round_id: v.roundId, settlement_contract: d.gate, domain: String(v.domain), party: PARTY_NAMES[party], address: v.parties[party]!.address,
-    remaining: own.map((o) => ({ slot: o.slot, debtor: v.parties[debtorOf(o.slot)]!.address, creditor: v.parties[creditorOf(o.slot)]!.address, record_id: String(v.debts[o.slot]!.recordId), amount: String(o.remaining.amount), salt: String(o.remaining.salt), commitment: String(core.residualCommitment({ domain: v.domain, record: v.debts[o.slot]!.recordId, slot: o.slot, ...o.remaining })) })) };
+    remaining: own.map((o) => ({ slot: o.slot, debtor: v.parties[debtorOf(o.slot)]!.address, creditor: v.parties[creditorOf(o.slot)]!.address, record_id: String(v.debts[o.slot]!.recordId), amount: String(o.remaining.amount), salt: String(o.remaining.salt), commitment: String(commitmentOf(v, o.slot, o.remaining)) })) };
+}
+/** Reads a downloaded record and checks every amount in it against the settled round it names. */
+export async function openRecord(chain: Chain, d: Deployment, text: string): Promise<{ view: RoundView; amounts: Record<number, string> }> {
+  const bad = (why: string) => new RoundError("BAD_RECORD", `This record cannot be used: ${why} Nothing was sent.`);
+  let f: any; try { f = JSON.parse(text); } catch { throw bad("the file is not a Clearing record."); }
+  if (f?.format !== "clearing-private-round-remaining/v1" || !/^[0-9a-f]{64}$/.test(f.round_id ?? "") || !Array.isArray(f.remaining)) throw bad("the file is not a Clearing record.");
+  if (f.settlement_contract !== d.gate) throw bad("it belongs to another settlement contract.");
+  const view = await new PrivateRound(chain, d, f.round_id).read(); if (!view.settlement) throw bad("its round has not settled.");
+  const amounts: Record<number, string> = {};
+  for (const r of f.remaining) {
+    if (![0, 1, 2].includes(r?.slot) || !/^\d{1,7}$/.test(r.amount ?? "") || !/^\d{1,78}$/.test(r.salt ?? "") || commitmentOf(view, r.slot, { amount: BigInt(r.amount), salt: BigInt(r.salt) }) !== view.settlement.residualCommitments[r.slot]) throw bad("an amount does not match the chain.");
+    amounts[r.slot] = r.amount;
+  }
+  return { view, amounts };
 }

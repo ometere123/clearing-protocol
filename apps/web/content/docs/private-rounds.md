@@ -40,4 +40,16 @@ In a circle of three, the payments show the differences between the cleared amou
 
 After settling, each party can download its remaining amount and salt. The chain stores only commitments to them. If you lose the file, nobody can restore it.
 
+## Start the next round with what is left
+
+After settling, **Start the next round** fills in the remaining debts from your saved record. Debts that reached zero are left out. Each creditor must accept its debt again.
+
+A private round needs all three debts. If one is fully cleared, the circle is broken. The page says which debt is missing, and that debtor can enter a new one.
+
+> **Limitation:** The chain does not link the two rounds. Nothing on Stellar proves that a new debt equals the old remainder, or stops someone from using it twice. The creditor's browser compares them and warns when they differ.
+
+## The demo without a wallet
+
+The demo creates three throwaway accounts and gives each the same fixed amount of a test token. That amount does not depend on the balances you type, so the public chain does not show them.
+
 [Open a private round](/private)

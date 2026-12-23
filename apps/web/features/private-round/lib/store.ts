@@ -11,12 +11,28 @@ export interface Saved {
   roundId: string; mode: "judge" | "wallet"; relaySecret: string;
   coordinator?: { secret: string; public: string };
   parties: Record<number, SavedParty>;
+  /** What was still owed when this round settled, by debt. Only the debts this browser's parties are in. */
+  remaining?: { token: string; parties: string[]; ledger: number; amounts: Record<number, string> };
+  /** No-wallet demo only: the settled round this one continues. */
+  continues?: string;
   proposal?: Proposal; signed: Record<string, string>; transaction?: string;
 }
 const key = (roundId: string) => `clearing.private-round.${roundId}`;
 const LAST = "clearing.private-round.last";
 export const load = (roundId: string): Saved | null => { try { return JSON.parse(localStorage.getItem(key(roundId)) ?? "null"); } catch { return null; } };
 export const lastRound = (): string | null => { try { return localStorage.getItem(LAST); } catch { return null; } };
+/** What this browser recorded as still owed between the same three parties, in the same order and token, when their latest round settled. */
+export function carriedOver(token: string, parties: string[], except: string): { from: string; amounts: Record<number, string> } | null {
+  let best: { from: string; ledger: number; amounts: Record<number, string> } | null = null;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!; if (!/^clearing\.private-round\.[0-9a-f]{64}$/.test(k)) continue;
+      const s = load(k.slice(k.lastIndexOf(".") + 1)); const r = s?.remaining;
+      if (s && r && s.roundId !== except && r.token === token && r.parties.join() === parties.join() && (!best || r.ledger > best.ledger)) best = { from: s.roundId, ledger: r.ledger, amounts: r.amounts };
+    }
+  } catch { return null; }
+  return best;
+}
 export function save(s: Saved) { try { localStorage.setItem(key(s.roundId), JSON.stringify(s)); localStorage.setItem(LAST, s.roundId); } catch { throw new Error("This browser blocks local storage, so it cannot keep your private round record."); } }
 export function forget(roundId: string) { localStorage.removeItem(key(roundId)); if (lastRound() === roundId) localStorage.removeItem(LAST); }
 
