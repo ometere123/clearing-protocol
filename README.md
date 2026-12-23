@@ -27,13 +27,28 @@ The mathematics is established (multilateral set-off solved as a min-cost circul
 
 Uses only the live site and public Stellar Testnet. No wallet needed.
 
-1. **Change a limit, watch the plan recompute.** Open https://clearing-web.vercel.app/demo. The scenario is A owes B 100, B owes C 80, C owes A 60; A may spend at most 20; B and C must each receive at least 10. The plan shows **240 owed, 210 discharged, 20 cash, 30 open**, with "optimality certificate independently verified". Set A's *spend cap* to 10: no plan can meet every limit, and the page says so with a verified infeasibility certificate. Set it to 40: all 240 clears with 40 cash. Set it back to 20.
+1. **Change a limit, watch the plan recompute.** Open https://clearing-web.vercel.app/demo. The scenario is A owes B 100, B owes C 80, C owes A 60; A may spend at most 20; B and C must each receive at least 10. The plan shows **240 owed, 210 discharged, 20 cash, 30 open**, marked "optimal for the selected invoices · certificate independently verified". Set A's *spend cap* to 10: no plan can meet every limit, and the page says so with a verified infeasibility certificate. Set it to 40: all 240 clears with 40 cash. Set it back to 20.
 2. **Tamper with a certificate.** Open https://clearing-web.vercel.app/lab → *Certificate checker* → *Load a sample* → *Verify certificate* (verified). Press *Tamper with the result (+1 discharged)* → *Verify certificate*: the independent checker shows **rejected**.
 3. **Verify one complete settlement.** Open https://clearing-web.vercel.app/proof/latest to see the flagship Testnet settlement. Its published snapshot, optimality certificate, three genuine wallet approvals, receipt, and transaction evidence all identify the same batch. Re-check the transaction on the public Testnet RPC from that page, or verify the complete bundle independently from the repository:
    ```bash
    npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
    ```
 4. **A refusal and its recovery.** A plan whose authorization window had passed was refused by the production API with `PLAN_EXPIRED` (HTTP 410), recorded in [`evidence/testnet/prod-final-edge-cases.json`](evidence/testnet/prod-final-edge-cases.json). A replacement plan was then built, approved by all three parties and settled in transaction `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff` (https://stellar.expert/explorer/testnet/tx/392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff).
+
+## Private mode: three companies, hidden amounts
+
+Clearing has two modes. **Standard** is described above: amounts are public, for up to 16 companies and 32 debts. **Private** is for exactly three companies in a circle. The public never sees the amounts. The coordinator, whose browser makes the proof, sees all of them.
+
+| Debt | Owed | Cleared | Still open |
+| --- | --- | --- | --- |
+| A owes B | 100 | 80 | 20 |
+| B owes C | 80 | 70 | 10 |
+| C owes A | 60 | 60 | 0 |
+| **Total** | **240** | **210** | **30** |
+
+A pays at most 20. B and C must each receive at least 10. So A pays B 10 and C 10, and those two payments are all the public sees. In a circle of three they also show the differences between the cleared amounts.
+
+The private contracts run on Stellar Testnet with demonstration keys and are not audited. What is proven and what is not: [`EVIDENCE.md`](EVIDENCE.md).
 
 ## Run locally
 
