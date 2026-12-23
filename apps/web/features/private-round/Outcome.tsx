@@ -24,7 +24,7 @@ export function Outcome({ v, own, totals, publicNote, knownNote }: { v: SettledV
       <section className="pr-col" aria-labelledby="pr-public"><h3 id="pr-public">What the public sees</h3><p className="label">{publicNote}</p>
         <Payments v={v} payments={done.payments} />
         <ul className="pr-list">{PARTIES.map((i) => <li key={i}><span>{debtName(i)}<small>remaining: commitment {String(done.residualCommitments[i]).slice(0, 10)}…</small></span><span className="chip mute">Amount hidden</span></li>)}</ul>
-        <p className="label">Parties: {PARTIES.map((i) => <span key={i}>{PARTY_NAMES[i]} <a href={`${EXPLORER}/account/${v.parties[i]!.address}`} target="_blank" rel="noreferrer"><code>{short(v.parties[i]!.address)}</code></a> </span>)}</p>
+        <p className="label">Parties: {PARTIES.map((i) => <span key={i} style={{ whiteSpace: "nowrap", display: "inline-block", marginRight: 6 }}>{PARTY_NAMES[i]} <a href={`${EXPLORER}/account/${v.parties[i]!.address}`} target="_blank" rel="noreferrer"><code>{short(v.parties[i]!.address)}</code></a> </span>)}</p>
         <p className="label">The payments also reveal differences: {compare(0, 2, net[0]!)}, and {compare(1, 0, net[1]!)}.</p>
       </section>
       <section className="pr-col know" aria-labelledby="pr-known"><h3 id="pr-known">What you know</h3><p className="label">{knownNote}</p>

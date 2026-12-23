@@ -79,7 +79,7 @@ function PrivacyNote() {
       <summary>What stays private, and what does not</summary>
       <ul>
         <li><b>Hidden from the public:</b> each debt, each cleared and remaining amount, every limit, and the totals.</li>
-        <li><b>Public:</b> who takes part, who owes whom, and the final payments.</li>
+        <li><b>Public:</b> who takes part, who owes whom, and the final payments. The encrypted amounts are on the public ledger too: anyone who later gets a recipient's key can read them.</li>
         <li><b>The payments reveal something:</b> in a circle of three, they show the differences between the cleared amounts.</li>
         <li><b>The coordinator sees everything.</b> The browser that creates the round makes the proof, so it sees every amount.</li>
         <li><b>Limits rely on what each party declares.</b> A reserve is not checked against the live balance. If a payer holds too little, the whole settlement fails and nothing moves.</li>
@@ -158,7 +158,7 @@ function Debts({ api }: P) {
     <form className="stack" onSubmit={(e) => { e.preventDefault(); void api.enterDebts(Object.fromEntries(mine.map((s) => [s, BigInt(amounts[s]!)]))); }}>
       <WalletBar api={api} />
       {left ? <p>{kept.length > 0 && <>Filled in from your record of the last round: {list(kept.map((s) => `${debtName(s)} ${left[s]}`))}. Check {kept.length > 1 ? "them" : "it"} before you go on. </>}Both sides must agree again. The chain does not link the two rounds.</p>
-        : <p>{judge ? "These example amounts are public. Change them if you like. " : ""}Each amount is encrypted here, in the debtor's browser. The chain stores only a commitment.</p>}
+        : <p>{judge ? "These example amounts are public. Change them if you like. " : ""}Each amount is encrypted here, in the debtor's browser. The chain stores a commitment and the encrypted copy, never the plain amount.</p>}
       {api.unsure && <div className="pr-note warn" role="status"><b>We could not check how your last round with these parties ended.</b> Nothing is filled in. Load your saved record, or check the amounts yourself.</div>}
       {gone.length > 0 && <div className="pr-note warn" role="status">{list(gone.map(debtName))} nothing after the last round, so there is no full circle. Enter a new debt from {list(gone.map(oneName))} to run this round. If there is none, pay what is left directly.</div>}
       {rejected.length > 0 && <div className="pr-note err" role="status">{list(rejected.map((s) => `${PARTY_NAMES[creditorOf(s)]} rejected the debt “${debtName(s)}”`))}. Enter it again.</div>}

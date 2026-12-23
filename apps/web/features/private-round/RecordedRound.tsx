@@ -20,7 +20,7 @@ export function RecordedRound() {
       <section className="card pr-step" aria-labelledby="pr-title">
         <h2 className="h3" id="pr-title">Settled</h2>
         <p>The proof was checked and the payments moved in one transaction. <a href={`${EXPLORER}/tx/${transaction}`} target="_blank" rel="noreferrer">See the transaction</a></p>
-        <Outcome v={view} own={own} totals={totals} publicNote="Copied from the chain when the round settled." knownNote="The example amounts are public. They were hidden from the chain. Only the coordinator and the parties could read them." />
+        <Outcome v={view} own={own} totals={totals} publicNote="Copied from the chain when the round settled." knownNote="Seen from the coordinator's side. The example amounts are public. They were hidden from the chain. Only the coordinator and the parties could read them." />
         <p role="status" data-same={same ?? undefined}>{same === null ? "Checking the amounts…" : same ? "Checked in your browser: the open amounts match the commitments in this recording. Compare the commitments with the transaction to check the recording itself." : "The amounts do not match the commitments. Do not trust this recording."}</p>
         <div className="row"><Link className="btn btn-primary" href="/private">Run a live round</Link><span className="label">Round <code>{short(view.roundId)}</code></span></div>
       </section>

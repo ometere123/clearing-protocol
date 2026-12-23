@@ -14,7 +14,7 @@ const LABEL: Record<string, string> = {
 };
 
 /** One name for each limit: the column shows it, and screen readers hear it. */
-const LIMITS = [["balance", "Cash"], ["reserve", "Protected reserve"], ["max_debit", "Spend cap"], ["min_receipt", "Min receipt"]] as const;
+const LIMITS = [["max_debit", "Spend cap"], ["min_receipt", "Min receipt"], ["balance", "Cash"], ["reserve", "Protected reserve"]] as const;
 
 export default function Demo() {
   const [idx, setIdx] = useState(0);
@@ -44,7 +44,7 @@ export default function Demo() {
               </tbody></table></div></div>
             <div className="card"><h2 className="h3">Each party's limits</h2>
               <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th>{LIMITS.map(([k, name]) => <th key={k}>{name}</th>)}</tr></thead><tbody>
-                {snap.parties.map((p) => <tr key={p.address}><td><b>{p.address}</b></td>{LIMITS.map(([k, name]) => <td key={k}><input aria-label={`${name} of ${p.address}`} inputMode="numeric" value={String(p[k])} onChange={(ev) => setParty(p.address, k, ev.target.value)} style={{ minWidth: 54 }} /></td>)}</tr>)}
+                {snap.parties.map((p) => <tr key={p.address}><td><b>{p.address}</b></td>{LIMITS.map(([k, name]) => <td key={k}><input aria-label={`${name} of ${p.address}`} inputMode="numeric" value={String(p[k])} onChange={(ev) => setParty(p.address, k, ev.target.value)} style={{ minWidth: 76 }} /></td>)}</tr>)}
               </tbody></table></div>
               <p className="label" style={{ marginTop: 8 }}>Cash and limits are sample units. “Spend cap” is the most a party may pay out net; “Min receipt” is the least it must net-receive to take part.</p>
               <button className="btn" style={{ marginTop: 12 }} onClick={() => setSnap(base)}>Reset to scenario</button> <a className="btn btn-primary narrow-only" style={{ marginTop: 12 }} href="#plan">See the result</a></div>

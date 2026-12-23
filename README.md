@@ -21,20 +21,19 @@ To cancel it, someone has to see all the numbers, and no company wants to publis
 2. **Under two minutes: [settle your own](https://the-clearing-protocol.vercel.app/private).** Press *Start with throwaway keys* and follow the page. Your browser makes the proof. Before you settle, press *Try* next to *Change a payment*, *Use a bad proof* and *Leave out a signature*: the live contract refuses each one. Then press *Settle on Testnet*.
 3. **With more time.** [/demo](https://the-clearing-protocol.vercel.app/demo) is a calculator for Standard mode and sends no transaction. [/proof/latest](https://the-clearing-protocol.vercel.app/proof/latest) is a real Standard settlement in Circle's Testnet USDC, with a button that checks it against Stellar.
 
-We timed step 2 three times on the live site on 23 December 2026: 68, 73 and 80 seconds, with all three attacks. A script pressed the buttons and waited 3 seconds before most steps. A person who reads everything needs longer.
+We timed step 2 three times on the live site on 23 December 2026: 68, 73 and 80 seconds, with all three attacks. A script pressed the buttons and waited 3 seconds before most steps. The transactions are in [EVIDENCE.md](EVIDENCE.md). A person who reads everything needs longer.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Company A] -- "commitment, signature" --> R
-  B[Company B] -- "commitment, signature" --> R
-  C[Company C] -- "commitment, signature" --> R
-  R[Round contract<br/>stores commitments, no amounts] --> G
-  A & B & C -. "encrypted amounts" .-> K[Coordinator's browser<br/>sees all amounts, finds the plan,<br/>makes a Groth16 proof]
-  K -- "proof + payments" --> G[Settlement contract]
-  G -- "is the proof valid?" --> V[Proof checker contract<br/>BN254 functions of Stellar]
-  G -- "pays all, or nothing" --> T[(One Stellar transaction)]
+  ABC["Companies A, B and C"] -- "commitments and<br/>encrypted amounts" --> R["Round contract"]
+  R -. "encrypted amounts" .-> K["Coordinator's browser<br/>sees all amounts, finds the plan,<br/>makes a Groth16 proof"]
+  K -- "proof and public inputs" --> G["Settlement contract"]
+  ABC -- "each signs the exact settlement" --> G
+  R -- "commitments" --> G
+  G -- "is the proof valid?" --> V["Proof checker contract<br/>BN254 functions of Stellar"]
+  G -- "works out the payments and<br/>pays all, or nothing" --> T["One Stellar transaction"]
 ```
 
 - **The proof** says that the hidden plan keeps to every declared limit, and that no other plan clears more. The contract works out the payments from the proven numbers.
@@ -80,7 +79,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The submission period opened on 14 December 2026 at 16:00 UTC. The last commit before it is [`da7d151`](https://github.com/ometere123/clearing-protocol/commit/da7d151). No commit date has been changed.
 
-**Private mode was built entirely after that date.**
+**Private mode was built entirely after that date.** Its first commit is [`35ab147`](https://github.com/ometere123/clearing-protocol/commit/35ab147), from 20 December. It was first built in a separate repository, [`clearing-confidential`](https://github.com/ometere123/clearing-confidential), and merged here with its history.
 
 **Existed before:** the Standard contract, the optimizer and its checker, the SDK, the API, a first website, and a first USDC settlement on Testnet.
 
@@ -157,7 +156,7 @@ It must print `EXECUTION_VERIFIED`. The published npm version (`0.1.0-testnet.2`
 The important ones. All of them are in **[LIMITS.md](LIMITS.md)**.
 
 - Not audited, and Testnet only. One person made the keys for the private proof, for a demo.
-- In Private mode the coordinator sees the amounts, and the payments are public. In a circle of three they also show the differences between the cleared amounts.
+- In Private mode the coordinator sees the amounts, and the payments are public. In a circle of three they also show the differences between the cleared amounts. The encrypted amounts are on the public ledger: anyone who later gets a recipient's key can read them.
 - Private is for exactly three companies, and each one confirms five things, so a round takes 15 confirmations.
 - One Standard settlement holds 16 companies and 27 debts for certain. That size [settled on Testnet](https://stellar.expert/explorer/testnet/tx/3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764). Measurements: [docs/SCALE.md](docs/SCALE.md).
 - Netting helps only when debts run in circles or chains and cash is short. Often simple netting does as well: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).

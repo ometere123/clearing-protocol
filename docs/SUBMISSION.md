@@ -12,7 +12,7 @@ A owes B, B owes C, and C owes A. Each company waits to be paid before it pays, 
 
 ## What it does
 
-Each company declares its own limits: the most it will spend, the balance it keeps, the least it must receive. The debts and limits go to Stellar as commitments, without amounts. One company's browser, the coordinator, finds the best plan and makes a zero-knowledge proof. "Best" means the most debt cleared within the limits each company declared. All three companies sign. The contract verifies the proof, works out the payments from the proven numbers, and pays all of them in one transaction, or none.
+Each company declares its own limits: the most it will spend, the balance it keeps, the least it must receive. The debts and limits go to Stellar as commitments and encrypted copies, never as plain amounts. The browser that opens the round, the coordinator, sees all the amounts, finds the best plan and makes a zero-knowledge proof. "Best" means the most debt cleared within the limits each company declared. All three companies sign. The contract verifies the proof, works out the payments from the proven numbers, and pays all of them in one transaction, or none.
 
 In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. The public sees two payments of 10.
 
@@ -44,13 +44,13 @@ One transaction can hold the signature of every company, and all of it happens o
 
 ## Code
 
-- The contracts check every limit again, whatever the optimizer says.
-- The optimizer is compared with trying every plan, and checked by a separate program in another language.
+- The Standard contract checks every limit again, whatever the optimizer says. In Private mode the proof does that, with the balances each company declares.
+- On small networks the optimizer is compared with trying every plan. Every plan is checked by a separate program in another language.
 - `pnpm reproduce` checks everything from a clean copy and settles a private round.
 
 ## Built during the event
 
-The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the Standard contract, optimizer, checker, SDK, API and a first site. Built after it: **all of Private mode**, settlements with real wallets, due dates and CSV import, the independent settlement check, the 16-company settlement, the measured limits, the savings report, the company statement and the merged product.
+The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the Standard contract, optimizer, checker, SDK, API and a first site. Built after it: **all of Private mode**, settlements with real wallets, due dates and CSV import, the independent settlement check, the 16-company settlement, the measured limits, the savings report, the company statement and the merged product. Private mode was first built in a separate repository, `clearing-confidential` (first commit of its contracts: `35ab147`, 20 December), and merged here with its history.
 
 ## Limits
 
