@@ -15,7 +15,7 @@ if (scale.summary.reduce((s: number, r: any) => s + r.networks, 0) !== scale.run
 if (source.first_day !== flow.first_day || source.sha256 !== flow.payments_sha256) throw new Error("the payment result is from another file");
 const table = (head: string[], rows: (string | number)[][]) => [head, head.map((_, i) => (i ? "---:" : "---")), ...rows].map((r) => `| ${r.join(" | ")} |`).join("\n");
 const day = (v: any) => [...Object.entries<any>(v.by_day), ["**All seven days as one batch**", v.whole_period]].map(([d, r]: any) => [d, n(r.payments), r.institutions, usd(r.paid_separately_usdc), `${usd(r.netting_pairs_only_usdc)} (${r.pairs_only_saves_percent.toFixed(1)}%)`, `${usd(r.clearing_usdc)} (${r.clearing_saves_percent.toFixed(1)}%)`]);
-const flowHead = ["Day (UTC)", "Payments", "Institutions", "Paid separately, USDC", "Netting each pair (saved)", "Clearing (saved)"];
+const flowHead = ["Day (UTC)", "Payments", "Institutions", "Paid separately, USDC", "Netting each pair (less cash moved)", "Clearing (less cash moved)"];
 // If each company signed a 32-byte hash (40 bytes in the transaction) in place of the plan. Per-item sizes are the measured ones.
 const hashed = (c: number, d: number) => settlementBytes(c, d, c - 1, 0) - c * (132 * (c + d) + 508) + c * 40; const L = chain.testnet_limits;
 const top = scale.summary.filter((r: any) => !r.every_payer_limited).at(-1), hard = scale.summary.find((r: any) => r.every_payer_limited); const most = chain.runs.filter((r: any) => r.fits_testnet).sort((a: any, b: any) => a.companies - b.companies || a.debts - b.debts).at(-1); if (most.debts !== debtsThatFit(most.companies)) throw new Error("the size formula and the biggest measured settlement do not agree");
