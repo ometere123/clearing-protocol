@@ -154,6 +154,13 @@ describe("wallet session", () => {
     expect((await victim.req("POST", "/v1/session/verify", { address: victim.address, nonce: ch.json.nonce, signature_b64: b64(sig) })).status).toBe(401);
     expect((await victim.req("POST", "/v1/session/verify", { address: attacker.publicKey(), nonce: ch.json.nonce, signature_b64: b64(sig) })).status).toBe(401);
   });
+  it("a session that has ended is refused: after signing out, and after its time runs out", async () => {
+    for (const end of ["sign out", "time"]) {
+      const c = new Client(Keypair.random()); await c.login(); expect((await c.req("GET", "/v1/me/inbox")).status).toBe(200); const kept = c.cookie;
+      if (end === "time") await E.DB.prepare("UPDATE sessions SET expires_at = 1 WHERE address = ?").bind(c.address).run(); else expect((await c.req("POST", "/v1/session/logout", {})).status).toBe(200);
+      c.cookie = kept; expect((await c.req("GET", "/v1/me/inbox")).status, end).toBe(401); expect((await c.req("POST", "/v1/orgs", { name: "X" })).status, end).toBe(401); // the old cookie, sent again
+    }
+  });
   it("private routes require a session", async () => {
     const c = new Client(Keypair.random());
     expect((await c.req("GET", "/v1/orgs/org_x/proposals")).status).toBe(401);
@@ -868,8 +875,27 @@ describe("clearing networks, shared rooms and the approval inbox", () => {
     const ok = await b.req("POST", `/v1/rooms/${net}/${s.org}/proposals/${pid}/approvals`, { address: s.B.publicKey(), entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
     expect(ok.status, JSON.stringify(ok.json)).toBe(200);
     expect((await b.req("GET", "/v1/me/inbox")).json.inbox).toHaveLength(0); // B has signed
+    // B's own list has the plan although another organisation made it; a stranger's list has not
+    const mine = await b.req("GET", "/v1/me/settlements"); expect(mine.status, JSON.stringify(mine.json)).toBe(200);
+    expect(mine.json.settlements).toHaveLength(1); expect(mine.json.settlements[0]).toMatchObject({ id: pid, org_id: s.org, own: false, network_id: net, status: "COLLECTING_APPROVALS", approved: true }); expect(mine.json.ledger).toBeGreaterThan(0); expect(JSON.stringify(mine.json)).not.toContain(s.A.publicKey());
+    expect((await s.owner.req("GET", "/v1/me/settlements")).json.settlements[0]).toMatchObject({ id: pid, own: true, network_id: null, approved: false });
+    expect((await outsider.req("GET", "/v1/me/settlements")).json.settlements).toHaveLength(0);
     // B (member of org2 only) still cannot execute in the coordinator's organisation
     expect((await b.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {})).status).toBe(404);
+  });
+
+  it("my settlements: needs a session, hides a plan that was not shared or that does not name me, and pages without losing or repeating one", async () => {
+    const s = await scenario(); const { pid } = await toReady(s); const list = async (c: Client, q = "") => (await c.req("GET", "/v1/me/settlements" + q)).json;
+    expect((await new Client(s.B).req("GET", "/v1/me/settlements")).status).toBe(401);
+    const b = new Client(s.B); await b.login(); expect((await list(b)).settlements).toHaveLength(0); // named in the plan, but it was never shared
+    const hash = (await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {})).json.tx_hash; chain.land(hash); await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`);
+    expect((await list(s.owner)).settlements[0]).toMatchObject({ id: pid, status: "CONFIRMED", tx_hash: hash, own: true });
+    const x = Keypair.random(); const xc = new Client(x); await xc.login(); await E.DB.prepare("INSERT INTO members (org_id,address,role,created_at) VALUES (?,?,?,?)").bind(s.org, x.publicKey(), "reviewer", 1).run();
+    expect((await list(xc)).settlements).toHaveLength(0); // a member whose address is in no plan
+    const row = await E.DB.prepare("SELECT * FROM proposals WHERE id = ?").bind(pid).first() as any;
+    for (let k = 0; k < 60; k++) await E.DB.prepare("INSERT INTO proposals (org_id,id,snapshot_id,status,solve_status,result_json,plan_json,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(s.org, `old-${String(k).padStart(2, "0")}`, row.snapshot_id, "EXPIRED", "OPTIMAL", "{}", row.plan_json, row.created_by, 1000 + Math.floor(k / 7), 1).run();
+    const one = await list(s.owner); const two = await list(s.owner, `?cursor=${one.next_cursor}`); expect([one.settlements.length, two.settlements.length, two.next_cursor]).toEqual([50, 11, null]); expect(new Set([...one.settlements, ...two.settlements].map((r: any) => r.id)).size).toBe(61);
+    expect((await s.owner.req("GET", "/v1/me/settlements?cursor=x'")).status).toBe(400);
   });
 
   it("network-wide discovery lists only obligations whose two parties both belong to the network's organisations", async () => {

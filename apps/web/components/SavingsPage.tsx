@@ -23,7 +23,7 @@ export function SavingsPage() {
   return (
     <div className="wrap stack" style={{ paddingTop: 32, paddingBottom: 56, ["--gap" as any]: "24px" }}>
       <header className="stack" style={{ ["--gap" as any]: "12px" }}>
-        <h1 className="h2">What would clearing have saved you?</h1>
+        <h1 className="h2">How much could have cancelled?</h1>
         <p className="lede">Load past debts between companies. See how much could cancel, and how much cash you would still need.</p>
       </header>
       <div className="banner" role="note"><b>Your file stays in this browser.</b> It is not uploaded or saved. Closing the page removes it.</div>
@@ -53,7 +53,7 @@ function Result({ s, file, notes }: { s: Savings; file: string; notes: string[] 
       {notes.length > 0 && <div className="banner warn" data-notes><b>Check the file.</b><ul>{notes.map((x) => <li key={x} style={{ overflowWrap: "anywhere" }}>{x}</li>)}</ul></div>}
       <dl className="grid g3" style={{ margin: 0 }}>{([["Total owed", money(s.total), ""], ["Could cancel", money(s.cancelled), s.percent], ["Cash still needed", money(s.cash), ""]] as const).map(([k, v, more]) => <div key={k} className="card"><dt className="label">{k}</dt><dd className="mono" style={{ margin: "6px 0 0", fontSize: 22, overflowWrap: "anywhere" }}>{v}{more && <span className="label" style={{ display: "block" }}>{more} of the total</span>}</dd></div>)}</dl>
       <div className={s.clear ? "banner ok" : "banner warn"} data-verdict>{s.verdict}</div>
-      <div tabIndex={0} className="table-wrap"><table><caption className="sr-only">Three ways to settle the same debts</caption><thead><tr><th scope="col">Way to settle</th><th scope="col" className="num">Cash needed</th><th scope="col" className="num">Saved</th></tr></thead><tbody>{ways.map(([k, v, p]) => <tr key={k}><td>{k}</td><td className="num">{money(v)}</td><td className="num">{p}</td></tr>)}</tbody></table></div>
+      <div tabIndex={0} className="table-wrap"><table><caption className="sr-only">Three ways to settle the same debts</caption><thead><tr><th scope="col">Way to settle</th><th scope="col" className="num">Cash needed</th><th scope="col" className="num">Less cash moved</th></tr></thead><tbody>{ways.map(([k, v, p]) => <tr key={k}><td>{k}</td><td className="num">{money(v)}</td><td className="num">{p}</td></tr>)}</tbody></table></div>
       <div><h3 className="h3">What to know</h3><ul style={{ marginTop: 10 }}>{caveats(s).map((x) => <li key={x}>{x}</li>)}</ul></div>
       <div className="row"><button className="btn btn-primary" onClick={() => download("clearing-savings-report.html", "text/html", reportHtml(s, file, notes))}>Download the report</button><Link className="btn btn-ghost" href="/demo">See how a settlement works</Link></div>
       <details><summary>Payments that would remain ({s.payments.length})</summary><div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" className="num">Amount</th></tr></thead><tbody>{s.payments.slice(0, ROWS).map((p, i) => <tr key={i}><td>{p.from}</td><td>{p.to}</td><td className="num">{money(p.amount)}</td></tr>)}</tbody></table></div>{s.payments.length > ROWS && <p className="label">The first {ROWS} are shown. The report has all of them.</p>}</details>

@@ -18,7 +18,7 @@ Checked on 23 December 2026. Claims with their proof are in [EVIDENCE.md](../EVI
 | A new private round on Testnet | Settled: [`3da0c6db…`](https://stellar.expert/explorer/testnet/tx/3da0c6db7ae4015d52b76a4b3a6377901a061e0efd981273ab782d81479446be) |
 | Ten attacks on that contract | All refused |
 
-Failures and retries: none in this run. On the hosted checks, one browser test failed on two commits, `c2e7825` and `d0aa573`. The page was right. The test waited for a warning that the page correctly leaves out when it has already seen the settlement. The test now fixes the order, and a second test covers the other order.
+Failures and retries: none in this run. The hosted checks are green on `5206ceb` ([all ten jobs](https://github.com/ometere123/clearing-protocol/actions/runs/51448334204)). They had failed before: on `82b1b01` because one job had no browser test package installed, and one browser test failed on two commits, `c2e7825` and `d0aa573`. The page was right. The test waited for a warning that the page correctly leaves out when it has already seen the settlement. The test now fixes the order, and a second test covers the other order.
 
 ## When something goes wrong
 
@@ -32,7 +32,8 @@ Failures and retries: none in this run. On the hosted checks, one browser test f
 | The answer to a settlement is lost | The page says that it cannot tell yet, keeps the transaction number and asks Stellar again | `qa/private-round-lost.cjs`, `qa/private-round-reload.cjs` |
 | Stellar or the API cannot be reached | The page says so, and says whether money moved | `test/problem.test.mts`, `test/chain.test.mts` |
 | Too many requests | Refused with a time to wait | `apps/api/test/hardening.test.ts` |
-| The session ends | The API refuses until the company signs in again | `apps/api/test/api.test.ts` |
+| The session ends | After signing out, or when the time is up, the API refuses the old session | `apps/api/test/api.test.ts` |
+| A plan was made by another organisation | Each company still gets the guide and its own statement, dated by Stellar | `qa/first-settlement.cjs`, `apps/api/test/api.test.ts`. **Not yet tested with real wallets in two organisations** |
 | The regular job stops half way | Another run takes over after a set time | `apps/api/test/hardening.test.ts` |
 | The browser cannot store anything | The round does not settle, and the page says why | `qa/private-round-lost.cjs` |
 | Records archived by Stellar after months | **Not tested on a real network** | |

@@ -6,6 +6,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Rng, SAMPLE_NETWORK } from "@clearing/fixtures";
 import { runBaselines, exactComparatorSnapshots, evaluateDischarge, type ExactName } from "@clearing-stellar/baselines";
+import { sameShare } from "./same-share.ts";
 import { verifyResult } from "@clearing-stellar/verifier";
 import type { Snapshot } from "@clearing-stellar/schema";
 
@@ -62,6 +63,8 @@ for (const n of SIZES) for (const profile of PROFILES) for (let k = 0; k < SEEDS
       const r = q.status === 0 ? JSON.parse(q.stdout) : null;
       return evaluateDischarge(nm, snap, r && r.status === "OPTIMAL" ? r.discharge : []);
     })];
+    const whole = base.find((b) => b.name === "multilateral_net")!, share = sameShare(snap); // the better of dropping whole debts and clearing the same share of all
+    base.push({ ...(share && share.weighted > whole.weighted ? share : whole), name: "net_either_way" as any, repaired: false });
     row.baselines = base.map((b) => ({ name: b.name, executable: b.executable, W: b.weighted.toString(), D: b.discharged.toString(), cash: b.cashTransferred.toString(), transfers: b.transfers, min_funding: b.minInitialFunding.toString(), raw_violations: b.rawViolations, repaired: b.repaired }));
   }
   rows.push(row);
@@ -72,7 +75,7 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 const p95 = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * 0.95))]! : 0; };
 const statusCounts: Record<string, number> = {};
 for (const r of rows) statusCounts[r.status] = (statusCounts[r.status] ?? 0) + 1;
-const names = ["gross_prefund", "sequential_reuse", "bilateral_netting", "multilateral_net", "zero_cash_cycles", "cap_only_blind", "exact_full_multilateral", "exact_cap_only", "exact_unweighted"] as const;
+const names = ["gross_prefund", "sequential_reuse", "bilateral_netting", "multilateral_net", "zero_cash_cycles", "cap_only_blind", "exact_full_multilateral", "exact_cap_only", "exact_unweighted", "net_either_way"] as const;
 const opt = rows.filter((r) => r.status === "OPTIMAL");
 const perBaseline = names.map((nm) => {
   let better = 0, tie = 0, worse = 0, nonExec = 0, vsW = 0n, optW = 0n, cashBase = 0n, cashOpt = 0n, fundBase = 0n, xfers = 0, viol = 0, eq = 0, cashLower = 0, cashEqual = 0, cashHigher = 0;
@@ -114,7 +117,7 @@ const md = [
   ...bySize.map((b) => `| ${b.parties} | ${b.instances} | ${b.optimal} | ${b.infeasible} | ${b.feasible_only_or_other} | ${b.solve_ms_median} | ${b.solve_ms_p95} | ${b.verify_ms_median} | ${b.all_certificates_verified} |`), ``,
   `Raw rows: \`results.json\`, \`results.csv\`. Reproduce: \`cargo build --release -p clearing-optimizer && pnpm exec tsx scripts/benchmark.ts\`.`, ``,
   `## Chain execution cost (measured on Testnet, not simulated here)`, `On-chain fees and Soroban resources of real settlements are in \`docs/EVIDENCE.md\` (rings of 3, 6 and 12 parties, one transaction each). Those are measurements of Clearing's atomic settlement transaction only. Baselines are modelled strategies, not deployed programs, so no chain cost is claimed for them; a sequential strategy would pay a per-transaction base fee for each payment, which is not measured here.`, ``,
-  `## Not measured`, `Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. The three \`exact_*\` rows are the SAME exact solver run on a relaxed copy of the snapshot (\`exact_full_multilateral\`: every participant limit removed; \`exact_cap_only\`: only spend caps, equal priorities; \`exact_unweighted\`: every limit, equal priorities), whose discharge is then held to the real limits like every other row; \`exact_full_multilateral\` can coincide with \`cap_only_blind\` after that repair because both end as the real-limit-feasible full-netting outcome. The sequential strategies persist every installment in chronological order and are replayed against the limits (a timeline that does not replay is non-executable). \`exact_unweighted\` isolates what priority-awareness alone adds. \`cap_only_blind\` is our own model of a netting engine that enforces cash caps but ignores priority and deadlines; it is not a reproduction of any named competitor, and no competitor software was executed.`,
+  `## Not measured`, `Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. The three \`exact_*\` rows are the SAME exact solver run on a relaxed copy of the snapshot (\`exact_full_multilateral\`: every participant limit removed; \`exact_cap_only\`: only spend caps, equal priorities; \`exact_unweighted\`: every limit, equal priorities), whose discharge is then held to the real limits like every other row; \`exact_full_multilateral\` can coincide with \`cap_only_blind\` after that repair because both end as the real-limit-feasible full-netting outcome. The sequential strategies persist every installment in chronological order and are replayed against the limits (a timeline that does not replay is non-executable). \`exact_unweighted\` isolates what priority-awareness alone adds. \`cap_only_blind\` is our own model of a netting engine that enforces cash caps but ignores priority and deadlines; it is not a reproduction of any named competitor, and no competitor software was executed. \`net_either_way\` is plain group netting that takes the better of two repairs: dropping whole debts, or clearing the same share of every debt (\`scripts/same-share.ts\`).`,
 ].join("\n");
 writeFileSync(`${ROOT}benchmarks/RESULTS.md`, md + "\n");
 console.log(md);

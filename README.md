@@ -10,13 +10,13 @@ Clearing helps payment companies settle more of what they owe with little cash, 
 
 **Live site: https://the-clearing-protocol.vercel.app** (no wallet needed for the demos)
 
-## Judge path: 60 seconds
+## Judge path: about 3 minutes
 
-1. **Standard.** Open [/demo](https://the-clearing-protocol.vercel.app/demo). Three companies owe 240 in total. The plan clears 210 with 20 in cash and leaves 30 open, because A may spend only 20. Set A's *spend cap* to 10: the page proves that no plan can work. Set it to 40: everything clears.
+1. **Standard.** Open [/demo](https://the-clearing-protocol.vercel.app/demo). Three companies owe 240 in total. The plan clears 210 with 20 in cash and leaves 30 open, because A may spend only 20. Set A's *spend cap* to 10: the page proves that no plan can work. Set it to 40: everything clears. This part takes a minute.
 2. **Private.** Open [/private](https://the-clearing-protocol.vercel.app/private) and press *Start with throwaway keys*. Follow the page until all three companies have approved, and stop before *Settle on Testnet*. Your browser has now made a proof of a round whose amounts stay hidden.
 3. **Try to cheat.** Press *Try* next to *Change a payment*, *Use a bad proof* and *Leave out a signature*. The live contract refuses each one. Then press *Settle on Testnet*, and *Try* next to *Settle it again*: refused too. The last screen shows what the public sees next to what you know.
 
-With more time: [/proof/latest](https://the-clearing-protocol.vercel.app/proof/latest) shows a finished USDC settlement, with a button that checks it against Stellar, and [/savings](https://the-clearing-protocol.vercel.app/savings) shows what netting would have saved on your own list of debts. The file stays in your browser.
+With more time: [/proof/latest](https://the-clearing-protocol.vercel.app/proof/latest) shows a finished USDC settlement, with a button that checks it against Stellar, and [/savings](https://the-clearing-protocol.vercel.app/savings) shows how much of your own list of debts could have cancelled. The file stays in your browser.
 
 ## Two modes
 
@@ -49,7 +49,7 @@ A pays at most 20. B and C must each receive at least 10. So A pays B 10 and C 1
 | Who decides, who uses it | The head of treasury decides. The settlement team uses it |
 | How they do it today | They keep money ready with each partner and pay each debt in full, or net one partner at a time. The BIS calls such prefunding a [cost for participants](https://www.bis.org/publ/qtrpdf/r_qt2003h.pdf), "eg in the form of idle buffer balances" |
 | Why that falls short | One company's shortage stops the others. A pair cannot see a circle |
-| Why join | Less cash has to be ready at once, and each company keeps its own limits and its veto |
+| Why join | More debt can be cleared with the cash that is there, and each company keeps its own limits and its veto |
 | How to start | Load past debts in [/savings](https://the-clearing-protocol.vercel.app/savings), then try one round with two partners |
 | How it could earn | A fee per settled round, or a subscription for the group that runs it. **Untested: no price has been shown to anyone** |
 

@@ -272,3 +272,5 @@ pre.diagram { font-family: var(--mono); font-size: 12.5px; line-height: 1.35; ba
 
 /* choosing Standard or Private */
 .modes { width: 100%; } .mode { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ink); } .mode .btn { margin-top: auto; } .mode-says { font-size: 18px; font-weight: 600; line-height: 1.4; }
+/* The demo stacks below this width, so the result is out of sight while a limit is being typed. */
+@media (min-width: 928px) { .narrow-only { display: none !important; } }

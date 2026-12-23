@@ -111,6 +111,7 @@ describe("capture", () => {
     await call("A", "shareProposal", "POST", `/v1/orgs/${org}/proposals/${p2.json.id}/share`, { network_id: net }, K());
     await call("A", "getRoomProposal", "GET", `/v1/rooms/${net}/${org}/proposals/${p2.json.id}`);
     await call("B", "getInbox", "GET", "/v1/me/inbox");
+    await call("B", "listMySettlements", "GET", "/v1/me/settlements");
     await call("B", "roomPrepareAuth", "POST", `/v1/rooms/${net}/${org}/proposals/${p2.json.id}/prepare-auth`, {});
     const mine = pa2.json.requests.find((r: any) => r.address === B.publicKey());
     await call("B", "roomSubmitApproval", "POST", `/v1/rooms/${net}/${org}/proposals/${p2.json.id}/approvals`, { address: B.publicKey(), entry_xdr: mine.entry_xdr, valid_until: mine.valid_until, signature_b64: b64(B.sign(Buffer.from(mine.payload_sha256, "hex"))) }, K());

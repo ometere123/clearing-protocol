@@ -6820,6 +6820,76 @@
         }
       }
     },
+    "/v1/me/settlements": {
+      "get": {
+        "operationId": "listMySettlements",
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Settlement plans that name my address",
+        "description": "Every plan in which the signed-in address is a participant, from the caller's own organizations and from rooms shared with them, newest first. Read one plan through its organization when `own` is true, else through its room.\n\n**Side effects:** None: read-only.\n\n**Retry:** Idempotent.\n\n**Security:** Only plans that the caller could already read, and only those that name the caller's address.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "description": "`next_cursor` of the page before. Leave it out for the newest 50.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "settlements": {
+                      "description": "`{org_id,org_name,id,own,network_id,status,approved,batch_id,expires_ledger,created_at,tx_hash,evidence_ledger,verified_at}`. `verified_at` is when the API confirmed it, not when Stellar settled it."
+                    },
+                    "ledger": {
+                      "description": "The latest ledger, to compare with `expires_ledger`; null when Stellar cannot be read."
+                    },
+                    "next_cursor": {
+                      "description": "Send it as `cursor` for older plans; null at the end."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST: the cursor is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/joint-actions": {
       "post": {
         "operationId": "createJointAction",

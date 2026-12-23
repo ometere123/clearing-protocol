@@ -634,6 +634,24 @@ export function createApp() {
     return c.json({ inbox: out });
   });
 
+  /** Every plan that names MY address and that I may read: from my own organisations and from rooms shared with them. Newest first, 50 a page. */
+  app.get("/v1/me/settlements", async (c) => {
+    const s = needSession(c); const cursor = c.req.query("cursor"); const m = cursor === undefined ? null : /^(\d{1,12})_([A-Za-z0-9_-]{1,80})$/.exec(cursor);
+    if (cursor !== undefined && !m) throw new ApiError("BAD_REQUEST", "cursor is not valid");
+    const rows = (await c.env.DB.prepare(`
+      SELECT * FROM (
+        SELECT p.org_id, p.id, p.status, p.batch_id, p.expires_ledger, p.created_at, p.tx_hash, p.evidence_ledger, p.verified_at, o.name AS org_name,
+               EXISTS (SELECT 1 FROM members WHERE org_id = p.org_id AND address = ?1) AS own,
+               EXISTS (SELECT 1 FROM approvals a WHERE a.org_id = p.org_id AND a.proposal_id = p.id AND a.address = ?1) AS approved,
+               (SELECT ps.network_id FROM proposal_shares ps JOIN network_orgs no ON no.network_id = ps.network_id AND no.status = 'active' JOIN members m ON m.org_id = no.org_id AND m.address = ?1 WHERE ps.org_id = p.org_id AND ps.proposal_id = p.id LIMIT 1) AS network_id
+        FROM proposals p JOIN orgs o ON o.id = p.org_id
+        WHERE p.plan_json IS NOT NULL AND (?2 IS NULL OR p.created_at < ?2 OR (p.created_at = ?2 AND p.id < ?3))
+          AND EXISTS (SELECT 1 FROM json_each(p.plan_json, '$.participants') j WHERE json_extract(j.value, '$.address') = ?1))
+      WHERE own OR network_id IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 51`).bind(s.address, m ? Number(m[1]) : null, m ? m[2] : null).all()).results as any[];
+    const page = rows.slice(0, 50); const last = page.at(-1); const ledger = await c.var.chain.latestLedger().catch(() => null);
+    return c.json({ ledger, next_cursor: rows.length > 50 ? `${last.created_at}_${last.id}` : null, settlements: page.map((r) => ({ ...r, network_id: r.own ? null : r.network_id, own: Boolean(r.own), approved: Boolean(r.approved) })) });
+  });
+
   app.post("/v1/orgs/:org/proposals/:id/execute", async (c) => {
     const { repo, address, orgId } = await org(c, "treasury_approver");
     const { raw } = await body(c, S.empty, 64);

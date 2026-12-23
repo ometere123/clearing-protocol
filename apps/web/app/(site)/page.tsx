@@ -29,8 +29,8 @@ export default function Home() {
 
       <section className="block" aria-labelledby="fl">
         <span className="eyebrow">Flagship Testnet settlement</span>
-        <h2 id="fl" className="h2" style={{ marginTop: 12, maxWidth: "24ch" }}>210 discharged. 20 moved. 30 left open.</h2>
-        <p className="lede" style={{ marginTop: 12, maxWidth: "62ch" }}>A owes B 100, B owes C 80, C owes A 60. A will spend at most 20; B and C each insist on receiving at least 10. Clearing discharged 210 of 240 and moved 20 in cash, atomically on Stellar Testnet, in both our test token (CLRUSD) and Circle-issued Testnet USDC. The 30 left open could not clear within those limits.</p>
+        <h2 id="fl" className="h2" style={{ marginTop: 12, maxWidth: "24ch" }}>210 cleared. 20 moved. 30 left open.</h2>
+        <p className="lede" style={{ marginTop: 12, maxWidth: "62ch" }}>A owes B 100, B owes C 80, C owes A 60. A will spend at most 20; B and C each insist on receiving at least 10. Clearing cleared 210 of 240 and moved 20 in cash, atomically on Stellar Testnet, in both our test token (CLRUSD) and Circle-issued Testnet USDC. The 30 left open could not clear within those limits.</p>
         <div className="row" style={{ marginTop: 16 }}>
           <a className="btn btn-ghost" href="/evidence/bundle-flagship-clrusd.json" download>Proof bundle (CLRUSD)</a>
           <a className="btn btn-ghost" href="/evidence/bundle-flagship-usdc.json" download>Proof bundle (Testnet USDC)</a>
@@ -41,7 +41,7 @@ export default function Home() {
 
       <section className="block" aria-labelledby="mr">
         <span className="eyebrow">Measured result · synthetic benchmark</span>
-        <h2 id="mr" className="h2" style={{ marginTop: 12, maxWidth: "26ch" }}>When limits bind, plain netting discharges less.</h2>
+        <h2 id="mr" className="h2" style={{ marginTop: 12, maxWidth: "26ch" }}>When limits bind, plain netting clears less.</h2>
         <p className="lede" style={{ marginTop: 12, maxWidth: "66ch" }}>On 718 synthetic networks with per-party spend caps, protected reserves and receipt floors, plain multilateral netting, held to the same limits, reached a strictly lower priority-weighted discharge than Clearing in 307 and tied in 411. It was never higher, because that is the objective Clearing maximizes. Where the outcome is equal, the cash moved is the same. Every optimal plan carries a certificate anyone can check, and the contract re-enforces every limit on-chain.</p>
         <div className="row" style={{ marginTop: 16 }}><Link className="btn btn-ghost" href="/docs/benchmarks">Read the benchmark</Link><Link className="btn btn-ghost" href="/lab">Compare in the lab</Link></div>
       </section>

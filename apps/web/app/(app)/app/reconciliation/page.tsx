@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { buildReview } from "@clearing-stellar/soroban";
 import { transferPlan } from "@clearing-stellar/schema";
 import { api } from "@/lib/api";
+import { closedAt, detailPath, mySettlements, pageOf, type Mine } from "@/lib/mine";
 import { useSession } from "@/components/Session";
 import { DataTable, Empty, Notice, PageHeader, Panel, Stat, useAsset, type Col, type Note } from "@/components/app/ui";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
@@ -14,16 +15,17 @@ import { cell, statement, units, type Settled } from "@/lib/statement";
 /** Reconciliation: what was actually settled on-chain. Rows exist only for proposals confirmed against the on-chain receipt. */
 export default function Reconciliation() {
   const s = useSession(); const org = s.activeOrg!; const { code } = useAsset(); const me = s.address!;
-  const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
-  useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals.filter((x: any) => x.status === "CONFIRMED")), (e) => setErr(problemOf(e))); }, [org.id]);
-  const mine = async () => {
+  const [p, setP] = useState<any[] | null>(null); const [mine, setMine] = useState<Mine[] | null>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
+  useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals.filter((x: any) => x.status === "CONFIRMED")), (e) => setErr(problemOf(e)));
+    mySettlements().then((r) => setMine(r.settlements.filter((x) => x.status === "CONFIRMED")), (e) => setErr(problemOf(e))); }, [org.id]);
+  const download = async () => {
     setBusy(true); setNote(null);
     try {
       const all: Settled[] = [];
-      for (const x of p ?? []) {
-        const d = await api("GET", `/v1/orgs/${org.id}/proposals/${x.id}`); if (!d.plan || !d.snapshot) throw new Error("incomplete");
+      for (const x of mine ?? []) {
+        const d = await api("GET", detailPath(x)); if (!d.plan || !d.snapshot || !x.batch_id || !x.tx_hash || !x.evidence_ledger) throw new Error("incomplete");
         const plan = planFromApi(d.plan); const rev = buildReview(d.snapshot, plan);
-        all.push({ id: x.id, batch_id: x.batch_id, tx_hash: x.tx_hash, ledger: x.evidence_ledger, verified_at: x.verified_at, invoices: rev.invoices.map((i) => ({ id: i.id, debtor: i.debtor, creditor: i.creditor, original: BigInt(i.original), discharged: BigInt(i.discharged), residual: BigInt(i.residual) })), transfers: transferPlan(plan.participants.map((q) => q.address), plan.expected_net).map((t) => ({ from: t.from, to: t.to, amount: BigInt(t.amount) })) });
+        all.push({ id: x.id, batch_id: x.batch_id, tx_hash: x.tx_hash, ledger: x.evidence_ledger, settled_at: await closedAt(x.evidence_ledger), invoices: rev.invoices.map((i) => ({ id: i.id, debtor: i.debtor, creditor: i.creditor, original: BigInt(i.original), discharged: BigInt(i.discharged), residual: BigInt(i.residual) })), transfers: transferPlan(plan.participants.map((q) => q.address), plan.expected_net).map((t) => ({ from: t.from, to: t.to, amount: BigInt(t.amount) })) });
       }
       const r = statement(me, all, { code, contract: s.config?.settlement_token_id ?? "" }); if (!r.rows.length) { setNote({ ok: true, text: "Your address took part in none of these settlements, so there is no statement." }); return; }
       const url = URL.createObjectURL(new Blob([r.csv], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = `clearing-statement-${code}.csv`; a.click(); URL.revokeObjectURL(url);
@@ -45,6 +47,10 @@ export default function Reconciliation() {
       setNote({ ok: true, text: `Exported ${lines.length - 1} settled invoice line(s) and ${cash.length - 1} cash movement(s) from ${p?.length ?? 0} confirmed settlement(s).` });
     } catch (e: any) { setNote(problemOf(e)); } finally { setBusy(false); }
   };
+  const theirs: Col<Mine>[] = [
+    { key: "id", label: "Settlement", render: (x) => <Link className="mono" href={pageOf(x)}>{shortHash(x.id)}</Link>, text: (x) => x.id }, { key: "o", label: "Made by", render: (x) => x.org_name, text: (x) => x.org_name },
+    { key: "tx", label: "Transaction", render: (x) => <a className="mono" href={`${EXPLORER}/tx/${x.tx_hash}`} target="_blank" rel="noreferrer">{shortHash(x.tx_hash ?? "")}</a>, text: (x) => x.tx_hash ?? "" }, { key: "l", label: "Ledger", num: true, render: (x) => x.evidence_ledger },
+  ]; const shared = (mine ?? []).filter((x) => !x.own);
   const cols: Col<any>[] = [
     { key: "id", label: "Settlement", render: (x) => <Link className="mono" href={`/app/settlements/${x.id}`}>{shortHash(x.id)}</Link>, text: (x) => x.id },
     { key: "b", label: "Batch", render: (x) => <span className="mono">{shortHash(x.batch_id ?? "")}</span>, text: (x) => x.batch_id ?? "" },
@@ -53,9 +59,10 @@ export default function Reconciliation() {
     { key: "pf", label: "Proof", render: (x) => <Link className="btn sm" href={`/proof/${x.batch_id}`}>Proof page</Link> },
   ];
   return (<>
-    <PageHeader title="Reconciliation" sub={<>Settlements confirmed against the on-chain receipt. Exports list, per invoice, what was discharged, what stays outstanding and which cash actually moved.</>} actions={<><button className="btn" disabled={busy || !p?.length} onClick={() => void exportLedger()}>{busy ? "Preparing…" : "Export accounting CSV"}</button><button className="btn btn-primary" disabled={busy || !p?.length} onClick={() => void mine()}>{busy ? "Preparing…" : "Download my statement"}</button></>} />
+    <PageHeader title="Reconciliation" sub={<>Settlements confirmed against the on-chain receipt. Exports list, per invoice, what was discharged, what stays outstanding and which cash actually moved.</>} actions={<><button className="btn" disabled={busy || !p?.length} onClick={() => void exportLedger()}>{busy ? "Preparing…" : "Export accounting CSV"}</button><button className="btn btn-primary" disabled={busy || !mine?.length} onClick={() => void download()}>{busy ? "Preparing…" : "Download my statement"}</button></>} />
     <Notice n={err} /><Notice n={note} />
     <div className="ws-stats"><Stat k="Confirmed settlements" v={p ? String(p.length) : "…"} n="Verified against Soroban receipts" /><Stat k="Asset" v={code} n="All amounts in 7-decimal base units, displayed as decimals" /><Stat k="Source of truth" v={<span style={{ fontSize: 15 }}>Soroban</span>} n="The database never declares a settlement confirmed" /><Stat k="Verification" v={<span style={{ fontSize: 15 }}>Independent</span>} n="Open a proof page to re-check in your browser" /></div>
     <Panel title="Confirmed settlements"><DataTable caption="Confirmed settlements" rows={p} cols={cols} rowKey={(x) => x.id} searchLabel="Search by id or hash" empty={<Empty title="No confirmed settlements yet" body="Settled batches appear here once the chain receipt is verified." />} /></Panel>
+    {shared.length > 0 && <Panel title="Settlements another company made" sub="You signed these. They are in your statement too."><DataTable caption="Settlements another company made" rows={shared} cols={theirs} rowKey={(x) => x.id} empty={null} /></Panel>}
   </>);
 }

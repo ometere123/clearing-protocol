@@ -45,6 +45,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 ## Running the service
 
 - The site and the API run on free plans of Vercel and Cloudflare. The solver was tested with bursts of 60 requests, not with many users for a long time.
+- A company sees plans made by another organisation only while that organisation shares them. If it leaves the shared network, those settlements also leave its next statement. They stay on Stellar.
 - Everyone who comes through the website shares the same request limits, such as 30 sign-ins and 60 plans a minute, because the API sees the address of the web host and not of the visitor.
 - The site does not send a Content-Security-Policy header yet. A session made on one of our two sites is not refused when a request names the other one; browsers do not send the cookie across, and any other site is refused.
 - The API stops some scheduled jobs when the free plan's limits are reached. On 21 to 22 December this happened to 1 of 1,440 jobs on the main API and to 50 of 1,440 on the sandbox. The cause was one call that downloaded a whole ledger. The fix is in this repository.
