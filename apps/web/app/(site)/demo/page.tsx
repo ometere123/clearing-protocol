@@ -27,9 +27,9 @@ export default function Demo() {
   const valid = snap.edges.every((e) => /^[1-9][0-9]{0,15}$/.test(String(e.amount)) && typeof e.weight === "number") && snap.parties.every((p) => ["balance", "reserve", "max_debit", "min_receipt"].every((k) => /^(0|[1-9][0-9]{0,15})$/.test(String((p as any)[k]))));
   return (
     <div className="wrap" style={{ paddingTop: 24 }}>
-      <div className="banner" role="note"><b>Sample data, no transactions.</b> Everything here runs in your browser with the same solver and checker as the real path. No wallet, no network, no funds.</div>
-      <h1 className="h2" style={{ margin: "24px 0 8px" }}>Try a Standard settlement</h1>
-      <p className="lede">In Standard mode everyone can check the amounts. To hide them from the public, use a <Link href="/private">private round</Link>.</p>
+      <div className="banner" role="note"><b>This is a calculator. It sends no transaction.</b> Sample data, solved in your browser with the same solver and checker as the real path. <Link href="/proof/latest">See a real Standard settlement on Testnet</Link>.</div>
+      <h1 className="h2" style={{ margin: "24px 0 8px" }}>Standard calculator</h1>
+      <p className="lede">Standard is for larger groups, with public amounts: everyone can check them. To hide them from the public, use a <Link href="/private">private round</Link>.</p>
       <p className="lede" style={{ marginTop: 8 }}>Pick a scenario, then change any limit or invoice. The plan, the certificate check and the baseline comparison recompute instantly.</p>
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr)", marginTop: 24 }}>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", alignItems: "start" }}>
