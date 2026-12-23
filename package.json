@@ -15,7 +15,13 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "biome lint apps packages scripts",
-    "worker:health:summary": "node scripts/summarize-worker-health.mjs"
+    "worker:health:summary": "node scripts/summarize-worker-health.mjs",
+    "test:privacy-core": "node --test packages/privacy-core/test/*.test.mjs",
+    "round": "tsx scripts/private-round.mts",
+    "deploy:private-round": "tsx scripts/deploy-private-round.mts",
+    "circuit:check": "pnpm --filter @clearing/circuits check",
+    "circuit:test": "pnpm --filter @clearing/circuits test",
+    "reproduce": "bash scripts/reproduce.sh"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
@@ -28,6 +34,9 @@
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "@clearing-stellar/privacy-core": "workspace:*",
+    "snarkjs": "0.8.1",
+    "@stellar/stellar-sdk": "17.5.0"
   }
 }
