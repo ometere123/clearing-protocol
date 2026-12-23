@@ -1,6 +1,6 @@
 # Benchmark results (generated — do not edit)
 
-Commit `84d06e5aa8edaac22d37ca638d7ec1af0e7f7100` · 2026-12-14T10:53:15.152Z · node v22.23.5
+Commit `ae907c0e7a64ca21d994c3b11615c15743b7a8cc` · 2026-12-23T22:31:02.464Z · node v22.24.0
 
 **Scope.** SYNTHETIC seeded networks; solver runs natively (same Rust crate as the WASM build); times are single-machine wall clock including process spawn and JSON I/O. 800 instances = 5 sizes × 4 profiles × 40 seeds. These are synthetic networks, not real invoices, and prove nothing about market demand.
 
@@ -26,6 +26,7 @@ Commit `84d06e5aa8edaac22d37ca638d7ec1af0e7f7100` · 2026-12-14T10:53:15.152Z ·
 | exact_full_multilateral | 718 | 316 | 402 | 0 | 85 | 0.6671 | 3823344 vs 4846585 | 3823344 | 4464 |
 | exact_cap_only | 718 | 294 | 424 | 0 | 74 | 0.8835 | 4496766 vs 4846585 | 4496766 | 208 |
 | exact_unweighted | 718 | 291 | 427 | 0 | 0 | 0.9684 | 4850243 vs 4846585 | 4850243 | 0 |
+| net_either_way | 718 | 307 | 411 | 0 | 70 | 0.7329 | 4046779 vs 4846585 | 4046779 | 3405 |
 
 ## Cash at equal outcome (the only fair cash comparison)
 
@@ -42,16 +43,17 @@ Pooled cash above mixes instances where strategies discharge different amounts: 
 | exact_full_multilateral | 400 | 0 | 400 | 0 |
 | exact_cap_only | 423 | 0 | 423 | 0 |
 | exact_unweighted | 427 | 0 | 427 | 0 |
+| net_either_way | 400 | 0 | 400 | 0 |
 
 ## Solver and verifier time by size
 
 | Parties | Instances | Optimal | Infeasible | Other | Solve median ms | Solve p95 ms | Verify median ms | All certificates verified |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 160 | 147 | 13 | 0 | 3.41 | 4.27 | 0.5 | true |
-| 5 | 160 | 148 | 12 | 0 | 3.75 | 5.02 | 0.66 | true |
-| 10 | 160 | 149 | 11 | 0 | 4.78 | 8.64 | 1.79 | true |
-| 20 | 160 | 144 | 16 | 0 | 10.23 | 47.22 | 7.73 | true |
-| 50 | 160 | 130 | 30 | 0 | 129.05 | 234.7 | 180.31 | true |
+| 3 | 160 | 147 | 13 | 0 | 4.44 | 6.64 | 0.6 | true |
+| 5 | 160 | 148 | 12 | 0 | 4.74 | 9.41 | 0.89 | true |
+| 10 | 160 | 149 | 11 | 0 | 5.77 | 13.42 | 1.97 | true |
+| 20 | 160 | 144 | 16 | 0 | 12.94 | 46.58 | 9.41 | true |
+| 50 | 160 | 130 | 30 | 0 | 128.09 | 248.23 | 203.23 | true |
 
 Raw rows: `results.json`, `results.csv`. Reproduce: `cargo build --release -p clearing-optimizer && pnpm exec tsx scripts/benchmark.ts`.
 
@@ -59,4 +61,4 @@ Raw rows: `results.json`, `results.csv`. Reproduce: `cargo build --release -p cl
 On-chain fees and Soroban resources of real settlements are in `docs/EVIDENCE.md` (rings of 3, 6 and 12 parties, one transaction each). Those are measurements of Clearing's atomic settlement transaction only. Baselines are modelled strategies, not deployed programs, so no chain cost is claimed for them; a sequential strategy would pay a per-transaction base fee for each payment, which is not measured here.
 
 ## Not measured
-Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. The three `exact_*` rows are the SAME exact solver run on a relaxed copy of the snapshot (`exact_full_multilateral`: every participant limit removed; `exact_cap_only`: only spend caps, equal priorities; `exact_unweighted`: every limit, equal priorities), whose discharge is then held to the real limits like every other row; `exact_full_multilateral` can coincide with `cap_only_blind` after that repair because both end as the real-limit-feasible full-netting outcome. The sequential strategies persist every installment in chronological order and are replayed against the limits (a timeline that does not replay is non-executable). `exact_unweighted` isolates what priority-awareness alone adds. `cap_only_blind` is our own model of a netting engine that enforces cash caps but ignores priority and deadlines; it is not a reproduction of any named competitor, and no competitor software was executed.
+Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. The three `exact_*` rows are the SAME exact solver run on a relaxed copy of the snapshot (`exact_full_multilateral`: every participant limit removed; `exact_cap_only`: only spend caps, equal priorities; `exact_unweighted`: every limit, equal priorities), whose discharge is then held to the real limits like every other row; `exact_full_multilateral` can coincide with `cap_only_blind` after that repair because both end as the real-limit-feasible full-netting outcome. The sequential strategies persist every installment in chronological order and are replayed against the limits (a timeline that does not replay is non-executable). `exact_unweighted` isolates what priority-awareness alone adds. `cap_only_blind` is our own model of a netting engine that enforces cash caps but ignores priority and deadlines; it is not a reproduction of any named competitor, and no competitor software was executed. `net_either_way` is plain group netting that takes the better of two repairs: dropping whole debts, or clearing the same share of every debt (`scripts/same-share.ts`).

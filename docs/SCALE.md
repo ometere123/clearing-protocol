@@ -110,7 +110,7 @@ A larger network would have to be split into several settlements. Splitting lose
 <!-- end -->
 
 <!-- flow -->
-| Day (UTC) | Payments | Institutions | Paid separately, USDC | Netting each pair (saved) | Clearing (saved) |
+| Day (UTC) | Payments | Institutions | Paid separately, USDC | Netting each pair (less cash moved) | Clearing (less cash moved) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 2026-12-16 | 427 | 7 | 124,924,390 | 99,383,341 (20.4%) | 99,381,755 (20.4%) |
 | 2026-12-17 | 443 | 7 | 27,200,241 | 27,199,571 (0.0%) | 24,449,823 (10.1%) |
@@ -127,7 +127,7 @@ Read this table with care:
 - This shows what netting could save, not what one Clearing settlement can do today. Most of these days would need several settlements, or the payments would first have to be added up.
 - About 93% of the money is between Binance and Circle, the company that issues USDC. That is probably USDC being bought and redeemed, not companies paying each other for goods or services.
 - For the whole week, netting only that pair already gives almost all of the saving. Clearing adds about 0.1 percentage points to it.
-- On some days the money flowed one way, and netting saved almost nothing.
+- On some days the money flowed one way, and netting cancelled almost nothing.
 - The names come from the public directory of StellarExpert. Some companies have more than one name there, and some names are services rather than institutions. Accounts that the directory does not name, and smart contract accounts, are not included.
 
 <!-- one_settlement -->
@@ -137,7 +137,7 @@ On a single day there were 258 to 482 payments. One settlement holds 27 debts fo
 Without the issuer, the sample is small but closer to companies paying each other:
 
 <!-- flow_without_issuer -->
-| Day (UTC) | Payments | Institutions | Paid separately, USDC | Netting each pair (saved) | Clearing (saved) |
+| Day (UTC) | Payments | Institutions | Paid separately, USDC | Netting each pair (less cash moved) | Clearing (less cash moved) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 2026-12-16 | 17 | 5 | 33,552 | 31,912 (4.9%) | 31,555 (6.0%) |
 | 2026-12-17 | 33 | 6 | 219,972 | 219,972 (0.0%) | 160,045 (27.2%) |
@@ -149,9 +149,9 @@ Without the issuer, the sample is small but closer to companies paying each othe
 | **All seven days as one batch** | 132 | 10 | 384,019 | 307,063 (20.0%) | 255,528 (33.5%) |
 <!-- end -->
 
-Here Clearing saved more than netting pairs on every day, because some of the money passed through a company on its way to another, which netting pairs cannot see. The amounts are small, so this shows the effect, not a market.
+Here Clearing cancelled more than netting pairs on every day, because some of the money passed through a company on its way to another, which netting pairs cannot see. The amounts are small, so this shows the effect, not a market.
 
-An older one-day sample of 336 payments, published by SetOff, saved 3.9% (`benchmarks/mainnet-day-comparison.json`). The way of choosing institutions is also theirs. To repeat ours: `pnpm bench:flow --check` recomputes the results from the saved payments, and `scripts/fetch-usdc-payments.mts` collects the payments again.
+An older one-day sample of 336 payments, published by SetOff, cancelled 3.9% (`benchmarks/mainnet-day-comparison.json`). The way of choosing institutions is also theirs. To repeat ours: `pnpm bench:flow --check` recomputes the results from the saved payments, and `scripts/fetch-usdc-payments.mts` collects the payments again.
 
 ## What we do not claim
 

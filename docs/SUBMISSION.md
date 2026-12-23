@@ -12,7 +12,7 @@ A owes B, B owes C, and C owes A. Nobody has the cash to go first, so everybody 
 
 ## What it does
 
-Every company sets its own limits. Clearing finds the plan that cancels the most debt within all of them, and proves that no plan does better. Each company signs that exact plan. Then it settles at once, or not at all. In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open.
+Every company sets its own limits. Clearing finds the plan that cancels the most debt within all of them, and proves that no plan does better. Each company signs that exact plan. Then it settles at once, or not at all. In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. The best simple method we modelled clears 120 with the same 20.
 
 ## Working product
 
