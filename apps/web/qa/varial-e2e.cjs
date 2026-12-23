@@ -9,7 +9,7 @@ const profile = (i) => S + (i === 0 ? "profile" : `profile${i}`);
 async function session(i, shots = "qa/varial") {
   const V = await v.launch(profile(i), process.env.VARIAL_EXTENSION_DIR || S + "ext", { width: Number(process.env.QA_WIDTH || 1280), height: Number(process.env.QA_HEIGHT || 900) });
   L(`  [${i}] extension loaded ${V.id}`); await v.onboard(V); L(`  [${i}] extension ready (testnet)`);
-  await V.ctx.clearCookies(); L(`  [${i}] cookies cleared`); const p = await V.ctx.newPage();
+  await V.ctx.clearCookies(); L(`  [${i}] cookies cleared`); if (process.env.LOCAL) await require("./local-build.cjs").use(V.ctx, base, process.env.LOCAL); const p = await V.ctx.newPage();
   if (!globalThis.__pages) globalThis.__pages = [];
   globalThis.__pages.push(p); L(`  [${i}] opening app`); await p.goto(base + "/app", { waitUntil: "domcontentloaded" }); L(`  [${i}] app loaded`); await p.waitForTimeout(3000); L(`  [${i}] app ready`);
   const cb = p.getByRole("button", { name: /connect wallet/i });

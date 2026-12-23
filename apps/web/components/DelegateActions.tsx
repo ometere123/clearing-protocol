@@ -35,7 +35,7 @@ export function DelegateActions() {
   }
   async function look() {
     setNote(null); setSeen(null); const id = f.id;
-    try { const o = await readObligation(id); setSeen({ id, ...o }); setF((x) => (x.id === id ? { ...x, version: String(o.version) } : x)); } catch { setNote({ code: "NOT_READ", what: "This obligation could not be read from Stellar.", money: "none", next: "Nothing was signed. Check the id and try again." }); }
+    try { const o = await readObligation(id); setSeen({ ...o, id }); setF((x) => (x.id === id ? { ...x, version: String(o.version) } : x)); } catch { setNote({ code: "NOT_READ", what: "This obligation could not be read from Stellar.", money: "none", next: "Nothing was signed. Check the id and try again." }); }
   }
   const okOwner = G.test(owner) && owner !== me;
   const can = (b: number) => !!grant && !!(grant.scope & b);

@@ -1,8 +1,14 @@
+4 rows awaiting acceptance from GCAR5: 1
+4 accepted PHONE-B-A-100 by debtor org 0
+4 rows awaiting acceptance from GBW33: 1
+4 accepted PHONE-C-B-80 by debtor org 1
+4 rows awaiting acceptance from GDIVS: 1
+4 accepted PHONE-A-C-60 by debtor org 2
 5 liquidity policy set by org 0
 5 liquidity policy set by org 1
 5 liquidity policy set by org 2
 6 network-wide discovery: engine lists network obligations
-7 optimisation: https://clearing-web.vercel.app/app/settlements/prop_5e576fcc61e6e036e890dc6f
+7 optimisation: https://the-clearing-protocol.vercel.app/app/settlements/prop_39d5f593d79851bf08a7655e
 8 proposal shared with the network
 9 participant 0 approved independently
 9 participant 1 approved independently

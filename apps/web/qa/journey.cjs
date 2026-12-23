@@ -9,7 +9,7 @@ const names = ["Northwind Logistics Ltd", "Harbor Freight Co", "Summit Supply In
 const START = Number(process.env.START || 1); const log = []; const L = (s) => { console.log(s); log.push(s); };
 (async () => {
   const b = await chromium.launch(); const P = []; globalThis.__P = P;
-  for (let i = 0; i < 3; i++) { const ctx = await b.newContext({ viewport: { width: W, height: 900 } }); const p = await ctx.newPage(); await shim.install(p, keys[i]); p.on("pageerror", (e) => L(`pageerror[${i}] ${e.message}`)); P.push(p); }
+  for (let i = 0; i < 3; i++) { const ctx = await b.newContext({ viewport: { width: W, height: 900 } }); const p = await ctx.newPage(); await shim.install(p, keys[i]); if (process.env.LOCAL) await require("./local-build.cjs").use(ctx, base, process.env.LOCAL); p.on("pageerror", (e) => L(`pageerror[${i}] ${e.message}`)); P.push(p); }
   const go = async (p, path) => { await p.goto(base + "/app" + path, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); };
   const shot = (p, n) => p.screenshot({ path: `${shots}-${n}-${W}.png` });
   // 1 onboarding
@@ -75,7 +75,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   }
   // 10 atomic settlement
   if (START <= 10) {
-    const p = P[0]; await p.goto(settleUrl, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); await p.getByRole("button", { name: /Submit settlement/ }).click(); await p.getByText(/Confirmed|CONFIRMED/).first().waitFor({ timeout: 120000 }); await p.waitForTimeout(2000); await shot(p, "10-settled"); L("10 atomic USDC settlement confirmed: " + (await p.locator("body").innerText()).match(/[0-9a-f]{64}/)?.[0]);
+    const p = P[0]; await p.goto(settleUrl, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); await p.getByRole("button", { name: /Submit settlement/ }).click(); await p.getByText(/Confirmed|CONFIRMED/).first().waitFor({ timeout: 120000 }); await p.waitForTimeout(2000); await shot(p, "10-settled"); L("10 atomic USDC settlement confirmed: " + ((await p.locator('a[href*="/tx/"]').evaluateAll((l) => l.map((x) => x.href))).join(" ").match(/[0-9a-f]{64}/)?.[0] ?? "no transaction link on the page"));
   }
   console.log("PHASE1 DONE"); fs.writeFileSync("qa/journey-log.txt", log.join("\n"));
   await b.close();

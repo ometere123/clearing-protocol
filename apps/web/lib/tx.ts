@@ -98,6 +98,7 @@ export const setPolicyV2 = (owner: string, p: { expectedVersion: number; maxDebi
 export const revokePolicy = (owner: string, expectedVersion: number) => invokeAs(owner, "revoke_policy", [addr(owner), u32(expectedVersion)]);
 
 /** Live obligation straight from Soroban (the indexer may lag by up to a minute). */
+/** The invoice as the contract stores it. Its own `id` is in bytes: put yours after it when you copy the fields. */
 export async function readObligation(id: string) {
   const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call("get_obligation", bytes32(id))).setTimeout(30).build();
   const r: any = await ask(server().simulateTransaction(tx));

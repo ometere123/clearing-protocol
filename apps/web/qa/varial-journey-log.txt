@@ -1,21 +1,17 @@
-2 network: created by org 0, orgs 1 and 2 invited and accepted
-3 registered VID-B-A-100 100 USDC by org 1: Registered VID-B-A-100 for 100 USDC. Transaction cf35a523…1ea29c. The debtor can now accept it.
-3 registered VID-C-B-80 80 USDC by org 2: Registered VID-C-B-80 for 80 USDC. Transaction 0e485301…c54bfa. The debtor can now accept it.
-3 registered VID-A-C-60 60 USDC by org 0: Registered VID-A-C-60 for 60 USDC. Transaction 65bf67c6…1aaf67. The debtor can now accept it.
-4 rows awaiting acceptance from GCYSS: 1
-4 accepted VID-B-A-100 by debtor org 0
-4 rows awaiting acceptance from GBEJY: 1
-4 accepted VID-C-B-80 by debtor org 1
-4 rows awaiting acceptance from GD446: 1
-4 accepted VID-A-C-60 by debtor org 2
+4 rows awaiting acceptance from GCVRV: 1
+4 accepted LIVE-B-A-100 by debtor org 0
+4 rows awaiting acceptance from GAHTU: 1
+4 accepted LIVE-C-B-80 by debtor org 1
+4 rows awaiting acceptance from GDHTD: 1
+4 accepted LIVE-A-C-60 by debtor org 2
 5 liquidity policy set by org 0
 5 liquidity policy set by org 1
 5 liquidity policy set by org 2
 6 network-wide discovery: engine lists network obligations
-7 optimisation: https://clearing-web.vercel.app/app/settlements/prop_4c41122068ffe235f40674ce
+7 optimisation: https://the-clearing-protocol.vercel.app/app/settlements/prop_59f36612edfd6863d0a26fff
 8 proposal shared with the network
 9 participant 0 approved independently
 9 participant 1 approved independently
 9 participant 2 approved independently
-10 atomic USDC settlement confirmed: undefined
-{"/sign-transaction":9,"/sign-auth-entry":3}
+10 atomic USDC settlement confirmed: cda110921a2a0500b54f8ea427c5d0bf3360a3af8333e5e7fbf600caa14a38c6
+{"/sign-transaction":6,"/sign-auth-entry":3}

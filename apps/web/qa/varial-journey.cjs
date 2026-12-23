@@ -71,7 +71,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   }
   // 10 atomic settlement
   if (START <= 10) {
-    const p = P[0]; await p.goto(settleUrl, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); await p.getByRole("button", { name: /Submit settlement/ }).click(); await p.getByText(/Confirmed|CONFIRMED/).first().waitFor({ timeout: 120000 }); await p.waitForTimeout(2000); await shot(p, "10-settled"); L("10 atomic USDC settlement confirmed: " + (await p.locator("body").innerText()).match(/[0-9a-f]{64}/)?.[0]);
+    const p = P[0]; await p.goto(settleUrl, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); await p.getByRole("button", { name: /Submit settlement/ }).click(); await p.getByText(/Confirmed|CONFIRMED/).first().waitFor({ timeout: 120000 }); await p.waitForTimeout(2000); await shot(p, "10-settled"); L("10 atomic USDC settlement confirmed: " + ((await p.locator('a[href*="/tx/"]').evaluateAll((l) => l.map((x) => x.href))).join(" ").match(/[0-9a-f]{64}/)?.[0] ?? "no transaction link on the page"));
   }
   console.log("PHASE1 DONE", JSON.stringify(counters)); fs.writeFileSync("qa/varial-journey-log.txt", log.join("\n") + "\n" + JSON.stringify(counters)); for (const V of VS) await V.ctx.close();
 })().catch(async (e) => { try { for (const [i, p] of (globalThis.__P || []).entries()) { await p.screenshot({ path: `qa/journey-fail-${i}.png` }); if (i === 1) { const t = await p.locator("body").innerText(); console.log("TAIL", t.slice(-1400)); } } } catch {} console.error("JOURNEY FAIL", e.message.split("\n").slice(0, 6).join("\n")); process.exit(1); });

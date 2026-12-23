@@ -164,7 +164,7 @@ function DetailDialog({ o, me, v, code, onClose, onChanged, onSeen }: { onSeen: 
     setUnpaid(false); setPay(""); onSeen(id);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setPaid(null); setUnpaid(false); void look(); const t = setInterval(() => void look(), 5000); return () => clearInterval(t); }, [look]);
-  const readChain = useCallback(() => { if (!id) return; setChainErr(false); readObligation(id).then((x) => { if (shown.current === id) setChain({ id, ...x }); }, () => { if (shown.current === id) setChainErr(true); }); }, [id]);
+  const readChain = useCallback(() => { if (!id) return; setChainErr(false); readObligation(id).then((x) => { if (shown.current === id) setChain({ ...x, id }); }, () => { if (shown.current === id) setChainErr(true); }); }, [id]);
   useEffect(() => { setChain(null); setChainErr(false); readChain(); }, [readChain]);
   const reload = useCallback(() => { if (!id) return; api("GET", `/v1/obligations/${id}/history`).then((r) => setHist(r.events), () => { setHist([]); setErr({ code: "HISTORY", what: "The history of this invoice could not be loaded.", money: "none", next: "Close this and open it again in a minute." }); }); jointFor(id).then(setJoint, () => setJoint([])); }, [id]);
   useEffect(() => { setHist(null); setJoint(null); setErr(null); setPay(""); reload(); }, [id, reload]);
