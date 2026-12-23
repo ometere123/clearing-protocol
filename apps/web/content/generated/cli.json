@@ -45,7 +45,7 @@
     "import-csv",
     "demo"
   ],
-  "source": "https://github.com/ometere123/clearing/blob/main/packages/cli/src/main.ts",
+  "source": "https://github.com/ometere123/clearing-protocol/blob/main/packages/cli/src/main.ts",
   "exitCodes": [
     [
       "0",

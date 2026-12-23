@@ -39,7 +39,7 @@ Send each participant this whole document plus their one-page assignment from `d
 6. Would a business like yours use multilateral clearing? What would block it? *(Answer separately as a usability tester, or as a prospective customer if that is your role: say which.)*
 
 ## Report a bug
-Open an issue at `https://github.com/ometere123/clearing/issues` or send the organizer: browser and Varial version, exercise number, steps, expected versus actual, any Testnet transaction hash, and a screenshot with nothing secret in it.
+Open an issue at `https://github.com/ometere123/clearing-protocol/issues` or send the organizer: browser and Varial version, exercise number, steps, expected versus actual, any Testnet transaction hash, and a screenshot with nothing secret in it.
 
 ## Consent
 "This is an experimental Stellar Testnet research project. You will use a new Testnet wallet with no real value. Your feedback may be summarized anonymously. You may stop at any time. We will never ask for your secret key."

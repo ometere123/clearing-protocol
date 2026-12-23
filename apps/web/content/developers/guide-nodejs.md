@@ -36,7 +36,7 @@ Exit code 0 is `EXECUTION_VERIFIED`, 3 is `MATHEMATICALLY_VERIFIED` only, anythi
 
 ## Authenticated calls from a server
 
-Sign the SEP-53 challenge with a throwaway Testnet key (see [wallet-login.mjs](https://github.com/ometere123/clearing/blob/8c2a17827a650aaa351636e4d7b0ffcf5ecfd1d5/examples/wallet-login.mjs)), keep the `set-cookie` value, and construct the client with the cookie and CSRF token:
+Sign the SEP-53 challenge with a throwaway Testnet key (see [wallet-login.mjs](https://github.com/ometere123/clearing-protocol/blob/8c2a17827a650aaa351636e4d7b0ffcf5ecfd1d5/examples/wallet-login.mjs)), keep the `set-cookie` value, and construct the client with the cookie and CSRF token:
 
 ```js
 const authed = new ClearingClient({ baseUrl, cookie, csrfToken });

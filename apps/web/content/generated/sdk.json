@@ -3,7 +3,7 @@
     {
       "package": "@clearing-stellar/sdk",
       "entry": "packages/sdk/src/index.ts",
-      "source": "https://github.com/ometere123/clearing/blob/main/packages/sdk/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-protocol/blob/main/packages/sdk/src/index.ts",
       "exports": [
         {
           "name": "buildPlan",
@@ -458,7 +458,7 @@
     {
       "package": "@clearing-stellar/schema",
       "entry": "packages/schema/src/index.ts",
-      "source": "https://github.com/ometere123/clearing/blob/main/packages/schema/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-protocol/blob/main/packages/schema/src/index.ts",
       "exports": [
         {
           "name": "bytesCmp",
@@ -843,7 +843,7 @@
     {
       "package": "@clearing-stellar/verifier",
       "entry": "packages/verifier/src/index.ts",
-      "source": "https://github.com/ometere123/clearing/blob/main/packages/verifier/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-protocol/blob/main/packages/verifier/src/index.ts",
       "exports": [
         {
           "name": "certHash",
@@ -962,7 +962,7 @@
     {
       "package": "@clearing-stellar/soroban",
       "entry": "packages/stellar/src/index.ts",
-      "source": "https://github.com/ometere123/clearing/blob/main/packages/stellar/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-protocol/blob/main/packages/stellar/src/index.ts",
       "exports": [
         {
           "name": "_enc",

@@ -12,7 +12,7 @@ export function ArticleView({ a, nav, root }: { a: Article; nav: NavGroup[]; roo
         <div className="dx-titlerow"><h1>{a.title}</h1><span className="chip info">{a.version ?? "v1 · Testnet"}</span></div>
         <p className="dx-lede">{a.summary}</p>
         <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-        <p className="label small" style={{ marginTop: 28 }}>Found an error? <a href={`https://github.com/ometere123/clearing/blob/main/apps/web/content/${a.section}/${a.slug}.md`}>Edit this page on GitHub</a> · <Link href={a.section === "docs" ? "/developers" : "/docs"}>{a.section === "docs" ? "Developer reference →" : "Product documentation →"}</Link></p>
+        <p className="label small" style={{ marginTop: 28 }}>Found an error? <a href={`https://github.com/ometere123/clearing-protocol/blob/main/apps/web/content/${a.section}/${a.slug}.md`}>Edit this page on GitHub</a> · <Link href={a.section === "docs" ? "/developers" : "/docs"}>{a.section === "docs" ? "Developer reference →" : "Product documentation →"}</Link></p>
         <PrevNext nav={nav} />
       </article>
       <Toc headings={headings} />

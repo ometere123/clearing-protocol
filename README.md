@@ -40,7 +40,7 @@ Uses only the live site and public Stellar Testnet. No wallet needed.
 Prerequisites for the demo: Node 22 and pnpm 10. The solver WASM is committed, so the demo needs no Rust toolchain.
 
 ```bash
-git clone https://github.com/ometere123/clearing && cd clearing
+git clone https://github.com/ometere123/clearing-protocol && cd clearing-protocol
 pnpm install && pnpm demo        # builds and serves the app on http://localhost:3000 (open /demo and /lab)
 ```
 

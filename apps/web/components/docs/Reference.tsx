@@ -3,7 +3,7 @@ import { highlight, esc } from "@/lib/docs/highlight";
 import { examples, LANGS, type Lang } from "@/lib/docs/examples";
 import { CodeTabs, Copy } from "./CodeTabs";
 
-const REPO = "https://github.com/ometere123/clearing/blob/main";
+const REPO = "https://github.com/ometere123/clearing-protocol/blob/main";
 const Table = ({ head, rows }: { head: string[]; rows: (React.ReactNode)[][] }) => (
   <div className="table-wrap" tabIndex={0}><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>
 );

@@ -21,7 +21,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ometere123/clearing.git",
+    "url": "git+https://github.com/ometere123/clearing-protocol.git",
     "directory": "packages/schema"
   },
   "homepage": "https://clearing-web.vercel.app/developers",

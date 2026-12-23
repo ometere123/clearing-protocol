@@ -29,5 +29,5 @@ export const BENCH = {
   // benchmarks/RESULTS.md, row multilateral_net (synthetic, seeded)
   instances: 718, clearingBetter: 307, tie: 411, baselineBetter: 0,
 };
-export const LINKS = { site: "clearing-web.vercel.app", repo: "github.com/ometere123/clearing" };
+export const LINKS = { site: "clearing-web.vercel.app", repo: "github.com/ometere123/clearing-protocol" };
 export const short = (h: string, n = 8) => `${h.slice(0, n)}…${h.slice(-4)}`;

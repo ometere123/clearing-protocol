@@ -4,7 +4,7 @@
   "captured_at": "2026-12-15",
   "source_file": "evidence/testnet/prod-final-flagship-bundle.json",
   "authorization_evidence_file": "evidence/testnet/prod-final-acceptance.json",
-  "proof_bundle_url": "https://raw.githubusercontent.com/ometere123/clearing/main/evidence/testnet/prod-final-flagship-bundle.json",
+  "proof_bundle_url": "https://raw.githubusercontent.com/ometere123/clearing-protocol/main/evidence/testnet/prod-final-flagship-bundle.json",
   "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
   "settlement_token_contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
   "settlement_asset_note": "Circle-issued Testnet USDC: a test asset with no monetary value.",

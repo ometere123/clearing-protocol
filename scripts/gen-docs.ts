@@ -15,7 +15,7 @@ const GEN = `${ROOT}/apps/web/content/generated`, SPEC = `${ROOT}/apps/web/publi
 fs.mkdirSync(GEN, { recursive: true }); fs.mkdirSync(SPEC, { recursive: true });
 const rd = (p: string) => fs.readFileSync(`${ROOT}/${p}`, "utf8");
 const wr = (p: string, o: unknown) => fs.writeFileSync(p, JSON.stringify(o, null, 2) + "\n");
-const REPO = "https://github.com/ometere123/clearing/blob/main";
+const REPO = "https://github.com/ometere123/clearing-protocol/blob/main";
 
 // ------------------------------------------------------------------ captures (real exchanges)
 if (process.argv.includes("--capture")) {

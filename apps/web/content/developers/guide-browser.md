@@ -49,4 +49,4 @@ await post(`/v1/orgs/${org}/snapshots`, { obligation_ids }, { "x-csrf-token": cs
 
 Settlement approvals are Soroban authorization entries signed in Varial (`signAuthEntry`). Always check that Varial's active account is the account you signed in as before asking it to sign; the Clearing app does this and refuses to sign otherwise. Only Varial has been verified with the genuine extension; see [Wallets](/docs/wallets).
 
-Reference implementation at a fixed revision: [apps/web/lib/wallet.ts](https://github.com/ometere123/clearing/blob/8c2a17827a650aaa351636e4d7b0ffcf5ecfd1d5/apps/web/lib/wallet.ts).
+Reference implementation at a fixed revision: [apps/web/lib/wallet.ts](https://github.com/ometere123/clearing-protocol/blob/8c2a17827a650aaa351636e4d7b0ffcf5ecfd1d5/apps/web/lib/wallet.ts).

@@ -12,7 +12,7 @@ This file is the single source for submission text. **Nothing has been submitted
 | Track / category | Payments and settlement infrastructure (confirm against the official form) |
 | How it uses Stellar / Soroban | A Soroban contract holds obligations and per-party policies and settles a certified plan atomically, with one authorization entry per affected party; the settlement asset is Circle-issued Testnet USDC through its Stellar Asset Contract. |
 | What's next | Pilot with a willing real network, legal and compliance review, independent audit; mainnet only after those. |
-| Repository | https://github.com/ometere123/clearing (public, MIT) |
+| Repository | https://github.com/ometere123/clearing-protocol (public, MIT) |
 | Live app | https://clearing-web.vercel.app (judge path in the README) |
 | Developer portal | https://clearing-web.vercel.app/developers |
 | Demo video | https://youtu.be/KAaVsUeYW-Y ; file `docs/submission/media/clearing-demo.mp4` (1:34, with voice-over); vertical cut `clearing-demo-vertical.mp4` (0:54); captions `clearing-demo.srt`; thumbnail `thumbnail.png`; script `VO_SCRIPT.md` |
@@ -80,7 +80,7 @@ Claim by claim, with how to check each: `docs/EVIDENCE_INDEX.md`. Release state 
 
 ## Reproducibility
 ```
-git clone https://github.com/ometere123/clearing && cd clearing && pnpm install && pnpm demo
+git clone https://github.com/ometere123/clearing-protocol && cd clearing-protocol && pnpm install && pnpm demo
 cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:check
 npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
 bash scripts/build-solver-wasm.sh        # rebuilt WASM must equal 43971620…9630

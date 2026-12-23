@@ -42,7 +42,7 @@ const summary = {
   captured_at: a.date_utc,
   source_file: bundlePath,
   authorization_evidence_file: acceptancePath,
-  proof_bundle_url: "https://raw.githubusercontent.com/ometere123/clearing/main/evidence/testnet/prod-final-flagship-bundle.json",
+  proof_bundle_url: "https://raw.githubusercontent.com/ometere123/clearing-protocol/main/evidence/testnet/prod-final-flagship-bundle.json",
   contract_id: b.contract_id,
   settlement_token_contract: b.token,
   settlement_asset_note: "Circle-issued Testnet USDC: a test asset with no monetary value.",
