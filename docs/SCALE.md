@@ -30,7 +30,7 @@ Machine: Intel(R) Xeon(R) Processor @ 2.10GHz, 16 GB of memory, linux 6.18.44-fc
 
 **Every debt in these networks may be paid in part.** A debt marked "all or nothing" is much harder. Up to eight of them in one network are solved with proof. With more, the optimizer gives a possible plan but no proof that it is the best one, and Clearing never settles such a plan.
 
-These are made-up networks, not real companies. This is the native program; the hosted API runs the same code as WebAssembly, accepts at most 256 KB per request, and was measured up to 50 companies and 125 debts ([performance notes](PERFORMANCE.md)). A network of 5,000 companies can be solved, but it **cannot be settled** in one transaction today.
+These are made-up networks, not real companies. This is the native program; the hosted API runs the same code as WebAssembly, accepts at most 256 KB per request, and was measured up to 50 companies and 125 debts ([performance notes](archive/PERFORMANCE.md)). A network of 5,000 companies can be solved, but it **cannot be settled** in one transaction today.
 
 ## Measured: one settlement on Stellar
 

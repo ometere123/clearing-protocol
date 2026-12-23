@@ -1,16 +1,33 @@
 # Evidence
 
-Everything here ran on Stellar Testnet on 23 December 2026. "PROVEN" means a transaction or an automated test shows it. Nothing has been audited.
+One page for every claim, how to check it, and every attack we tried. Everything ran on Stellar Testnet. **PROVEN** means that a transaction or an automated test shows it. **NOT PROVEN** means that nobody should rely on it. Nothing has been audited.
 
 ## Check it yourself
 
-**In a browser:** open https://clearing-confidential-web.vercel.app/private, choose the demo path, and follow the seven steps. You need no wallet. Change the amounts if you like. The last screen shows what the public sees, read from the chain, beside what you know.
+- **In a browser, without a wallet:** https://the-clearing-protocol.vercel.app/demo for Standard and https://the-clearing-protocol.vercel.app/private for Private.
+- **One finished USDC settlement, without our site:** `npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online`. It must print `EXECUTION_VERIFIED`.
+- **Private mode from a fresh clone:** `pnpm install && pnpm reproduce`. It checks the keys, circuit and contracts, settles a new round on Testnet and sends all ten attacks.
+- **All tests:** `cargo test --workspace --profile ci && pnpm test`. The same checks run on GitHub for every push to `main`: [CI runs](https://github.com/ometere123/clearing-protocol/actions/workflows/ci.yml).
 
-**From a fresh clone:** `pnpm install && pnpm reproduce`. It checks the keys, circuit and contracts, settles a new round on Testnet, and sends all ten attacks.
+## Claims: Standard
 
-**Page tests:** `pnpm --filter @clearing/web build && scripts/test-private-page.sh`
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| Three companies with real wallet extensions settle in Circle's Testnet USDC: 240 owed, 210 cleared, 20 in cash, 30 open | PROVEN | [`4c6113a7…`](https://stellar.expert/explorer/testnet/tx/4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb), `evidence/testnet/prod-final-flagship-bundle.json` |
+| The plan clears the most possible within every company's limits, then moves the least cash | PROVEN | Compared with a brute-force solver on small networks (`crates/reference`). A checker written separately in TypeScript verifies a certificate for every plan (`packages/verifier`) |
+| When no plan can work, the page proves that too | PROVEN | Checker tests with the infeasible cases; `/demo` with A's cap at 10 |
+| The contract itself refuses a plan that breaks a limit, whoever made the plan | PROVEN | Contract tests `i14_i15_i16_policy_limits_enforced_live`; Testnet scenarios S06 and S13 in [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| Everything settles, or nothing does | PROVEN | `i20_mid_batch_token_failure_rolls_everything_back`, `i19_insufficient_funds_atomic_failure` |
+| An expired approval is refused, and a new plan then settles | PROVEN | [`392654b7…`](https://stellar.expert/explorer/testnet/tx/392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff), `evidence/testnet/prod-final-edge-cases.json` |
+| Debts with an earlier due date can go first when money is short | PROVEN | [`980fb78b…`](https://stellar.expert/explorer/testnet/tx/980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca), with a stand-in for the wallet |
+| 12 companies settle in one transaction on Testnet | PROVEN | [`20944d26…`](https://stellar.expert/explorer/testnet/tx/20944d26f32028aaedccecdff80a6a708ce8697de9120361850296786b2d1cdf) |
+| 16 companies and 27 debts fit in one settlement | PROVEN, on a local network with Testnet's limits | [docs/SCALE.md](docs/SCALE.md), `benchmarks/settlement-size.json`. Not done on Testnet itself |
+| The optimizer solves 5,000 companies and 20,000 debts in 12 to 24 seconds | PROVEN, if every debt may be paid in part | `benchmarks/scale.json`. Made-up networks. They cannot settle in one transaction |
+| With the same limits, Clearing cleared more than plain netting in 307 of 718 made-up networks and never less | PROVEN | [benchmarks/RESULTS.md](benchmarks/RESULTS.md). It cannot do worse by design, because this is what it maximises |
+| Netting saves companies money in real life | NOT PROVEN | We replayed a week of public payments, which are not debts. The result depends on the day, and for the whole week netting pairs alone gives almost the same. Without the issuer of USDC the sample is small: 33.5% less money moved, against 20.0% with pairs. It shows payments, not debts. See [docs/SCALE.md](docs/SCALE.md) |
+| Companies want this | NOT PROVEN | Nobody has been interviewed yet |
 
-## Claims
+## Claims: Private
 
 | Claim | Status | Evidence |
 | --- | --- | --- |
@@ -31,7 +48,7 @@ Everything here ran on Stellar Testnet on 23 December 2026. "PROVEN" means a tra
 | Works on Mainnet, or with more than three parties | NOT PROVEN | Neither was built |
 | Independent security review | NOT PROVEN | None has taken place |
 
-## Threats
+## Attacks and other threats: Private
 
 Each attack ran against the deployed contracts and in a contract test in `contracts/confidential-proof-gate/src/test.rs`. In every case all balances stayed the same. Some were forced onto the ledger as failed transactions. The rest were refused when simulated, so no transaction was sent.
 
@@ -65,7 +82,33 @@ Each attack ran against the deployed contracts and in a contract test in `contra
 | Contract storage archived after long inactivity | Untested |
 | Flooding or spam against the contracts or the public network | Untested |
 
-## Real and simulated
+## Attacks and other threats: Standard
+
+The tests are in `contracts/clearing/src/test/`, `apps/api/test/` and `packages/*/test/`. Transactions are listed in [docs/EVIDENCE.md](docs/EVIDENCE.md). The full list, row by row, is [docs/SECURITY_MATRIX_STATUS.md](docs/SECURITY_MATRIX_STATUS.md).
+
+| Attack | Test | On Testnet |
+| --- | --- | --- |
+| Settle without somebody's signature, or with the wrong one | `i12_i13_i28_missing_or_wrong_authorization_fails` | S08, refused in simulation |
+| Change a plan after it was agreed | `i11_incorrect_net_and_fake_transfer_route`, "rejects forged approvals" | S09, refused in simulation |
+| Settle the same plan twice | `i18_duplicate_batch_and_replay` | S07, refused in simulation |
+| Use an old plan after a debt or a limit changed | `i07_i40_stale_obligation_or_policy_version` | S10 and S12, refused |
+| Use an expired plan | `i17_revoked_expired_policy_and_plan` | S15, refused in simulation |
+| Settle a debt that is disputed or was never accepted | `i06_settle_rejects_non_accepted_states` | S11, refused in simulation |
+| Spend above a company's budget | `i14_i15_i16_policy_limits_enforced_live` | S13, refused |
+| Another token or another contract | `i10_wrong_token_and_wrong_contract_context` | Untested on Testnet |
+| A helper with limited rights tries to spend | `delegation_scope_expiry_revocation_and_spending_separation` | S14, refused |
+| A wrong optimizer result, or a changed certificate | `packages/verifier`, every field changed in turn | Not a chain matter |
+| A false receipt or a different contract in a proof bundle | `packages/stellar/test/bundle-adversarial.test.ts` | Not a chain matter |
+| The database claims that a settlement happened | "raw SQL cannot set CONFIRMED without evidence" | Not a chain matter |
+| The answer to a sent settlement is lost | "unreachable network after write-ahead leaves SUBMISSION_UNKNOWN, resolved by hash" | Not a chain matter |
+| Another website signs people in, or passes a sign-in request on | `apps/api/test/api.test.ts`, "wallet session"; `scripts/check-sign-in.mts` checks a deployed API | Not a chain matter |
+| One organisation reads the data of another | "org B can never read or mutate org A's rows" | Not a chain matter |
+| The token's issuer freezes an account during a settlement | Untested. By design the whole settlement should fail | Untested |
+| Records archived by Stellar after long inactivity | Untested on a real network | Untested |
+| Malicious code in the browser, or a wallet that shows something else | Untested | Untested |
+| Flooding the API or the network | Limits for each visitor are tested. A distributed attack is untested | Untested |
+
+## Real and simulated: Private
 
 | Real | Simulated or simplified |
 | --- | --- |
@@ -77,7 +120,7 @@ Each attack ran against the deployed contracts and in a contract test in `contra
 | Fees are paid on Testnet | A throwaway account pays them, not the parties |
 | | Company names, debts and balances are invented |
 
-## Cost of settling
+## Cost of settling: Private
 
 Measured in [`fb0e569a…`](https://stellar.expert/explorer/testnet/tx/fb0e569a2882a9cdc2ea3047a5262e7245aa8ab2a6c7406a764b18892bd6cb3a), ledger 6395737, against the Testnet limits read the same day.
 
@@ -112,12 +155,6 @@ The nine others below were charged between 0.084 and 0.108 XLM. Without rent, al
 
 Check it: `pnpm exec tsx scripts/report-fees.mts` reads all ten again and fails if a number differs. Testnet deletes old transactions, so the numbers are also saved in `evidence/private-round/fees.json`.
 
-## State of the project before this work
+## Where the raw results are
 
-Commit `14d3cca` was tested first, on 23 December. Its CI steps were run by hand: guards, Rust, contracts, UltraHonk, Groth16 netting and TypeScript all passed. One TypeScript step first failed because the test runner had put its temporary folder inside the repository; with the folder outside, it passed. The `actionlint`, `browser` and `localnet` jobs were not run by hand, but the hosted CI run for that commit had passed.
-
-On 23 December `pnpm reproduce` also passed from a fresh clone, and the `browser` and `localnet` CI jobs passed when run by hand on the final code.
-
-Hosted CI passed all nine jobs on commit `0c439f5`: [run 51258964303](https://github.com/ometere123/clearing-confidential/actions/runs/51258964303).
-
-Raw results: `evidence/private-round/attacks.json`, `page.json` and `screens/`. Deployment: `deployments/private-round-testnet.json`. Circuit files and hashes: `circuits/artifacts/manifest.json`.
+`evidence/testnet/` (Standard), `evidence/private-round/` (Private: `attacks.json`, `page.json`, `fees.json`, `screens/`), `benchmarks/`, `deployments/` and `circuits/artifacts/manifest.json`. The Private mode was first built in a separate repository. Its last hosted run there passed all nine jobs: [run 51258964303](https://github.com/ometere123/clearing-confidential/actions/runs/51258964303).

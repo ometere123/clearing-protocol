@@ -1,4 +1,4 @@
-/* Clearing design tokens. Palette: deep indigo / ink / ivory / bronze (see docs/spec/05_UI_DESIGN.md). */
+/* Clearing design tokens. Palette: deep indigo / ink / ivory / bronze (see docs/archive/spec/05_UI_DESIGN.md). */
 :root {
   --ink: #142039; --indigo: #283c78; --indigo-600: #1f3066; --indigo-100: #e6ebf7; --ivory: #f7f5f0; --paper: #ffffff;
   --bronze: #b88a50; --bronze-700: #8a6130; --bronze-100: #f3e9d9; --muted: #536176; --divider: #d9dfe8;

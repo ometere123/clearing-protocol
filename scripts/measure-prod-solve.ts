@@ -1,5 +1,5 @@
 // Measures the PRODUCTION Worker's public /v1/solve (WASM solver + independent verification) for several sizes.
-// Records client-observed wall time; Worker CPU time is read separately from Cloudflare analytics (docs/PERFORMANCE.md).
+// Records client-observed wall time; Worker CPU time is read separately from Cloudflare analytics (docs/archive/PERFORMANCE.md).
 import { writeFileSync } from "node:fs";
 import { Rng, SAMPLE_NETWORK } from "@clearing/fixtures";
 const API = process.env.API ?? "https://clearing-api.delealufejoel.workers.dev";

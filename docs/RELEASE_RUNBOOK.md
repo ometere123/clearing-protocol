@@ -57,7 +57,7 @@ Name `the-clearing-protocol`, repository `ometere123/clearing-protocol`, product
 Use the old site, https://clearing-web.vercel.app. It is not changed by any of these steps. If a later deployment of the new site is bad, open the project in Vercel and press **Instant Rollback**; the free plan goes back one production deployment only.
 
 ## 4. Final production acceptance run
-Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `docs/ACCEPTANCE_MATRIX.md`. Invite beta participants only after this passes.
+Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `EVIDENCE.md`.
 
 ## 5. Last
-Revoke the temporary Cloudflare token. Authorize (or not) the DoraHacks submission from `docs/submission/`.
+Revoke the temporary Cloudflare token. Authorize (or not) the DoraHacks submission.

@@ -27,7 +27,7 @@ This section records public event information checked on 2026-12-19. It is not a
 
 ## Provenance and judging boundary
 
-The event rules state that only work done during the submission period is scored. The factual development record and originality disclosure are in [`docs/submission/ORIGINALITY_AND_TIMELINE.md`](docs/submission/ORIGINALITY_AND_TIMELINE.md) and Git history. At the previous baseline, history included 77 commits after the stated December 14 16:00 UTC opening and the initial commit before that opening. Describe in-window work accurately; do not imply pre-window commits were created in-window. Owner should resolve any interpretation questions with the organizer through official channels before submission.
+The event rules state that only work done during the submission period is scored. The factual development record and originality disclosure are in [`docs/submission/ORIGINALITY_AND_TIMELINE.md`](submission/ORIGINALITY_AND_TIMELINE.md) and Git history. At the previous baseline, history included 77 commits after the stated December 14 16:00 UTC opening and the initial commit before that opening. Describe in-window work accurately; do not imply pre-window commits were created in-window. Owner should resolve any interpretation questions with the organizer through official channels before submission.
 
 ## SCF
 

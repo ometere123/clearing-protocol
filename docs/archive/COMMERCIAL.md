@@ -1,6 +1,6 @@
 # Commercial analysis
 
-**Evidence status: hypotheses only.** No customer interviews, pilots, letters of intent or revenue exist. Everything below that is not a measured property of the software is a hypothesis to test with the instrument in [`market/INTERVIEW_INSTRUMENT.md`](market/INTERVIEW_INSTRUMENT.md) and the scenarios in [`market/SUPPLIER_NETWORK_SCENARIOS.md`](market/SUPPLIER_NETWORK_SCENARIOS.md). Record real interviews in a copy of [`market/INTERVIEW_LOG.template.md`](market/INTERVIEW_LOG.template.md); until that file contains real entries, no claim of validation may be made.
+**Evidence status: hypotheses only.** No customer interviews, pilots, letters of intent or revenue exist. Everything below that is not a measured property of the software is a hypothesis to test with interviews and the scenarios in [`market/SUPPLIER_NETWORK_SCENARIOS.md`](market/SUPPLIER_NETWORK_SCENARIOS.md). Until there are real interviews, no claim of validation may be made.
 
 ## What the product does that is measurable today
 - Finds an exact, certified plan that discharges the most priority-weighted, then total, obligation value under every party's own limits (spend cap, reserve, receipt floor, cumulative period budget), then moves the least cash for that outcome.

@@ -16,11 +16,19 @@ Open a private security advisory on the GitHub repository (Security → Report a
 | Session theft / CSRF / cross-tenant access | SEP-53 wallet sign-in, single-use nonce, HttpOnly cookie, CSRF header, Origin check, rate limits, every query scoped by `org_id` (primary keys lead with it); other orgs get 404, not 403. | `apps/api`, `packages/db` |
 | Secrets at rest | Stored auth entries are AES-256-GCM encrypted with AAD `org|proposal|address`. The app never holds user keys. | `apps/api` |
 
-## Known limits and residual risk (read these)
-- **Not audited.** Test counts are in `docs/SECURITY_MATRIX_STATUS.md`; passing tests are not a proof of absence of bugs.
-- **Fixed-token trust:** the settlement token's issuer can freeze or claw back; Clearing cannot protect against that. A token trustline/issuer restriction causes an atomic failure, not partial settlement.
-- **Wallet trust:** signing safety depends on the wallet showing what is being signed. Clearing shows a plain-language plan and verifies the call tree, but cannot control wallet UI.
-- **Unmet matrix items:** I27 (archival/restore of expired ledger entries) is not demonstrated on a TTL-expiring network, and I29 is only partly covered (scoped delegation exists; the smart-account demo enforces a per-transfer limit only); see the status file.
-- **Optimality limits:** exact optimization is guaranteed only for ≤ 8 indivisible obligations per snapshot; beyond that the result is labelled `FEASIBLE_ONLY` (feasible, no optimality claim) or `UNKNOWN`.
-- **Atomicity scope:** a batch is atomic; separate batches are not. Large networks must be split and are never described as one atomic settlement.
-- **Hosted demo keys:** only throwaway Testnet keys are used; no sponsor key is deployed by default (`DEMO_LIVE_ENABLED=false`).
+## Private mode
+| Threat | Mitigation | Where it is tested |
+|---|---|---|
+| Bad proof, changed payment, replay, missing signature, expired round, wrong contract or network | The settlement contract verifies the proof, takes the payments only from the proven numbers, needs all three signatures and settles a round once | Ten attacks, each on Testnet and in `contracts/confidential-proof-gate/src/test.rs` |
+| Somebody reads the amounts | Only commitments, encrypted openings and the payments leave the browser | `apps/web/qa/private-round-*.cjs` |
+| A replaced proving key | The page compares its SHA-256 and refuses to prove | `private-round-errors.cjs` |
+
+Every attack and what is untested: [EVIDENCE.md](EVIDENCE.md).
+
+## What you still have to trust
+- **The token's issuer.** It can freeze or take back the token. Clearing cannot prevent that.
+- **Your wallet and browser.** Clearing shows the plan in plain words and checks what the wallet is asked to sign, but it does not control the wallet's own screen.
+- **In Private mode, the coordinator** (sees every amount) **and the one person who made the demo keys** (could forge a proof).
+- **One settlement is all or nothing. Several settlements are not.** A network that has to be split is never described as one settlement.
+
+All limits: [LIMITS.md](LIMITS.md).

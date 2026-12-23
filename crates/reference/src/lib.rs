@@ -1,6 +1,6 @@
 //! Independent brute-force oracle. Enumerates every integer discharge vector for tiny instances
 //! and applies the hard constraints and lexicographic objective literally from the spec
-//! (docs/spec/02_OPTIMIZER_AND_CERTIFICATES.md). It shares no code with `clearing-optimizer`:
+//! (docs/archive/spec/02_OPTIMIZER_AND_CERTIFICATES.md). It shares no code with `clearing-optimizer`:
 //! it reads the snapshot as raw JSON and uses i128 arithmetic only.
 use serde_json::Value;
 

@@ -1,4 +1,4 @@
-// Computes the expected optimizer results for the beta exercises in docs/beta/ASSIGNMENTS.md using the
+// Computes the expected optimizer results for the beta exercises in docs/archive/beta/ASSIGNMENTS.md using the
 // bundled solver and verifies each certificate independently. Synthetic addresses; no network access.
 import { loadBundledSolver, verifyResult } from "../packages/sdk/src/index";
 const U = 10_000_000n;

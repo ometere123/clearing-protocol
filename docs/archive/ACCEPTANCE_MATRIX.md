@@ -1,6 +1,6 @@
 # Status and acceptance
 
-One document for release state, production acceptance and the requirement matrix. Stellar Testnet only · not audited · no real funds. Machine-readable summary: `STATUS.json`; hosting: `deployments/hosting.json`; claim-by-claim checks: [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md).
+One document for release state, production acceptance and the requirement matrix. Stellar Testnet only · not audited · no real funds. Machine-readable summary: `STATUS.json`; hosting: `deployments/hosting.json`; claim-by-claim checks: [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX_STANDARD.md).
 
 ## Current release
 

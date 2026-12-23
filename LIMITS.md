@@ -1,0 +1,55 @@
+# Limits
+
+What Clearing cannot do, what we have not tested, and what we got wrong. As of 23 December 2026.
+
+## Do not use it with real money
+
+- It runs on Stellar Testnet only. The code refuses other networks.
+- Nobody independent has audited it.
+- The last step of the proving keys for Private was made by one person. Whoever made them could forge a proof if they kept the secret. They are for a demo only. A real launch needs a ceremony with several independent people.
+- Clearing a debt on Stellar does not by itself end it in law. Contracts, tax, accounting and insolvency need a lawyer in each country.
+
+## What nobody has shown yet
+
+- **No customers, interviews, pilots or savings.** We made up every company in the demos.
+- The savings in the report are arithmetic on the list that you load. They are not a forecast.
+- The replayed week of USDC shows payments, not debts. Most of its money moved between Binance and the issuer of USDC, and netting that one pair gives almost the whole saving.
+
+## Standard
+
+- **Size.** One settlement holds 16 companies and 27 debts for certain, and up to 32 debts when fewer companies pay. Stellar's limit on event data comes first, then the size of the transaction. The largest settlement on Testnet itself had 12 companies. Larger networks have to be split, and each part is a separate settlement. Measurements: [docs/SCALE.md](docs/SCALE.md).
+- For USDC the size check is up to 128 bytes too careful, so a few plans that would just fit are refused.
+- **All-or-nothing debts.** The best plan is proven with up to eight of them. With more, Clearing never settles the plan.
+- **Amounts are public.** Anyone can read who owes whom and how much.
+- **Every company in the plan has to sign.** One that does not sign stops the settlement. No money moves, and a new plan can leave it out.
+- The issuer of the token can freeze an account. Then the whole settlement should fail. We have not tested that on Testnet.
+- Records that nobody touches for about two months are archived by Stellar. Restoring one is untested on a real network.
+- Each debt is registered with its own signature. This suits tens of debts, not thousands.
+
+## Private
+
+- **Exactly three companies in a circle**, one debt each.
+- **The coordinator sees every amount.** Its browser makes the proof. Only the public sees nothing but the payments.
+- The payments are public. In a circle of three they also show the differences between the cleared amounts.
+- It uses a test token, `CLRTEST`, not USDC.
+- A company that never signs can stall a round until it expires. No money moves.
+- What stays open after a round cannot be carried into the next round in a provable way yet.
+
+## Wallets and browsers
+
+- Only Varial (formerly Freighter) was tested, on a computer. Phones can use the demos, but we have not tested a phone wallet.
+- You have to trust your wallet to show what you sign, and your browser not to be infected.
+
+## Running the service
+
+- The site and the API run on free plans of Vercel and Cloudflare. The solver was tested with bursts of 60 requests, not with many users for a long time.
+- The API stops some scheduled jobs when the free plan's limits are reached. On 21 to 22 December this happened to 1 of 1,440 jobs on the main API and to 50 of 1,440 on the sandbox. The cause was one call that downloaded a whole ledger. The fix is in this repository.
+- `/v1/health` on the main API reports one recorded difference. It is from 14 December, is resolved, and is kept on purpose.
+- Old transactions disappear from Testnet's servers after about a week, and Testnet itself is reset from time to time. That is why the raw results are saved in `evidence/`.
+
+## What we got wrong, and corrected
+
+- We said 32 debts fit in one settlement, then 31. The measured number is 27: we had not measured event data.
+- We estimated that signing a hash of the plan would allow 49 companies. It would not, because the event data stays the same.
+- We gave 9.52 XLM as the cost of a private settlement. That was an estimate. The normal cost is 0.08 to 0.12 XLM, and about once a month one settlement also pays 8.27 XLM of storage rent.
+- The API called it a gap in its records when one of Testnet's servers was a single ledger behind. Nothing was lost.

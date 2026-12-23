@@ -4,7 +4,7 @@
 
 Installed the locally packed 0.1.0-testnet.1 SDK and CLI archives in a clean temporary project with npm overrides, then reran acceptance.mjs through the hosted API and Stellar Testnet RPC. All seven checks passed: solver, independent verifier, tamper rejection, Frontier response, existing receipt and transaction reads, and online proof-bundle execution verification. This was read-only; no transaction was submitted. The archives came from the repository, not the npm registry, so this does not replace the registry run below.
 
-Transcript: [2026-12-19 live-service acceptance](../evidence/external-acceptance/2026-12-19-live-services-local-tarballs.txt).
+Transcript: [2026-12-19 live-service acceptance](../../evidence/external-acceptance/2026-12-19-live-services-local-tarballs.txt).
 
 ## Registry run (2026-12-14) — packages installed from npm
 

@@ -1,4 +1,4 @@
-# Security matrix status (against docs/spec/06 and 13)
+# Security matrix status (against docs/archive/spec/06 and 13)
 
 Honest status per invariant. **Covered** = an automated test in this repository asserts the expected result and passes. **Partial** = the property is enforced and some of it is tested; the gap is stated. **Not implemented** = no test, no claim. Test names point at the code, so a reader can check.
 
@@ -58,6 +58,6 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 | I52 | Assessed, intentionally not implemented | Registration is one wallet-signed transaction per obligation, so the supported bulk path is the CSV import with sequential signing, resumable after an interruption (genuine-extension test, no duplicates). Supported operating bound: tens of rows per import; a transaction-batching registration entrypoint would need a contract change and is out of scope for the deployed contracts. |
 
 ## Aggregate counts (from the latest local run; see CI for the authoritative run on the final commit)
-Run `pnpm typecheck`, `pnpm test`, and `cargo test --workspace --profile ci`. Current numbers are recorded in `STATUS.json`.
+Run `pnpm typecheck`, `pnpm test`, and `cargo test --workspace --profile ci`.
 
 **Trusted contract identity (added after audit 4):** `confirmExecutionOnline` takes trust anchors (default `KNOWN_DEPLOYMENTS`); an unknown (contract, token) pair, a missing or different declared code hash, or a deployed code hash different from the anchor's cannot reach `EXECUTION_VERIFIED`. Tested in `packages/stellar/test/bundle.test.ts` (unit, local and CI).
