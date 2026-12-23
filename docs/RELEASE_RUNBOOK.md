@@ -3,7 +3,7 @@
 ## 1. npm Trusted Publishing (owner, once per package)
 For each of `schema`, `verifier`, `optimizer`, `soroban`, `sdk`, `cli`, `baselines` under `@clearing-stellar`: npmjs.com → package → Settings → Trusted Publisher → GitHub Actions:
 - Organization or user: `ometere123`
-- Repository: `clearing`
+- Repository: `clearing-protocol` (it was `clearing` for the versions already published; npm refuses a publish from this repository until the owner changes it)
 - Workflow filename: `release.yml`
 - Environment name: `npm-release`
 
@@ -17,7 +17,7 @@ Create the GitHub environment `npm-release` (Settings → Environments), optiona
 
 ## 3. Production deployment (after Vercel capacity is confirmed and the owner authorizes)
 1. Worker (backward compatible; deploy both): from `apps/api`, `wrangler deploy --var RELEASE_SHA:<sha> --var SOLVER_WASM_SHA256:439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630` for the primary config and the sandbox config. Check `GET /v1/config` reports the sha and WASM hash.
-2. Frontend: one deployment only. Push a commit whose message contains `[deploy]` (the Vercel `ignoreCommand` builds only those), or create one deployment from the dashboard for that sha, never both.
+2. Frontend: one deployment only. The Vercel project must first be connected to this repository; until then a push here deploys nothing. Push a commit whose message contains `[deploy]` (the Vercel `ignoreCommand` builds only those), or create one deployment from the dashboard for that sha, never both.
 
 ## 4. Final production acceptance run
 Against `https://clearing-web.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `docs/ACCEPTANCE_MATRIX.md`. Invite beta participants only after this passes.

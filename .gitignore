@@ -24,3 +24,7 @@ packages/*/dist/
 packages/cli/data/
 apps/web/.docs-compile/
 apps/web/public/private-round/
+.vercel/
+*.seed
+*.key
+*.pem

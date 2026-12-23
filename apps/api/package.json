@@ -10,6 +10,7 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run && wrangler deploy --dry-run --env sandbox",
     "prepare:solver": "mkdir -p src/solver && cp ../web/public/solver/clearing_optimizer.wasm src/solver/clearing_optimizer.wasm"
   },
   "dependencies": {
