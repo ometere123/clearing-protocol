@@ -1,7 +1,7 @@
 // Genuine-extension end-to-end run against the hosted app: three separate Chromium profiles, each with its own Varial extension
 // instance and its own disposable Testnet account. PHASE selects the stage so a run can resume.
 const v = require("./varial.cjs"); const fs = require("fs");
-const S = (process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/varial/"; const base = process.env.BASE || "https://clearing-web.vercel.app";
+const S = (process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/varial/"; const base = process.env.BASE || "https://the-clearing-protocol.vercel.app";
 const STATE = S + "real-state.json"; const st = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) : { addr: [], org: [] };
 const save = () => fs.writeFileSync(STATE, JSON.stringify(st));
 const names = ["Alder Foods", "Birch Trading", "Cedar Logistics"]; const L = (s) => console.log(s);

@@ -26,7 +26,7 @@
     "url": "git+https://github.com/ometere123/clearing-protocol.git",
     "directory": "packages/verifier"
   },
-  "homepage": "https://clearing-web.vercel.app/developers",
+  "homepage": "https://the-clearing-protocol.vercel.app/developers",
   "keywords": [
     "stellar",
     "soroban",

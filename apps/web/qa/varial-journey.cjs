@@ -1,6 +1,6 @@
 // Hosted business journey driven through the GENUINE Varial (formerly Freighter) extension: three profiles, three disposable Testnet accounts.
 const fs = require("fs");
-const base = process.env.BASE || "https://clearing-web.vercel.app";
+const base = process.env.BASE || "https://the-clearing-protocol.vercel.app";
 const shots = process.env.SHOTS || "qa/journey"; const W = Number(process.env.W || 1280);
 const ve = require("./varial-e2e.cjs"); const vl = require("./varial.cjs"); const keys = ve.st.addr.map((a) => ({ publicKey: () => a })); const counters = {};
 const START = Number(process.env.START || 1); const log = []; const L = (s) => { console.log(s); log.push(s); };

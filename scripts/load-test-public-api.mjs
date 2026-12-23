@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const execFileAsync = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const base = (process.env.CLEARING_API_URL ?? "https://clearing-web.vercel.app").replace(/\/$/, "");
+const base = (process.env.CLEARING_API_URL ?? "https://the-clearing-protocol.vercel.app").replace(/\/$/, "");
 const path = "/v1/config", countPerPhase = 20, concurrencies = [1, 5, 10];
 const percentile = (sorted, p) => sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] ?? null;
 const time = new Date().toISOString();

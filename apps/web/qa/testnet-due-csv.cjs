@@ -11,7 +11,7 @@ const shim = require("./freighter-shim.cjs");
 const varial = require("./varial.cjs");
 const genuineVarial = process.env.GENUINE_VARIAL === "1";
 
-const BASE = process.env.BASE || "https://clearing-web.vercel.app";
+const BASE = process.env.BASE || "https://the-clearing-protocol.vercel.app";
 const ROOT = resolve(__dirname, "../../..");
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 const videoRoot = join(ROOT, "evidence/video/2026-12-20", `due-csv-${stamp}`);

@@ -2,7 +2,7 @@
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs");
 const shim = require("./freighter-shim.cjs");
-const base = process.env.BASE || "https://clearing-web.vercel.app";
+const base = process.env.BASE || "https://the-clearing-protocol.vercel.app";
 const shots = process.env.SHOTS || "qa/journey"; const W = Number(process.env.W || 1280);
 const keys = JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8")).map((s) => Keypair.fromSecret(s));
 const names = ["Northwind Logistics Ltd", "Harbor Freight Co", "Summit Supply Inc"];

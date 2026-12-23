@@ -1,7 +1,7 @@
 // Hosted two-party workflows: mutual cancellation of an accepted obligation, and dispute -> mutual resolution -> cancel.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs"); const shim = require("./freighter-shim.cjs");
-const base = process.env.BASE || "https://clearing-web.vercel.app"; const shots = "qa/mutual";
+const base = process.env.BASE || "https://the-clearing-protocol.vercel.app"; const shots = "qa/mutual";
 const keys = JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8")).map((s) => Keypair.fromSecret(s));
 const L = (s) => console.log(s);
 (async () => {

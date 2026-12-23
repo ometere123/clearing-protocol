@@ -21,4 +21,4 @@ if (errors.length) throw new Error(errors.map((e) => `${e.line}: ${e.message}`).
 console.log(rows[0]?.dueUnix); // 1806451200n
 ```
 
-Docs: https://clearing-web.vercel.app/developers
+Docs: https://the-clearing-protocol.vercel.app/developers

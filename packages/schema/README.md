@@ -4,4 +4,4 @@ Canonical snapshot, result and certificate types with exact-integer money parsin
 
 > **Experimental, Stellar Testnet only.** Not audited. Published under the `testnet` dist-tag.
 
-Docs: https://clearing-web.vercel.app/developers
+Docs: https://the-clearing-protocol.vercel.app/developers

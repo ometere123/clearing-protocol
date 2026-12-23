@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const base = process.env.CLEARING_HEALTH_URL ?? "https://clearing-web.vercel.app/v1/health";
+const base = process.env.CLEARING_HEALTH_URL ?? "https://the-clearing-protocol.vercel.app/v1/health";
 const execFileAsync = promisify(execFile);
 const durationMs = Number(process.env.DURATION_MS ?? 24 * 60 * 60 * 1000);
 const intervalMs = Number(process.env.INTERVAL_MS ?? 60_000);

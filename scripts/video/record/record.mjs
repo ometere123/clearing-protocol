@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const OUT = process.env.OUT_DIR ? resolve(process.env.OUT_DIR) : join(dirname(fileURLToPath(import.meta.url)), "..", "public", "footage");
-const SITE = process.env.SITE ?? "https://clearing-web.vercel.app";
+const SITE = process.env.SITE ?? "https://the-clearing-protocol.vercel.app";
 const FLAGSHIP_TX = "bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5";
 const FLAGSHIP_BATCH = "aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033";
 const REPLACEMENT_TX = "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff";

@@ -4,8 +4,8 @@ const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs"); c
 const keys = JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8")).map((s) => Keypair.fromSecret(s));
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage(); await shim.install(p, keys[1]);
-  await p.goto("https://clearing-web.vercel.app/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); await p.getByRole("button", { name: /connect wallet/i }).click(); await p.getByText("Action required").waitFor({ timeout: 30000 });
-  await p.goto("https://clearing-web.vercel.app/app/obligations", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500);
+  await p.goto("https://the-clearing-protocol.vercel.app/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); await p.getByRole("button", { name: /connect wallet/i }).click(); await p.getByText("Action required").waitFor({ timeout: 30000 });
+  await p.goto("https://the-clearing-protocol.vercel.app/app/obligations", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500);
   const rows = p.getByRole("row", { name: new RegExp(keys[0].publicKey().slice(0, 5) + ".*(Awaiting|Proposed)") });
   console.log("candidate rows", await rows.count());
   await rows.first().getByRole("button", { name: "Open", exact: true }).click(); await p.waitForTimeout(2000);

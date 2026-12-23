@@ -1,7 +1,7 @@
 // Step 1: sign in as wallet A (test signer), export the obligations CSV through the real UI and save it. Verified by scripts/verify-export.ts.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs"); const shim = require("./freighter-shim.cjs");
-const base = process.env.BASE || "https://clearing-web.vercel.app"; const out = process.argv[2];
+const base = process.env.BASE || "https://the-clearing-protocol.vercel.app"; const out = process.argv[2];
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true })).newPage();
   const key = Keypair.fromSecret(JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8"))[0]); await shim.install(p, key);

@@ -4,7 +4,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
-const base = process.env.CLEARING_HEALTH_URL || 'https://clearing-web.vercel.app/v1/health';
+const base = process.env.CLEARING_HEALTH_URL || 'https://the-clearing-protocol.vercel.app/v1/health';
 const durationMs = Number(process.env.MONITOR_DURATION_MS || 24 * 60 * 60 * 1000);
 const intervalMs = Number(process.env.MONITOR_INTERVAL_MS || 60 * 1000);
 const started = Date.now();

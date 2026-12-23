@@ -11,7 +11,7 @@
         "network": "testnet",
         "release": {
           "git_sha": null,
-          "last_migration": "0007_tx_evidence.sql"
+          "last_migration": "0009_scheduled_work_bounds.sql"
         },
         "rpc": {
           "ok": true,
@@ -20,7 +20,7 @@
         },
         "indexer": null,
         "recorded_discrepancies": 0,
-        "time": "2026-12-14T11:05:59.392Z"
+        "time": "2026-12-23T15:28:31.391Z"
       },
       "idempotency_key": null
     },
@@ -31,12 +31,18 @@
       "status": 200,
       "response": {
         "release": {
-          "git_sha": null
+          "git_sha": null,
+          "solver_wasm_sha256": null
         },
         "network": "testnet",
         "passphrase": "Test SDF Network ; September 2015",
         "contract_id": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
         "settlement_token_id": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+        "settlement_asset": {
+          "code": "USDC",
+          "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+          "class": "circle-testnet-usdc"
+        },
         "capabilities": {
           "solve": true,
           "verify": true,
@@ -75,9 +81,9 @@
         "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN"
       },
       "response": {
-        "nonce": "20439df7821a671e258897e0cc351e70",
-        "message": "clearing-web.vercel.app wants you to sign in with your Stellar account:\nGBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\n\nThis signature only proves you control this address. It authorises no transaction and moves no funds.\n\nNonce: 20439df7821a671e258897e0cc351e70\nIssued At: 2026-12-14T11:05:59.000Z\nExpiration Time: 2026-12-14T11:10:59.000Z\nNetwork: Test SDF Network ; September 2015",
-        "expires_at": 1797246659
+        "nonce": "3e6160165c245dfba23a5043a36585ad",
+        "message": "the-clearing-protocol.vercel.app wants you to sign in with your Stellar account:\nGBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\n\nThis signature only proves you control this address. It authorises no transaction and moves no funds.\n\nNonce: 3e6160165c245dfba23a5043a36585ad\nIssued At: 2026-12-23T15:28:31.000Z\nExpiration Time: 2026-12-23T15:33:31.000Z\nNetwork: Test SDF Network ; September 2015",
+        "expires_at": 1798040011
       },
       "idempotency_key": null
     },
@@ -88,13 +94,13 @@
       "status": 200,
       "request": {
         "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
-        "nonce": "20439df7821a671e258897e0cc351e70",
-        "signature_b64": "VuphciAlD0EMKcRX86bdLGb+fO3V6xBjTDSExtFE7Rz8u3T7F/TDpWdlEEwSy6lBQgQcV3J/eBxZy3qT7tOEAQ=="
+        "nonce": "3e6160165c245dfba23a5043a36585ad",
+        "signature_b64": "w60NeIpHnW+rkwkiP6wVhHH9Zsyzm/dSGIP0reg5FRrT8+dwuvHu2zMN1Q5WJXQEFqKGsnXbdS0qnp3bIodLDQ=="
       },
       "response": {
         "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
-        "csrf_token": "b504492013a03a9d1bd6f3d22a0860ea",
-        "expires_at": 1797275159,
+        "csrf_token": "1015ca842faec07c22fe93386be39be2",
+        "expires_at": 1798068511,
         "orgs": []
       },
       "idempotency_key": null
@@ -139,12 +145,12 @@
           {
             "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
             "role": "accountant",
-            "created_at": 1797246359
+            "created_at": 1798039711
           },
           {
             "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
             "role": "owner",
-            "created_at": 1797246359
+            "created_at": 1798039711
           }
         ]
       },
@@ -180,7 +186,7 @@
             "role": "reviewer",
             "status": "pending",
             "invited_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
-            "created_at": 1797246359,
+            "created_at": 1798039711,
             "resolved_at": null
           }
         ]
@@ -197,7 +203,7 @@
           {
             "id": "inv_example1",
             "role": "reviewer",
-            "created_at": 1797246359,
+            "created_at": 1798039711,
             "invited_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
             "org_id": "org_example2",
             "org_name": "Acme Accounts Payable"
@@ -988,8 +994,8 @@
             "verified_ok": true,
             "expires_ledger": 1720,
             "version": 2,
-            "created_at": 1797246359,
-            "updated_at": 1797246359,
+            "created_at": 1798039711,
+            "updated_at": 1798039711,
             "tx_hash": null,
             "evidence_ledger": null,
             "verified_at": null
@@ -1013,8 +1019,8 @@
           "verified_ok": true,
           "expires_ledger": 1720,
           "version": 2,
-          "created_at": 1797246359,
-          "updated_at": 1797246359,
+          "created_at": 1798039711,
+          "updated_at": 1798039711,
           "tx_hash": null,
           "evidence_ledger": null,
           "verified_at": null
@@ -1891,8 +1897,8 @@
           "verified_ok": true,
           "expires_ledger": 1723,
           "version": 3,
-          "created_at": 1797246359,
-          "updated_at": 1797246359,
+          "created_at": 1798039711,
+          "updated_at": 1798039711,
           "tx_hash": null,
           "evidence_ledger": null,
           "verified_at": null
@@ -2224,7 +2230,7 @@
             "proposal_id": "prop_example2",
             "network_id": "net_example2",
             "expires_ledger": 1723,
-            "created_at": 1797246359,
+            "created_at": 1798039711,
             "participants": 3
           }
         ]
@@ -2269,6 +2275,284 @@
         "required": 3
       },
       "idempotency_key": "docs-example-0020"
+    },
+    {
+      "id": "createJointAction",
+      "method": "POST",
+      "path": "/v1/joint-actions",
+      "status": 201,
+      "request": {
+        "kind": "cancel",
+        "obligation_id": "0000000000000000000000000000000000000000000000000000000000000015"
+      },
+      "response": {
+        "id": "jnt_9fc392b75c88dd171f27cb8d",
+        "kind": "cancel",
+        "obligation_id": "0000000000000000000000000000000000000000000000000000000000000015",
+        "obligation_version": 2,
+        "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "remaining": "100",
+        "status": "COLLECTING",
+        "tx_hash": null,
+        "ledger": null,
+        "expires_ledger": 1723,
+        "created_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "created_at": 1798039711,
+        "signed": [],
+        "my_request": {
+          "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+          "entry_xdr": "{\"joint\":{\"method\":\"cancel\",\"id\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"version\":2},\"address\":\"GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\"}",
+          "valid_until": 1723,
+          "preimage_xdr": "x",
+          "payload_sha256": "db7b771c8962477ebded8bc266e423efcb02b5a157d6a7d3d92b26805379240a"
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listMyJointActions",
+      "method": "GET",
+      "path": "/v1/me/joint-actions",
+      "status": 200,
+      "response": {
+        "actions": [
+          {
+            "id": "jnt_9fc392b75c88dd171f27cb8d",
+            "kind": "cancel",
+            "obligation_id": "0000000000000000000000000000000000000000000000000000000000000015",
+            "obligation_version": 2,
+            "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "remaining": "100",
+            "status": "COLLECTING",
+            "tx_hash": null,
+            "ledger": null,
+            "expires_ledger": 1723,
+            "created_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "created_at": 1798039711,
+            "signed": [],
+            "my_request": {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "entry_xdr": "{\"joint\":{\"method\":\"cancel\",\"id\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"version\":2},\"address\":\"GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\"}",
+              "valid_until": 1723,
+              "preimage_xdr": "x",
+              "payload_sha256": "db7b771c8962477ebded8bc266e423efcb02b5a157d6a7d3d92b26805379240a"
+            }
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listObligationJointActions",
+      "method": "GET",
+      "path": "/v1/obligations/0000000000000000000000000000000000000000000000000000000000000015/joint-actions",
+      "status": 200,
+      "response": {
+        "actions": [
+          {
+            "id": "jnt_9fc392b75c88dd171f27cb8d",
+            "kind": "cancel",
+            "obligation_id": "0000000000000000000000000000000000000000000000000000000000000015",
+            "obligation_version": 2,
+            "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "remaining": "100",
+            "status": "COLLECTING",
+            "tx_hash": null,
+            "ledger": null,
+            "expires_ledger": 1723,
+            "created_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "created_at": 1798039711,
+            "signed": [],
+            "my_request": {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "entry_xdr": "{\"joint\":{\"method\":\"cancel\",\"id\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"version\":2},\"address\":\"GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\"}",
+              "valid_until": 1723,
+              "preimage_xdr": "x",
+              "payload_sha256": "db7b771c8962477ebded8bc266e423efcb02b5a157d6a7d3d92b26805379240a"
+            }
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "signJointAction",
+      "method": "POST",
+      "path": "/v1/joint-actions/jnt_9fc392b75c88dd171f27cb8d/signatures",
+      "status": 200,
+      "request": {
+        "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "entry_xdr": "{\"joint\":{\"method\":\"cancel\",\"id\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"version\":2},\"address\":\"GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\"}",
+        "valid_until": 1723,
+        "signature_b64": "8rixJBbcTxatGZn3jeQs/L/QoFZ4eKqUzqbWoLPzga6MPuo/IH8O3SP5q2e0pIebVP/EGXpv0j5BQijhkcdyCw=="
+      },
+      "response": {
+        "id": "jnt_9fc392b75c88dd171f27cb8d",
+        "kind": "cancel",
+        "obligation_id": "0000000000000000000000000000000000000000000000000000000000000015",
+        "obligation_version": 2,
+        "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "remaining": "100",
+        "status": "COLLECTING",
+        "tx_hash": null,
+        "ledger": null,
+        "expires_ledger": 1723,
+        "created_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "created_at": 1798039711,
+        "signed": [
+          "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN"
+        ],
+        "my_request": null
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getObligationHistory",
+      "method": "GET",
+      "path": "/v1/obligations/0000000000000000000000000000000000000000000000000000000000000015/history",
+      "status": 200,
+      "response": {
+        "obligation_id": "0000000000000000000000000000000000000000000000000000000000000015",
+        "events": [],
+        "source": "indexed contract events",
+        "note": "Ledger numbers and transaction hashes link every entry to public chain data."
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "addEntity",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/entities",
+      "status": 201,
+      "request": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "label": "Treasury account"
+      },
+      "response": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "label": "Treasury account",
+        "status": "pending",
+        "note": "The wallet that controls this address must consent with its own signed-in session before it becomes active."
+      },
+      "idempotency_key": "docs-example-0021"
+    },
+    {
+      "id": "listMyEntityRequests",
+      "method": "GET",
+      "path": "/v1/me/entity-requests",
+      "status": 200,
+      "response": {
+        "requests": [
+          {
+            "org_id": "org_example2",
+            "org_name": "Acme Accounts Payable",
+            "label": "Treasury account",
+            "created_at": 1798039711
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "acceptEntity",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/entities/me/accept",
+      "status": 200,
+      "request": {},
+      "response": {
+        "org_id": "org_example2",
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "status": "active"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listEntities",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/entities",
+      "status": 200,
+      "response": {
+        "entities": [
+          {
+            "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "label": "Treasury account",
+            "status": "active",
+            "requested_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "created_at": 1798039711,
+            "resolved_at": 1798039711
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "declineEntity",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/entities/me/decline",
+      "status": 200,
+      "request": {},
+      "response": {
+        "org_id": "org_example2",
+        "address": "GDM3EOFM3GGDKNHNVHYE52UDS5OHALKUT3IMZ77LODTQKO2WC2YLQKRP",
+        "status": "revoked"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "revokeEntity",
+      "method": "DELETE",
+      "path": "/v1/orgs/org_example2/entities/GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+      "status": 200,
+      "response": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "status": "revoked"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "removeNetworkOrg",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/networks/net_example2/remove",
+      "status": 200,
+      "request": {
+        "org_id": "org_example3"
+      },
+      "response": {
+        "network_id": "net_example2",
+        "org_id": "org_example3",
+        "status": "removed"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "leaveNetwork",
+      "method": "POST",
+      "path": "/v1/orgs/org_example3/networks/net_example2/leave",
+      "status": 200,
+      "request": {},
+      "response": {
+        "network_id": "net_example2",
+        "status": "left"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "refreshCsrf",
+      "method": "POST",
+      "path": "/v1/session/csrf",
+      "status": 403,
+      "request": {},
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "cross-origin mutation refused"
+        }
+      },
+      "idempotency_key": null
     },
     {
       "id": "logout",

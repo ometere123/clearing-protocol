@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const { launchBrowser } = require("../../../apps/web/qa/browser.cjs");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const base = (process.env.CLEARING_PROOF_URL ?? "https://clearing-web.vercel.app").replace(/\/$/, "");
+const base = (process.env.CLEARING_PROOF_URL ?? "https://the-clearing-protocol.vercel.app").replace(/\/$/, "");
 const txHash = "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb";
 const batch = "82279f8e334e788da8d920d3b738aba4475915898b632fa4020b07295bed5182";
 const horizon = await fetch(`https://horizon-testnet.stellar.org/transactions/${txHash}`);

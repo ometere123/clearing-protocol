@@ -1,8 +1,8 @@
 // axe (WCAG 2.0/2.1 A+AA, incl. contrast) on the authenticated business app, populated state. Necessary, not sufficient.
 const { chromium } = require("playwright"); const { Keypair } = require("@stellar/stellar-sdk"); const shim = require("./freighter-shim.cjs"); const fs = require("fs");
-const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); const base = process.env.BASE || "https://clearing-web.vercel.app";
+const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); const base = process.env.BASE || "https://the-clearing-protocol.vercel.app";
 const kp = Keypair.fromSecret(JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8"))[0]);
-const settle = fs.readFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/settle-url.txt", "utf8").trim().replace("https://clearing-web.vercel.app", "");
+const settle = fs.readFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/settle-url.txt", "utf8").trim().replace("https://the-clearing-protocol.vercel.app", "");
 (async () => {
   const b = await chromium.launch(); const out = [];
   for (const w of [390, 1280]) {

@@ -11,4 +11,4 @@ npm install --global @clearing-stellar/cli@testnet
 clearing --help
 ```
 
-Docs: https://clearing-web.vercel.app/developers
+Docs: https://the-clearing-protocol.vercel.app/developers

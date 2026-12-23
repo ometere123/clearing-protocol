@@ -1,7 +1,7 @@
 // Keyboard-only walkthrough of the hosted app (test signer wallet A). After the page loads, ONLY keyboard events are used.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs"); const shim = require("./freighter-shim.cjs");
-const base = process.env.BASE || "https://clearing-web.vercel.app";
+const base = process.env.BASE || "https://the-clearing-protocol.vercel.app";
 const key = Keypair.fromSecret(JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8"))[0]);
 const R = { steps: [], problems: [] }; const ok = (n, v, extra) => { R.steps.push({ step: n, ok: !!v, ...(extra ? { detail: extra } : {}) }); if (!v) R.problems.push(n); console.log(v ? "ok  " : "FAIL", n, extra ?? ""); };
 const active = (p) => p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || !e.matches(":focus")) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();

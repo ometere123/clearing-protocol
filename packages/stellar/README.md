@@ -4,4 +4,4 @@ Soroban integration for Clearing: plan building, authorization preimages and che
 
 > **Experimental, Stellar Testnet only.** Not audited. Published under the `testnet` dist-tag.
 
-Docs: https://clearing-web.vercel.app/developers
+Docs: https://the-clearing-protocol.vercel.app/developers

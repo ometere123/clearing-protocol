@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { loadBundledSolver, verifyResult, ClearingClient } from "@clearing-stellar/sdk";
-const API = process.env.CLEARING_API ?? "https://clearing-web.vercel.app";
+const API = process.env.CLEARING_API ?? "https://the-clearing-protocol.vercel.app";
 const step = (n, m) => console.log(`\n[${n}] ${m}`);
 let failed = 0; const check = (c, m) => { console.log(c ? "  ok  " : "  FAIL", m); if (!c) failed++; };
 

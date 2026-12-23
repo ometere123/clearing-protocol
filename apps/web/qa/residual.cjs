@@ -6,8 +6,8 @@ const keys = JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf
   const b = await chromium.launch(); const out = [];
   for (let i = 0; i < 3; i++) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage(); await shim.install(p, keys[i]);
-    await p.goto("https://clearing-web.vercel.app/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); await p.getByRole("button", { name: /connect wallet/i }).click(); await p.getByText("Action required").waitFor({ timeout: 30000 });
-    await p.goto("https://clearing-web.vercel.app/app/obligations", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(4000);
+    await p.goto("https://the-clearing-protocol.vercel.app/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); await p.getByRole("button", { name: /connect wallet/i }).click(); await p.getByText("Action required").waitFor({ timeout: 30000 });
+    await p.goto("https://the-clearing-protocol.vercel.app/app/obligations", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(4000);
     const rows = await p.locator("tbody tr").allInnerTexts(); out.push({ org: i, address: keys[i].publicKey(), rows: rows.map((r) => r.replace(/\s+/g, " ")) });
     if (i === 0) await p.screenshot({ path: "../../docs/screenshots/app/flagship-obligations-after.png" });
   }

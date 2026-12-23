@@ -10,8 +10,6 @@ It is made for groups that pay each other again and again. The first ones we wan
 
 **Live site: https://the-clearing-protocol.vercel.app** (no wallet needed for the demos)
 
-<!-- until the release -->*The new site opens with the next release. Until then, the earlier version with Standard mode only is at https://clearing-web.vercel.app.*<!-- end -->
-
 ## Judge path: 60 seconds
 
 1. **Standard.** Open [/demo](https://the-clearing-protocol.vercel.app/demo). Three companies owe 240 in total. The plan clears 210 with 20 in cash and leaves 30 open, because A may spend only 20. Set A's *spend cap* to 10: the page proves that no plan can work. Set it to 40: everything clears.
