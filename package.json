@@ -9,6 +9,9 @@
   },
   "scripts": {
     "demo": "pnpm --filter @clearing/web build && pnpm --filter @clearing/web start",
+    "bench:scale": "tsx scripts/scale-benchmark.mts",
+    "bench:chain": "tsx scripts/measure-settlement-size.ts",
+    "bench:flow": "tsx scripts/usdc-flow.ts",
     "docs:gen": "tsx scripts/gen-docs.ts",
     "docs:check": "tsx scripts/docs-check.ts",
     "build:solver": "bash scripts/build-solver-wasm.sh",

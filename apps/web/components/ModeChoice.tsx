@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const MODES = [
-  { id: "standard", name: "Standard", says: "Everyone can check the amounts.", limits: "Up to 16 companies and 32 debts, owed in any pattern." },
+  { id: "standard", name: "Standard", says: "Everyone can check the amounts.", limits: "Up to 16 companies and 31 debts, owed in any pattern." },
   { id: "private", name: "Private", says: "The public never sees the amounts. The coordinator does.", limits: "Exactly 3 companies in a circle. The final payments are public." },
 ] as const;
 

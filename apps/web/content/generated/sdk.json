@@ -1509,6 +1509,12 @@
           "signature": ""
         },
         {
+          "name": "MAX_TRANSACTION_BYTES",
+          "kind": "const",
+          "doc": "The largest transaction Testnet accepts, in bytes (`tx_max_size_bytes`, read on 23 December 2026).",
+          "signature": ""
+        },
+        {
           "name": "NetCfg",
           "kind": "interface",
           "doc": "",
@@ -1851,6 +1857,12 @@
               "doc": ""
             }
           ]
+        },
+        {
+          "name": "settlementBytes",
+          "kind": "function",
+          "doc": "The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the\nsize grows with companies times debts. `payments` defaults to the most there can be. Equal to the byte to the settlements measured in\n`benchmarks/settlement-size.json`. A smart account's own signature can add to it.",
+          "signature": "(companies: number, debts: number, payments?: number): number"
         },
         {
           "name": "struct",

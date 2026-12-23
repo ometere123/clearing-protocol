@@ -1,0 +1,186 @@
+{
+  "what": "Synthetic networks solved by the native optimizer and checked by the separate TypeScript checker. Time includes starting the process and reading and writing JSON. These are not real companies.",
+  "ran_at": "2026-12-23T09:58:58.495Z",
+  "commit": "eef67a2c6c02f620312a21e2e2d42ea57cde6b9d",
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores_available": 4,
+    "cores_used_by_solver": 1,
+    "memory_gb": 16,
+    "os": "linux 6.18.44-fc-v5705",
+    "node": "v22.24.0",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+  },
+  "summary": [
+    {
+      "companies": 50,
+      "debts": 200,
+      "networks": 3,
+      "solve_seconds_median": 0.008,
+      "solve_seconds_max": 0.013,
+      "check_seconds_median": 0.005,
+      "peak_memory_mb_max": null
+    },
+    {
+      "companies": 500,
+      "debts": 2000,
+      "networks": 3,
+      "solve_seconds_median": 0.062,
+      "solve_seconds_max": 0.063,
+      "check_seconds_median": 0.044,
+      "peak_memory_mb_max": 6.2
+    },
+    {
+      "companies": 2000,
+      "debts": 8000,
+      "networks": 3,
+      "solve_seconds_median": 1.575,
+      "solve_seconds_max": 1.636,
+      "check_seconds_median": 0.226,
+      "peak_memory_mb_max": 18.1
+    },
+    {
+      "companies": 5000,
+      "debts": 20000,
+      "networks": 3,
+      "solve_seconds_median": 11.154,
+      "solve_seconds_max": 11.462,
+      "check_seconds_median": 0.826,
+      "peak_memory_mb_max": 41.7
+    }
+  ],
+  "runs": [
+    {
+      "companies": 50,
+      "debts": 200,
+      "seed": 50000,
+      "solve_seconds": 0.013,
+      "peak_memory_mb": null,
+      "check_seconds": 0.012,
+      "cleared_percent": 94.1,
+      "result_mb": 0.02,
+      "independently_verified": true
+    },
+    {
+      "companies": 50,
+      "debts": 200,
+      "seed": 50001,
+      "solve_seconds": 0.008,
+      "peak_memory_mb": null,
+      "check_seconds": 0.005,
+      "cleared_percent": 96.4,
+      "result_mb": 0.02,
+      "independently_verified": true
+    },
+    {
+      "companies": 50,
+      "debts": 200,
+      "seed": 50002,
+      "solve_seconds": 0.005,
+      "peak_memory_mb": null,
+      "check_seconds": 0.004,
+      "cleared_percent": 93.1,
+      "result_mb": 0.02,
+      "independently_verified": true
+    },
+    {
+      "companies": 500,
+      "debts": 2000,
+      "seed": 500000,
+      "solve_seconds": 0.063,
+      "peak_memory_mb": 6.2,
+      "check_seconds": 0.047,
+      "cleared_percent": 94.6,
+      "result_mb": 0.14,
+      "independently_verified": true
+    },
+    {
+      "companies": 500,
+      "debts": 2000,
+      "seed": 500001,
+      "solve_seconds": 0.062,
+      "peak_memory_mb": 6.2,
+      "check_seconds": 0.044,
+      "cleared_percent": 92.7,
+      "result_mb": 0.14,
+      "independently_verified": true
+    },
+    {
+      "companies": 500,
+      "debts": 2000,
+      "seed": 500002,
+      "solve_seconds": 0.054,
+      "peak_memory_mb": 6.2,
+      "check_seconds": 0.043,
+      "cleared_percent": 94.6,
+      "result_mb": 0.14,
+      "independently_verified": true
+    },
+    {
+      "companies": 2000,
+      "debts": 8000,
+      "seed": 2000000,
+      "solve_seconds": 1.492,
+      "peak_memory_mb": 18,
+      "check_seconds": 0.226,
+      "cleared_percent": 94.1,
+      "result_mb": 0.57,
+      "independently_verified": true
+    },
+    {
+      "companies": 2000,
+      "debts": 8000,
+      "seed": 2000001,
+      "solve_seconds": 1.575,
+      "peak_memory_mb": 18.1,
+      "check_seconds": 0.153,
+      "cleared_percent": 93.2,
+      "result_mb": 0.57,
+      "independently_verified": true
+    },
+    {
+      "companies": 2000,
+      "debts": 8000,
+      "seed": 2000002,
+      "solve_seconds": 1.636,
+      "peak_memory_mb": 18.1,
+      "check_seconds": 0.317,
+      "cleared_percent": 93.2,
+      "result_mb": 0.57,
+      "independently_verified": true
+    },
+    {
+      "companies": 5000,
+      "debts": 20000,
+      "seed": 5000000,
+      "solve_seconds": 11.154,
+      "peak_memory_mb": 41.7,
+      "check_seconds": 0.484,
+      "cleared_percent": 93.4,
+      "result_mb": 1.43,
+      "independently_verified": true
+    },
+    {
+      "companies": 5000,
+      "debts": 20000,
+      "seed": 5000001,
+      "solve_seconds": 11.462,
+      "peak_memory_mb": 41.7,
+      "check_seconds": 0.826,
+      "cleared_percent": 93.5,
+      "result_mb": 1.43,
+      "independently_verified": true
+    },
+    {
+      "companies": 5000,
+      "debts": 20000,
+      "seed": 5000002,
+      "solve_seconds": 10.907,
+      "peak_memory_mb": 41.6,
+      "check_seconds": 0.898,
+      "cleared_percent": 93.6,
+      "result_mb": 1.43,
+      "independently_verified": true
+    }
+  ]
+}

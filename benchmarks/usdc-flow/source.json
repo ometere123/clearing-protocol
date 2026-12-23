@@ -1,0 +1,20 @@
+{
+  "what": "Public Circle USDC payments between labelled institutions on Stellar Mainnet. These are payments, not confirmed debts.",
+  "first_day": "2026-12-16",
+  "days": 7,
+  "fetched_at": "2026-12-23T10:06:56.913Z",
+  "sources": [
+    "https://horizon.stellar.org",
+    "https://api.stellar.expert/explorer/directory"
+  ],
+  "ledgers": [
+    66017580,
+    66138518
+  ],
+  "accounts": 352,
+  "organisations": 146,
+  "payments": 2758,
+  "sha256": "153a6ec2c0f5843c078ed3afef9bae4d3daf83e515ef8648d8b0501d9b5fe629",
+  "accounts_read_only_in_part": [],
+  "note": "Every account was read completely."
+}

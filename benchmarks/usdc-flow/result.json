@@ -1,0 +1,174 @@
+{
+  "evidence": "Public Stellar Mainnet payments, replayed as if they had been netted. They are payments, not confirmed debts, and nobody agreed to net them.",
+  "payments_sha256": "153a6ec2c0f5843c078ed3afef9bae4d3daf83e515ef8648d8b0501d9b5fe629",
+  "first_day": "2026-12-16",
+  "days": 7,
+  "everything": {
+    "by_day": {
+      "2026-12-16": {
+        "payments": 427,
+        "institutions": 7,
+        "paid_separately_usdc": "124924390.3167924",
+        "netting_pairs_only_usdc": "99383341.3094044",
+        "pairs_only_saves_percent": 20.445,
+        "clearing_usdc": "99381754.9332070",
+        "clearing_saves_percent": 20.446,
+        "clearing_transfers": 6
+      },
+      "2026-12-17": {
+        "payments": 443,
+        "institutions": 7,
+        "paid_separately_usdc": "27200241.1338061",
+        "netting_pairs_only_usdc": "27199571.1114953",
+        "pairs_only_saves_percent": 0.002,
+        "clearing_usdc": "24449822.7126219",
+        "clearing_saves_percent": 10.111,
+        "clearing_transfers": 6
+      },
+      "2026-12-18": {
+        "payments": 482,
+        "institutions": 8,
+        "paid_separately_usdc": "30008277.0592649",
+        "netting_pairs_only_usdc": "30006645.0753431",
+        "pairs_only_saves_percent": 0.005,
+        "clearing_usdc": "23830089.9261944",
+        "clearing_saves_percent": 20.588,
+        "clearing_transfers": 7
+      },
+      "2026-12-19": {
+        "payments": 258,
+        "institutions": 9,
+        "paid_separately_usdc": "3042867.8179767",
+        "netting_pairs_only_usdc": "3041204.9792575",
+        "pairs_only_saves_percent": 0.054,
+        "clearing_usdc": "3027256.7370074",
+        "clearing_saves_percent": 0.513,
+        "clearing_transfers": 8
+      },
+      "2026-12-20": {
+        "payments": 342,
+        "institutions": 7,
+        "paid_separately_usdc": "8573.0210207",
+        "netting_pairs_only_usdc": "7758.8634479",
+        "pairs_only_saves_percent": 9.496,
+        "clearing_usdc": "4619.4901906",
+        "clearing_saves_percent": 46.115,
+        "clearing_transfers": 6
+      },
+      "2026-12-21": {
+        "payments": 438,
+        "institutions": 8,
+        "paid_separately_usdc": "24176422.2102797",
+        "netting_pairs_only_usdc": "24172778.6480277",
+        "pairs_only_saves_percent": 0.015,
+        "clearing_usdc": "20187287.1145261",
+        "clearing_saves_percent": 16.5,
+        "clearing_transfers": 7
+      },
+      "2026-12-22": {
+        "payments": 368,
+        "institutions": 8,
+        "paid_separately_usdc": "11790132.0644063",
+        "netting_pairs_only_usdc": "11788694.3880525",
+        "pairs_only_saves_percent": 0.012,
+        "clearing_usdc": "11098054.3121650",
+        "clearing_saves_percent": 5.869,
+        "clearing_transfers": 7
+      }
+    },
+    "whole_period": {
+      "payments": 2758,
+      "institutions": 12,
+      "paid_separately_usdc": "221150903.6235468",
+      "netting_pairs_only_usdc": "30850264.2211788",
+      "pairs_only_saves_percent": 86.05,
+      "clearing_usdc": "30639585.9673820",
+      "clearing_saves_percent": 86.145,
+      "clearing_transfers": 11
+    }
+  },
+  "without_the_usdc_issuer": {
+    "by_day": {
+      "2026-12-16": {
+        "payments": 17,
+        "institutions": 5,
+        "paid_separately_usdc": "33551.9107307",
+        "netting_pairs_only_usdc": "31912.0033427",
+        "pairs_only_saves_percent": 4.887,
+        "clearing_usdc": "31554.8758197",
+        "clearing_saves_percent": 5.952,
+        "clearing_transfers": 4
+      },
+      "2026-12-17": {
+        "payments": 33,
+        "institutions": 6,
+        "paid_separately_usdc": "219972.3926507",
+        "netting_pairs_only_usdc": "219972.3926507",
+        "pairs_only_saves_percent": 0,
+        "clearing_usdc": "160045.0062227",
+        "clearing_saves_percent": 27.243,
+        "clearing_transfers": 5
+      },
+      "2026-12-18": {
+        "payments": 18,
+        "institutions": 7,
+        "paid_separately_usdc": "43674.2654593",
+        "netting_pairs_only_usdc": "43324.1491487",
+        "pairs_only_saves_percent": 0.801,
+        "clearing_usdc": "40835.7295300",
+        "clearing_saves_percent": 6.499,
+        "clearing_transfers": 6
+      },
+      "2026-12-19": {
+        "payments": 18,
+        "institutions": 8,
+        "paid_separately_usdc": "41115.0288907",
+        "netting_pairs_only_usdc": "39671.8083435",
+        "pairs_only_saves_percent": 3.51,
+        "clearing_usdc": "39364.8472591",
+        "clearing_saves_percent": 4.256,
+        "clearing_transfers": 7
+      },
+      "2026-12-20": {
+        "payments": 15,
+        "institutions": 6,
+        "paid_separately_usdc": "6251.4609257",
+        "netting_pairs_only_usdc": "5493.2835429",
+        "pairs_only_saves_percent": 12.128,
+        "clearing_usdc": "2493.1983553",
+        "clearing_saves_percent": 60.118,
+        "clearing_transfers": 5
+      },
+      "2026-12-21": {
+        "payments": 15,
+        "institutions": 6,
+        "paid_separately_usdc": "16395.1459787",
+        "netting_pairs_only_usdc": "13032.0123287",
+        "pairs_only_saves_percent": 20.512,
+        "clearing_usdc": "11814.6260597",
+        "clearing_saves_percent": 27.938,
+        "clearing_transfers": 5
+      },
+      "2026-12-22": {
+        "payments": 16,
+        "institutions": 6,
+        "paid_separately_usdc": "23059.0033643",
+        "netting_pairs_only_usdc": "22150.7490945",
+        "pairs_only_saves_percent": 3.938,
+        "clearing_usdc": "17631.6134511",
+        "clearing_saves_percent": 23.536,
+        "clearing_transfers": 5
+      }
+    },
+    "whole_period": {
+      "payments": 132,
+      "institutions": 10,
+      "paid_separately_usdc": "384019.2080001",
+      "netting_pairs_only_usdc": "307062.7256321",
+      "pairs_only_saves_percent": 20.039,
+      "clearing_usdc": "255528.3200691",
+      "clearing_saves_percent": 33.459,
+      "clearing_transfers": 9
+    }
+  }
+}

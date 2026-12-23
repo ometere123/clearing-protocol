@@ -4,7 +4,7 @@ import { z } from "zod";
 import { intentRepo, chainReader, randomId, ConflictError, type IntentRepo } from "@clearing/db";
 import { parseSnapshot, snapshotHash, SchemaError, deadlineWeight, referenceDay, type Snapshot } from "@clearing-stellar/schema";
 import { verifyResult } from "@clearing-stellar/verifier";
-import { buildPlan } from "@clearing-stellar/soroban";
+import { buildPlan, MAX_TRANSACTION_BYTES, settlementBytes } from "@clearing-stellar/soroban";
 import { ApiError } from "./errors";
 import type { AppEnv } from "./env";
 import { getChain } from "./hooks";
@@ -398,13 +398,17 @@ export function createApp() {
       const zero = result.status === "OPTIMAL" && !result.discharge.some((d: any) => BigInt(d.amount) > 0n);
       const ok = result.status === "OPTIMAL" && !zero;
       if (!verdict.verified && result.status !== "FEASIBLE_ONLY") throw new ApiError("CERT_INVALID", "independent verifier rejected the solver result", verdict);
+      const latest = ok ? await c.var.chain.latestLedger() : 0;
+      const built = ok ? buildPlan({ snapshot, result, contractId: c.env.CLEARING_CONTRACT_ID, token: c.env.SETTLEMENT_TOKEN_ID, expiresLedger: latest + 720 }) : null;
+      if (built) {
+        const companies = built.plan.participants.length, debts = built.plan.clearings.length, bytes = settlementBytes(companies, debts, built.transfers.length);
+        if (bytes > MAX_TRANSACTION_BYTES) throw new ApiError("INFEASIBLE", `This plan is too big for one Stellar transaction: ${companies} companies and ${debts} debts. Choose fewer debts.`, { companies, debts, bytes, max_bytes: MAX_TRANSACTION_BYTES });
+      }
       const id = await repo.createProposal({ snapshot_id: snap.id, solve_status: result.status, result_json: resultJson, created_by: address, status: "SOLVED", verified_ok: verdict.verified });
-      if (!ok) {
+      if (!built) {
         await repo.audit(address, "proposal.create", { id, solve_status: result.status, planned: false });
         return { status: 201, json: { id, status: "SOLVED", solve_status: result.status, planned: false, message: zero ? "The optimal outcome discharges nothing under the stated limits; no settlement transaction is needed." : result.status === "FEASIBLE_ONLY" ? "Feasible but not proven optimal; such results are never executable." : (result.message ?? "no executable plan for this snapshot"), zero_discharge: zero } };
       }
-      const latest = await c.var.chain.latestLedger();
-      const built = buildPlan({ snapshot, result, contractId: c.env.CLEARING_CONTRACT_ID, token: c.env.SETTLEMENT_TOKEN_ID, expiresLedger: latest + 720 });
       const pj = planToJson(built.plan);
       await repo.transition(id, 1, "SOLVED", "VERIFIED", { plan_json: JSON.stringify(pj), batch_id: built.plan.batch_id, cert_hash: built.plan.cert_hash, expires_ledger: built.plan.expires_ledger, verified_ok: verdict.verified });
       await repo.audit(address, "proposal.create", { id, solve_status: result.status, batch_id: built.plan.batch_id });

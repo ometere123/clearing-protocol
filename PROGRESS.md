@@ -83,6 +83,15 @@ Acceptance tests, written before the work:
 - All seven tests pass locally, with eight live Testnet rounds through the page.
 - The recorded round is a real one: [`6b7f3c23…`](https://stellar.expert/explorer/testnet/tx/6b7f3c23ff46d241dd1201e07a81fd2b4195966f2d2a7c409f0134204131cf15).
 
+## Phase 4: prove scale
+
+Acceptance tests:
+
+1. `pnpm bench:scale` solves networks of 50, 500, 2,000 and 5,000 companies, three of each. The separate TypeScript checker must accept every result and refuse the same result changed by one unit. Time, memory and machine are written to `benchmarks/scale.json`.
+2. `pnpm bench:flow --check` recomputes the week of public USDC payments from the saved file and fails if the saved result differs. The sample is refused if any payment could be missing.
+3. `pnpm bench:chain` settles 3 to 20 companies with the real contract on a local network and compares each with the limits read from Testnet.
+4. `scripts/check-scale-doc.ts` fails if a number in `docs/SCALE.md` differs from those files.
+
 ## Needed from the owner later
 
 - Phase 6: Circle Testnet USDC for one live Standard settlement. The exact address and amount will be given then. Nothing to fund yet.

@@ -199,6 +199,11 @@ jobs:
           python3 examples/verify_certificate.py examples/flagship-result.json
       - name: Benchmarks are reproducible (does not assert numbers, only that the run completes and certificates verify)
         run: pnpm exec tsx scripts/benchmark.ts > /dev/null
+      - name: Scale - solve and check 50 and 500 companies, recompute the payment replay, compare docs/SCALE.md with the measurements
+        run: |
+          pnpm bench:scale 50 500
+          pnpm bench:flow --check
+          pnpm exec tsx scripts/scale-doc.ts --check
 
   browser:
     runs-on: ubuntu-24.04

@@ -41,3 +41,13 @@ export function planId(contractId: string, p: Plan): string {
 /** Compare as the contract does (Soroban Address ordering == (type, 32-byte payload)). */
 export { partyCmp } from "@clearing-stellar/schema";
 export const _enc = enc;
+
+/** The largest transaction Testnet accepts, in bytes (`tx_max_size_bytes`, read on 23 December 2026). */
+export const MAX_TRANSACTION_BYTES = 132_096;
+/** The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the
+ *  size grows with companies times debts. `payments` defaults to the most there can be. Equal to the byte to the settlements measured in
+ *  `benchmarks/settlement-size.json`. A smart account's own signature can add to it. */
+export function settlementBytes(companies: number, debts: number, payments = companies - 1): number {
+  const plan = 132 * (companies + debts) + 508;
+  return (companies + 1) * plan + 116 * debts + 600 * companies + 168 * payments + 504;
+}

@@ -17,7 +17,7 @@ summary: Everything that is not done, not tested, or not claimed.
 | Wallet prepare endpoints | `POST /v1/obligations/prepare`, `/v1/obligations/:id/actions/prepare`, `/v1/policies/prepare` return `NOT_IMPLEMENTED`; build transactions locally with the SDK |
 | Access control | Network access redesign (app members vs financial entities) is open |
 | Commitments | Snapshot hash does not yet include due dates / reference day (versioned commitment pending) |
-| Capacity | Executed up to 12 participants; larger sizes not measured |
+| Capacity | One Standard settlement holds at most 16 companies and 31 debts. The contract would accept 32, but with 16 companies that is 588 bytes more than a Testnet transaction may be. Smart accounts add their own signature data, so they may fit fewer. Largest settled on Testnet: 12 companies. Largest settled on a local network with the real contract: 20 |
 | Retention | Stellar RPC retains ~7 days; archival not implemented |
 | Adoption | No customers, interviews or pilots |
-| Benchmarks | Synthetic data only |
+| Benchmarks | Synthetic networks, and a replay of public payments that were not confirmed debts |
