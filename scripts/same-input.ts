@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { bundledSolver } from "../packages/optimizer/src/node.ts";
 import { SAMPLE_NETWORK } from "@clearing/fixtures";
-import { sameShare } from "./same-share.ts";
+import { payablePairs, sameShare } from "./same-share.ts";
 import { evaluateDischarge, exactComparatorSnapshots, runBaselines, type BaselineName } from "@clearing-stellar/baselines";
 import { verifyResult } from "@clearing-stellar/verifier";
 import type { Snapshot } from "@clearing-stellar/schema";
@@ -34,9 +34,14 @@ for (const [n, { title, about, s }] of CASES.entries()) {
   type Line = { label: string; cleared: number; cash: number; start: number; payments: number; how: string };
   const lines: Line[] = METHODS.map(([m, label]) => {
     const b = base.find((x) => x.name === m)!; const line = { label, cleared: Number(b.discharged), cash: Number(b.cashTransferred), start: Number(b.minInitialFunding), payments: b.transfers, how: !b.executable ? "no plan it can carry out" : b.repaired ? "dropped whole debts" : "as planned" };
-    if (!m.endsWith("netting") && m !== "multilateral_net" || !share || Number(share.discharged) <= line.cleared) return line;
-    let cash = Number(share.cashTransferred), payments = share.transfers; // netting pairs pays between each pair; netting the group pays each company's one difference
-    if (m === "bilateral_netting") { const pair = new Map<string, number>(); for (const d of share.discharge) { const e = s.edges.find((x) => x.id === d.id)!; const up = e.debtor < e.creditor; const k = up ? `${e.debtor}|${e.creditor}` : `${e.creditor}|${e.debtor}`; pair.set(k, (pair.get(k) ?? 0) + (up ? 1 : -1) * Number(d.amount)); } const v = [...pair.values()].map(Math.abs).filter(Boolean); cash = v.reduce((a, x) => a + x, 0); payments = v.length; }
+    if (m === "sequential_reuse") { // it spends whatever it has, so ask again with only the cash that its own result needs
+      const need = new Map(s.parties.map((p) => [p.address, 0])); for (const d of b.discharge) { const e = s.edges.find((x) => x.id === d.id)!; need.set(e.debtor, need.get(e.debtor)! + Number(d.amount)); need.set(e.creditor, need.get(e.creditor)! - Number(d.amount)); }
+      const lean = runBaselines({ ...s, parties: s.parties.map((p) => ({ ...p, balance: String(Number(p.reserve) + Math.max(0, need.get(p.address)!)) })) }).find((x) => x.name === m)!;
+      return lean.executable && Number(lean.discharged) === line.cleared && Number(lean.minInitialFunding) < line.start ? { ...line, cash: Number(lean.cashTransferred), start: Number(lean.minInitialFunding), payments: lean.transfers } : line;
+    }
+    if (m === "bilateral_netting") { const w = payablePairs(s, b.discharge); return w ? { label, ...w, how: w.share === null ? (b.repaired ? "dropped whole debts" : "as planned") : w.share === 100 ? "as planned" : `cleared ${w.share}% of every debt` } : { ...line, cleared: 0, cash: 0, start: 0, payments: 0, how: "no plan it can carry out" }; }
+    if (m !== "multilateral_net" || !share || Number(share.discharged) <= line.cleared) return line;
+    const cash = Number(share.cashTransferred), payments = share.transfers;
     return { ...line, cleared: Number(share.discharged), cash, start: cash, payments, how: `cleared ${share.share}% of every debt` };
   });
   const best = Math.max(...lines.map((l) => l.cleared)); const more = Number(r.D) - best; const same = lines.filter((l) => l.cleared === Number(r.D)); const least = (k: "cash" | "start") => Math.min(...same.map((l) => l[k]));

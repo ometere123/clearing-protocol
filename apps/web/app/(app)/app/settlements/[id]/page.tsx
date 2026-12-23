@@ -34,8 +34,10 @@ function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }
 
 export default function Settlement({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const s = useSession(); const org = s.activeOrg!; const me = s.address;
+  const s = useSession(); const me = s.address;
   const sp = useSearchParams(); const roomNet = sp.get("room"), roomOrg = sp.get("org");
+  const linked = !roomNet && roomOrg ? s.orgs.find((o) => o.id === roomOrg) : undefined; const org = linked ?? s.activeOrg!; const { selectOrg } = s; // a link can name another of my organisations
+  useEffect(() => { if (linked) selectOrg(linked.id); }, [linked, selectOrg]);
   // In a shared room the proposal belongs to the coordinating organisation; participants only read it and approve for their own address.
   const base = roomNet && roomOrg ? `/v1/rooms/${roomNet}/${roomOrg}/proposals/${id}` : `/v1/orgs/${org.id}/proposals/${id}`;
   const inRoom = !!(roomNet && roomOrg);

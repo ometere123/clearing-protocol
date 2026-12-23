@@ -14,12 +14,12 @@ import { FirstSettlement } from "@/components/app/FirstSettlement";
 /** Overview: every figure is derived from indexed obligation state, the live token balance or stored proposals. Nothing is estimated. */
 export default function Overview() {
   const s = useSession(); const org = s.activeOrg!; const { code } = useAsset(); const me = s.address!;
-  const [obs, setObs] = useState<any[] | null>(null); const [props, setProps] = useState<any[] | null>(null); const [mine, setMine] = useState<Awaited<ReturnType<typeof mySettlements>> | null>(null); const [inbox, setInbox] = useState<any[] | null>(null);
+  const [obs, setObs] = useState<any[] | null>(null); const [props, setProps] = useState<any[] | null>(null); const [mine, setMine] = useState<Awaited<ReturnType<typeof mySettlements>> | null>(null); const [noPlans, setNoPlans] = useState(false); const loadMine = () => { setNoPlans(false); mySettlements().then(setMine, () => setNoPlans(true)); }; const [inbox, setInbox] = useState<any[] | null>(null);
   const [bal, setBal] = useState<bigint | null | undefined>(undefined); const [err, setErr] = useState<Problem | null>(null);
   useEffect(() => {
     api("GET", `/v1/obligations?party=${me}`).then((r) => setObs(r.obligations), (e) => setErr(problemOf(e)));
     api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setProps(r.proposals), (e) => setErr(problemOf(e)));
-    mySettlements().then(setMine, (e) => setErr(problemOf(e)));
+    loadMine();
     api("GET", "/v1/me/inbox").then((r) => setInbox(r.inbox), () => setInbox([]));
     void readTokenBalance(me).then(setBal);
   }, [org.id, me]);
@@ -50,7 +50,7 @@ export default function Overview() {
       <Stat k="Payable outstanding" v={f ? <Amount v={f.pay} /> : "…"} n={f ? `${f.payN} accepted obligation${f.payN === 1 ? "" : "s"} you owe` : undefined} />
       <Stat k="Needs your action" v={f ? String(todo.length) : "…"} n={todo.length ? "See the list below" : "Nothing is waiting"} tone={todo.length ? "warn" : "ok"} />
     </div>
-    <FirstSettlement me={me} obligations={obs} mine={mine} toApprove={inbox?.length ?? 0} />
+    <FirstSettlement me={me} obligations={obs} mine={mine} failed={noPlans} retry={loadMine} toApprove={inbox?.length ?? 0} />
     <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))" }}>
       <Panel title="Action required" sub="Derived from your obligations and approval inbox.">
         {!f || !inbox ? <div className="ws-skel"><i /><i /></div> : todo.length === 0 ? <Empty title="You are up to date" body="No obligations await acceptance or resolution and no settlements need your signature." /> :

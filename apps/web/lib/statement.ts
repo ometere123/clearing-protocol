@@ -1,6 +1,6 @@
 /** One company's own statement of confirmed settlements, as rows for a spreadsheet or accounting program. */
 export interface Settled {
-  id: string; batch_id: string; tx_hash: string; ledger: number; settled_at: number;
+  id: string; batch_id: string; tx_hash: string; ledger: number; settled_at: number | null;
   invoices: { id: string; debtor: string; creditor: string; original: bigint; discharged: bigint; residual: bigint }[];
   transfers: { from: string; to: string; amount: bigint }[];
 }
@@ -13,7 +13,7 @@ export const cell = (v: unknown) => { const t = String(v ?? ""); const s = /^[=+
 export function statement(me: string, settled: Settled[], asset: { code: string; contract: string }) {
   const rows: string[][] = []; const total = { settlements: 0, clearedOwedByMe: 0n, clearedOwedToMe: 0n, paid: 0n, received: 0n };
   for (const s of settled) {
-    const day = new Date(s.settled_at * 1000).toISOString().replace(".000Z", "Z"); const end = [asset.code, asset.contract, s.id, s.batch_id, s.tx_hash, String(s.ledger)];
+    const day = s.settled_at === null ? "" : new Date(s.settled_at * 1000).toISOString().replace(".000Z", "Z"); const end = [asset.code, asset.contract, s.id, s.batch_id, s.tx_hash, String(s.ledger)];
     const mine = s.invoices.filter((i) => i.debtor === me || i.creditor === me); const cash = s.transfers.filter((t) => t.from === me || t.to === me); if (!mine.length && !cash.length) continue;
     total.settlements++; let net = 0n;
     for (const i of mine) {

@@ -4790,8 +4790,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/execute",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 655,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L655"
+        "line": 660,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L660"
       },
       "capture": {
         "id": "executeProposal",
@@ -6087,7 +6087,7 @@
         {
           "name": "ledger",
           "type": "number|null",
-          "description": "The latest ledger, to compare with `expires_ledger`; null when Stellar cannot be read.",
+          "description": "The latest ledger, to compare with `expires_ledger`; null when Stellar cannot be read, and on later pages.",
           "optional": false
         },
         {
@@ -6105,6 +6105,10 @@
         [
           "BAD_REQUEST",
           "the cursor is not valid"
+        ],
+        [
+          "RATE_LIMITED",
+          "more than 60 requests a minute from one address"
         ]
       ],
       "effects": "None: read-only.",
@@ -6213,8 +6217,8 @@
       "fullPath": "/v1/joint-actions",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 697,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L697"
+        "line": 702,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L702"
       },
       "capture": {
         "id": "createJointAction",
@@ -6288,8 +6292,8 @@
       "fullPath": "/v1/me/joint-actions",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 717,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L717"
+        "line": 722,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L722"
       },
       "capture": {
         "id": "listMyJointActions",
@@ -6366,8 +6370,8 @@
       "fullPath": "/v1/obligations/:id/joint-actions",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 723,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L723"
+        "line": 728,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L728"
       },
       "capture": {
         "id": "listObligationJointActions",
@@ -6503,8 +6507,8 @@
       "fullPath": "/v1/joint-actions/:id/signatures",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 729,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L729"
+        "line": 734,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L734"
       },
       "capture": {
         "id": "signJointAction",
@@ -6586,8 +6590,8 @@
       "fullPath": "/v1/obligations/:id/history",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 762,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L762"
+        "line": 767,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L767"
       },
       "capture": {
         "id": "getObligationHistory",
@@ -6648,8 +6652,8 @@
       "fullPath": "/v1/orgs/:org/entities",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 771,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L771"
+        "line": 776,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L776"
       },
       "capture": {
         "id": "listEntities",
@@ -6762,8 +6766,8 @@
       "fullPath": "/v1/orgs/:org/entities",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 775,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L775"
+        "line": 780,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L780"
       },
       "capture": {
         "id": "addEntity",
@@ -6820,8 +6824,8 @@
       "fullPath": "/v1/me/entity-requests",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 785,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L785"
+        "line": 790,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L790"
       },
       "capture": {
         "id": "listMyEntityRequests",
@@ -7013,8 +7017,8 @@
       "fullPath": "/v1/orgs/:org/entities/:address",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 798,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L798"
+        "line": 803,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L803"
       },
       "capture": {
         "id": "revokeEntity",
@@ -7078,8 +7082,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/leave",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 807,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L807"
+        "line": 812,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L812"
       },
       "capture": {
         "id": "leaveNetwork",
@@ -7166,8 +7170,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/remove",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 815,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L815"
+        "line": 820,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L820"
       },
       "capture": {
         "id": "removeNetworkOrg",

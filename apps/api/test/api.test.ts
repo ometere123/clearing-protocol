@@ -892,10 +892,12 @@ describe("clearing networks, shared rooms and the approval inbox", () => {
     expect((await list(s.owner)).settlements[0]).toMatchObject({ id: pid, status: "CONFIRMED", tx_hash: hash, own: true });
     const x = Keypair.random(); const xc = new Client(x); await xc.login(); await E.DB.prepare("INSERT INTO members (org_id,address,role,created_at) VALUES (?,?,?,?)").bind(s.org, x.publicKey(), "reviewer", 1).run();
     expect((await list(xc)).settlements).toHaveLength(0); // a member whose address is in no plan
+    // number 60 cannot be read, and hides only itself
     const row = await E.DB.prepare("SELECT * FROM proposals WHERE id = ?").bind(pid).first() as any;
-    for (let k = 0; k < 60; k++) await E.DB.prepare("INSERT INTO proposals (org_id,id,snapshot_id,status,solve_status,result_json,plan_json,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(s.org, `old-${String(k).padStart(2, "0")}`, row.snapshot_id, "EXPIRED", "OPTIMAL", "{}", row.plan_json, row.created_by, 1000 + Math.floor(k / 7), 1).run();
+    for (let k = 0; k <= 60; k++) await E.DB.prepare("INSERT INTO proposals (org_id,id,snapshot_id,status,solve_status,result_json,plan_json,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(s.org, `old-${String(k).padStart(2, "0")}`, row.snapshot_id, "EXPIRED", "OPTIMAL", "{}", k === 60 ? "{broken" : row.plan_json, row.created_by, 1000 + Math.floor(k / 7), 1).run();
     const one = await list(s.owner); const two = await list(s.owner, `?cursor=${one.next_cursor}`); expect([one.settlements.length, two.settlements.length, two.next_cursor]).toEqual([50, 11, null]); expect(new Set([...one.settlements, ...two.settlements].map((r: any) => r.id)).size).toBe(61);
     expect((await s.owner.req("GET", "/v1/me/settlements?cursor=x'")).status).toBe(400);
+    const codes: number[] = []; for (let k = 0; k < 70; k++) codes.push((await b.req("GET", "/v1/me/settlements")).status); expect(codes).toContain(429); expect((await s.owner.req("GET", "/v1/me/settlements")).status).toBe(200); // one address cannot use up another's share
   });
 
   it("network-wide discovery lists only obligations whose two parties both belong to the network's organisations", async () => {

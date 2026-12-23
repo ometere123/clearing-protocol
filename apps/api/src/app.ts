@@ -638,18 +638,23 @@ export function createApp() {
   app.get("/v1/me/settlements", async (c) => {
     const s = needSession(c); const cursor = c.req.query("cursor"); const m = cursor === undefined ? null : /^(\d{1,12})_([A-Za-z0-9_-]{1,80})$/.exec(cursor);
     if (cursor !== undefined && !m) throw new ApiError("BAD_REQUEST", "cursor is not valid");
+    await rateLimit(c, `settlements:${s.address}`, 60, 60);
+    // Start from what this address may see, never from all plans. A plan that cannot be read is left out instead of breaking the list.
     const rows = (await c.env.DB.prepare(`
-      SELECT * FROM (
-        SELECT p.org_id, p.id, p.status, p.batch_id, p.expires_ledger, p.created_at, p.tx_hash, p.evidence_ledger, p.verified_at, o.name AS org_name,
-               EXISTS (SELECT 1 FROM members WHERE org_id = p.org_id AND address = ?1) AS own,
-               EXISTS (SELECT 1 FROM approvals a WHERE a.org_id = p.org_id AND a.proposal_id = p.id AND a.address = ?1) AS approved,
-               (SELECT ps.network_id FROM proposal_shares ps JOIN network_orgs no ON no.network_id = ps.network_id AND no.status = 'active' JOIN members m ON m.org_id = no.org_id AND m.address = ?1 WHERE ps.org_id = p.org_id AND ps.proposal_id = p.id LIMIT 1) AS network_id
-        FROM proposals p JOIN orgs o ON o.id = p.org_id
-        WHERE p.plan_json IS NOT NULL AND (?2 IS NULL OR p.created_at < ?2 OR (p.created_at = ?2 AND p.id < ?3))
-          AND EXISTS (SELECT 1 FROM json_each(p.plan_json, '$.participants') j WHERE json_extract(j.value, '$.address') = ?1))
-      WHERE own OR network_id IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 51`).bind(s.address, m ? Number(m[1]) : null, m ? m[2] : null).all()).results as any[];
-    const page = rows.slice(0, 50); const last = page.at(-1); const ledger = await c.var.chain.latestLedger().catch(() => null);
-    return c.json({ ledger, next_cursor: rows.length > 50 ? `${last.created_at}_${last.id}` : null, settlements: page.map((r) => ({ ...r, network_id: r.own ? null : r.network_id, own: Boolean(r.own), approved: Boolean(r.approved) })) });
+      WITH mine AS (SELECT DISTINCT org_id FROM members WHERE address = ?1),
+           nets AS (SELECT DISTINCT network_id FROM network_orgs WHERE status = 'active' AND org_id IN (SELECT org_id FROM mine)),
+           seen AS (SELECT p.org_id, p.id, NULL AS network_id FROM mine m CROSS JOIN proposals p ON p.org_id = m.org_id
+                    UNION ALL
+                    SELECT ps.org_id, ps.proposal_id, MIN(ps.network_id) FROM proposal_shares ps WHERE ps.network_id IN (SELECT network_id FROM nets) AND ps.org_id NOT IN (SELECT org_id FROM mine) GROUP BY ps.org_id, ps.proposal_id),
+           page AS (SELECT p.org_id, p.id, p.status, p.batch_id, p.expires_ledger, p.created_at, p.tx_hash, p.evidence_ledger, p.verified_at, v.network_id
+                    FROM seen v CROSS JOIN proposals p ON p.org_id = v.org_id AND p.id = v.id
+                    WHERE p.plan_json IS NOT NULL AND (?2 IS NULL OR p.created_at < ?2 OR (p.created_at = ?2 AND p.id < ?3))
+                      AND EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(p.plan_json) THEN p.plan_json ELSE '{}' END, '$.participants') j WHERE json_extract(j.value, '$.address') = ?1)
+                    ORDER BY p.created_at DESC, p.id DESC LIMIT 51)
+      SELECT page.*, o.name AS org_name, EXISTS (SELECT 1 FROM approvals a WHERE a.org_id = page.org_id AND a.proposal_id = page.id AND a.address = ?1) AS approved
+      FROM page JOIN orgs o ON o.id = page.org_id ORDER BY page.created_at DESC, page.id DESC`).bind(s.address, m ? Number(m[1]) : null, m ? m[2] : null).all()).results as any[];
+    const page = rows.slice(0, 50); const last = page.at(-1); const ledger = m ? null : await c.var.chain.latestLedger().catch(() => null);
+    return c.json({ ledger, next_cursor: rows.length > 50 ? `${last.created_at}_${last.id}` : null, settlements: page.map((r) => ({ ...r, own: r.network_id === null, approved: Boolean(r.approved) })) });
   });
 
   app.post("/v1/orgs/:org/proposals/:id/execute", async (c) => {

@@ -2,9 +2,9 @@
 
 Every method gets exactly the same companies, debts, cash and limits. All of it is made up. Nothing here is a real debt, and nothing here shows that a company would save money.
 
-**How it is kept fair.** A separate checker holds every method to the same rules. If a netting plan breaks a limit, it gets the better of two repairs: drop whole debts, or clear the same share of every debt. "No plan it can carry out" means that neither worked. The five simple methods are our own models of common practice, not other companies' products. A person who negotiates by hand could do better than they do.
+**How it is kept fair.** A separate checker holds every method to the same rules. If a netting plan breaks a limit, it gets the better of two repairs: drop whole debts, or clear the same share of every debt. Payments between pairs are put in an order in which every payer has the money at that moment. "No plan it can carry out" means that nothing worked. The five simple methods are our own models of common practice, not other companies' products. A person who negotiates by hand could do better than they do.
 
-**Cleared is not saved.** "Cash moved" adds up every payment, so the same money can be counted many times. Moving less does not mean that less money was needed. For that, read "Cash needed to start". Neither is a cost saving.
+**Cleared is not saved.** "Cash moved" adds up every payment, so the same money can be counted many times. Moving less does not mean that less money was needed. For that, read "Cash needed to start". Neither is a cost saving. Paying one by one, and using each payment again as it comes in, often reaches the same result with the same cash. It takes more payments, in the right order, and nothing makes the others keep to it.
 
 **The row "Our optimizer, told only the spending limits"** shows what an optimizer gives without the rules for the least a company must receive. It matches Clearing in six of the seven cases.
 
@@ -21,7 +21,7 @@ B and C each want to receive at least 10. Case 2 is the same without that rule. 
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Pay every debt from own cash | 0 | 240 | 0 | 0 | 0 | no plan it can carry out |
 | Pay one by one, reuse what comes in | 0 | 240 | 0 | 0 | 0 | no plan it can carry out |
-| Net each pair of companies | 120 | 120 | 120 | 120 | 3 | cleared 50% of every debt |
+| Net each pair of companies | 0 | 240 | 0 | 0 | 0 | no plan it can carry out |
 | Net the whole group, no optimizer | 120 | 120 | 20 | 20 | 2 | cleared 50% of every debt |
 | Cancel circles only, use no cash | 0 | 240 | 0 | 0 | 0 | no plan it can carry out |
 | Our optimizer, told only the spending limits | 0 | 240 | 0 | 0 | 0 | no plan it can carry out |
@@ -35,7 +35,7 @@ A may still spend only 20. 240 is owed. **Clearing clears the same as the best s
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Pay every debt from own cash | 20 | 220 | 20 | 20 | 1 | as planned |
 | Pay one by one, reuse what comes in | 220 | 20 | 20 | 220 | 11 | as planned |
-| Net each pair of companies | 120 | 120 | 120 | 120 | 3 | cleared 50% of every debt |
+| Net each pair of companies | 48 | 192 | 20 | 48 | 3 | cleared 20% of every debt |
 | Net the whole group, no optimizer | 120 | 120 | 20 | 20 | 2 | cleared 50% of every debt |
 | Cancel circles only, use no cash | 180 | 60 | 0 | 0 | 0 | as planned |
 | Our optimizer, told only the spending limits | 220 | 20 | 20 | 20 | 1 | as planned |
@@ -48,8 +48,8 @@ No limit matters here. 240 is owed. **No benefit: a simpler method gives the sam
 | Method | Cleared | Still open | Cash needed to start | Cash moved | Payments | How it kept the limits |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Pay every debt from own cash | 240 | 0 | 240 | 240 | 3 | as planned |
-| Pay one by one, reuse what comes in | 240 | 0 | 100 | 240 | 3 | as planned |
-| Net each pair of companies | 240 | 0 | 240 | 240 | 3 | as planned |
+| Pay one by one, reuse what comes in | 240 | 0 | 40 | 240 | 7 | as planned |
+| Net each pair of companies | 240 | 0 | 100 | 240 | 3 | as planned |
 | Net the whole group, no optimizer | 240 | 0 | 40 | 40 | 2 | as planned |
 | Cancel circles only, use no cash | 180 | 60 | 0 | 0 | 0 | as planned |
 | Our optimizer, told only the spending limits | 240 | 0 | 40 | 40 | 2 | as planned |
@@ -62,7 +62,7 @@ Netting one pair is all there is to do. 170 is owed. **No benefit: a simpler met
 | Method | Cleared | Still open | Cash needed to start | Cash moved | Payments | How it kept the limits |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Pay every debt from own cash | 170 | 0 | 170 | 170 | 2 | as planned |
-| Pay one by one, reuse what comes in | 170 | 0 | 100 | 170 | 2 | as planned |
+| Pay one by one, reuse what comes in | 170 | 0 | 30 | 170 | 7 | as planned |
 | Net each pair of companies | 170 | 0 | 30 | 30 | 1 | as planned |
 | Net the whole group, no optimizer | 170 | 0 | 30 | 30 | 1 | as planned |
 | Cancel circles only, use no cash | 140 | 30 | 0 | 0 | 0 | as planned |
@@ -77,7 +77,7 @@ A owes B, and B owes C. 180 is owed. **Clearing clears the same as the best simp
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Pay every debt from own cash | 60 | 120 | 60 | 60 | 1 | as planned |
 | Pay one by one, reuse what comes in | 120 | 60 | 60 | 120 | 2 | as planned |
-| Net each pair of companies | 108 | 72 | 108 | 108 | 2 | cleared 60% of every debt |
+| Net each pair of companies | 108 | 72 | 60 | 108 | 2 | cleared 60% of every debt |
 | Net the whole group, no optimizer | 108 | 72 | 60 | 60 | 2 | cleared 60% of every debt |
 | Cancel circles only, use no cash | 0 | 180 | 0 | 0 | 0 | as planned |
 | Our optimizer, told only the spending limits | 120 | 60 | 60 | 60 | 1 | as planned |
@@ -99,13 +99,13 @@ Nothing flows back, so there is nothing to cancel. 90 is owed. **No benefit: a s
 
 ### 7. Six companies, two of them short of cash
 
-Two circles that share company C, and one debt that leaves them. 550 is owed. **Clearing clears the same as the best simple method, and 105 less cash is needed to start.**
+Two circles that share company C, and one debt that leaves them. 550 is owed. **Clearing clears the same as the best simple method and needs the same cash to start. It moves 480 less, in fewer payments.**
 
 | Method | Cleared | Still open | Cash needed to start | Cash moved | Payments | How it kept the limits |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Pay every debt from own cash | 155 | 395 | 155 | 155 | 5 | as planned |
-| Pay one by one, reuse what comes in | 530 | 20 | 155 | 530 | 12 | as planned |
-| Net each pair of companies | 330 | 220 | 330 | 330 | 7 | cleared 60% of every debt |
+| Pay one by one, reuse what comes in | 530 | 20 | 50 | 530 | 20 | as planned |
+| Net each pair of companies | 330 | 220 | 93 | 330 | 7 | cleared 60% of every debt |
 | Net the whole group, no optimizer | 330 | 220 | 42 | 42 | 5 | cleared 60% of every debt |
 | Cancel circles only, use no cash | 405 | 145 | 0 | 0 | 0 | as planned |
 | Our optimizer, told only the spending limits | 530 | 20 | 50 | 50 | 5 | as planned |
@@ -116,16 +116,21 @@ Two circles that share company C, and one debt that leaves them. 550 is owed. **
 
 From 3 to 50 companies, made by `scripts/benchmark.ts`. All rows are in [benchmarks/RESULTS.md](../benchmarks/RESULTS.md).
 
-| Against | Clearing cleared more | The same | Clearing cleared less |
+| Against | Clearing better | The same | Clearing worse |
 | --- | ---: | ---: | ---: |
 | Pay one by one, reuse what comes in | 271 | **447** | 0 |
 | Net each pair of companies | 307 | **411** | 0 |
 | Net the whole group, no optimizer | 307 | **411** | 0 |
 | The same, or clear the same share of every debt, whichever is better | 307 | **411** | 0 |
 
-So in more than half of these networks the optimizer cleared nothing extra. When it cleared the same as netting the whole group, it also moved the same cash. **It helps when companies are short of cash or set limits.** In 82 more networks no plan could respect every limit, and Clearing said so.
+So in more than half of these networks the optimizer gave nothing extra. When it cleared the same as netting the whole group, it also moved the same cash. **It helps when companies are short of cash or set limits.** In 82 more networks no plan could respect every limit, and Clearing said so.
 
-"More" counts each network's priorities as well as its amounts.
+**What the counts hide:**
+
+- "Better" means by priority, which is what Clearing aims for. In 12 networks, paying one by one cleared more money than Clearing, but less urgent debts.
+- The result depends on how the networks are made. In the 400 with enough cash or one central company, every one is a tie. In the 318 with tight cash or minimum receipts, Clearing is better in 307.
+- In 70 of those 307, the fairer netting had no plan it could carry out at all.
+- "Net each pair" assumes here that all pairs pay at the same moment, which favours it.
 
 ## Real payments
 

@@ -6857,7 +6857,7 @@
                       "description": "`{org_id,org_name,id,own,network_id,status,approved,batch_id,expires_ledger,created_at,tx_hash,evidence_ledger,verified_at}`. `verified_at` is when the API confirmed it, not when Stellar settled it."
                     },
                     "ledger": {
-                      "description": "The latest ledger, to compare with `expires_ledger`; null when Stellar cannot be read."
+                      "description": "The latest ledger, to compare with `expires_ledger`; null when Stellar cannot be read, and on later pages."
                     },
                     "next_cursor": {
                       "description": "Send it as `cursor` for older plans; null at the end."
@@ -6879,6 +6879,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: no session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: more than 60 requests a minute from one address",
             "content": {
               "application/json": {
                 "schema": {
