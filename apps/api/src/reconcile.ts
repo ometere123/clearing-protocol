@@ -26,6 +26,9 @@ export function isCursorExpiredError(e: unknown): boolean {
   return /cursor|outside|out of range|range|retention|older|start ?ledger|not (found|within)/i.test(m);
 }
 
+/** The ledger a cursor points into. NaN when it is not a Stellar cursor. */
+export const ledgerOfCursor = (cursor: string) => { const m = /^(\d{1,19})-\d+$/.exec(cursor); return m ? Number(BigInt(m[1]!) >> 32n) : Number.NaN; };
+
 /** Re-read queued obligations/policies from chain state. Each item is removed in the same batch that writes its projection, so a crash or an RPC
  *  failure at any point leaves the item queued. Returns how many are still pending. */
 export async function drainProjections(env: Env, chain: ChainClient, contractId: string, now = nowS(), limit = 10) {
@@ -76,6 +79,9 @@ export async function indexOnce(env: Env, chain: ChainClient, contractId: string
       const h = await chain.health().catch(() => null as any);
       const oldest = Number(h?.oldestLedger ?? 0);
       if (!oldest) throw e;
+      // Testnet answers from several servers. One that is a ledger behind the last one gives the same "outside the range" answer for a cursor that is ahead of it.
+      // Nothing was lost then: keep the position and read on in the next run.
+      if (ledgerOfCursor(from.cursor) >= oldest) break;
       newGap = true; gap = true;
       await env.DB.batch([w.recordDiscrepancy(contractId, "EVENT_GAP", `cursor ${from.cursor} not servable; resuming at ledger ${oldest}`, cur, { oldest })]);
       from = { ledger: oldest };

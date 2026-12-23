@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
 import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
-import { indexOnce, withLease, reconcileProposal, resolveInFlight } from "../src/reconcile";
+import { indexOnce, ledgerOfCursor, withLease, reconcileProposal, resolveInFlight } from "../src/reconcile";
 import { planFromJson } from "../src/plan-json";
 import { appOrigins } from "../src/origins";
 
@@ -710,6 +710,27 @@ describe("crash-consistent projection (durable pending queue)", () => {
       expect(await pend(), `crash at write ${crashAt}`).toBe(0);
       expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c, `crash at write ${crashAt}`).toBe(4);
     }
+  });
+  it("a server that is one ledger behind is not a gap: nothing is recorded, nothing is read again, and later events arrive (seen on Testnet, 23 Dec 2026)", async () => {
+    await reset(); const C = E.CLEARING_CONTRACT_ID; const at = (ledger: number, n = 4294967295) => `${String((BigInt(ledger) << 32n) + BigInt(n)).padStart(19, "0")}-4294967295`; const asked: unknown[] = [];
+    const oldest = 6281880; const ev = { id: `${String((6402838n << 32n) + 4096n).padStart(19, "0")}-0000000000`, ledger: 6402838, tx_hash: "ab".repeat(32), topic: "obligation_created", payload: {} };
+    // Each answer comes from the next server in turn: its newest ledger, and the events it has.
+    let servers = [{ latest: 6402839, events: [] as any[] }, { latest: 6402838, events: [] as any[] }];
+    const real = Object.getPrototypeOf(chain).getEvents; chain.health = async () => ({ ok: true, latestLedger: servers[0]!.latest, oldestLedger: oldest }) as any; chain.ledger = 6402839;
+    chain.getEvents = async (_c: string, from: any) => {
+      asked.push(from); const s = servers.length > 1 ? servers.shift()! : servers[0]!; const start = "cursor" in from ? ledgerOfCursor(from.cursor) : from.ledger;
+      if (start < oldest || start > s.latest) throw new Error(`startLedger must be within the ledger range: ${oldest} - ${s.latest}`);
+      return { events: s.events, latestLedger: s.latest, oldestLedger: oldest, ...(s.events.length ? {} : { cursor: at(s.latest) }) };
+    };
+    await E.DB.prepare("INSERT INTO indexer_cursor (contract_id,last_ledger,last_event_id,gap_detected,updated_at) VALUES (?,?,?,0,0)").bind(C, 6402826, at(6402827)).run();
+    const gaps = async () => (await E.DB.prepare("SELECT COUNT(*) c FROM reconcile_discrepancies").first()).c; const cursor = () => E.DB.prepare("SELECT * FROM indexer_cursor WHERE contract_id = ?").bind(C).first();
+    expect((await indexOnce(E, chain as any, C)).gap).toBe(false); expect(await gaps()).toBe(0); expect(await cursor()).toMatchObject({ gap_detected: 0, last_event_id: at(6402839) }); expect(asked.length).toBe(2);
+    // still behind in the next run: wait, and keep the position
+    expect((await indexOnce(E, chain as any, C)).gap).toBe(false); expect(await gaps()).toBe(0); expect((await cursor()).last_event_id).toBe(at(6402839));
+    servers = [{ latest: 6402841, events: [{ ...ev, id: at(6402840, 4096), ledger: 6402840 }] }]; expect((await indexOnce(E, chain as any, C)).events).toBe(1); expect(asked.every((x: any) => "cursor" in x)).toBe(true);
+    // a position that really is too old is still recorded as a gap
+    await reset(); servers = [{ latest: 6402841, events: [] }]; await E.DB.prepare("INSERT INTO indexer_cursor (contract_id,last_ledger,last_event_id,gap_detected,updated_at) VALUES (?,?,?,0,0)").bind(C, 6281000, at(6281000)).run();
+    expect((await indexOnce(E, chain as any, C)).gap).toBe(true); expect(await gaps()).toBe(1); chain.getEvents = real;
   });
   it("a temporary RPC outage is NOT recorded as lost history; only an out-of-range cursor is", async () => {
     await reset(); seed(2);
