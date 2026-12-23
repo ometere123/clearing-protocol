@@ -82,6 +82,11 @@
       "The plan's expiry ledger has passed."
     ],
     [
+      "RELAYER_BUSY",
+      503,
+      "Another settlement is being sent. This one was not submitted; submit it again."
+    ],
+    [
       "RATE_LIMITED",
       429,
       "Per-IP limit exceeded; `details.retry_after_s`."
@@ -4716,6 +4721,14 @@
         [
           "APPROVAL_MISSING",
           "not every participant has approved"
+        ],
+        [
+          "CONFLICT",
+          "the plan is not READY; the message says whether it was already sent, has settled or can no longer be used"
+        ],
+        [
+          "RELAYER_BUSY",
+          "another settlement is being sent; this one was not submitted"
         ],
         [
           "PLAN_EXPIRED",

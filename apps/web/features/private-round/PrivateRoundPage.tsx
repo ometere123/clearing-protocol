@@ -216,11 +216,11 @@ function GetTokens({ api }: P) {
   return <>{api.controls.map((i) => <button key={i} type="button" className="btn" disabled={isBusy(api)} onClick={() => void api.getTokens(i)}>Get 1,000 {deployment.testTokenSymbol} for party {PARTY_NAMES[i]}</button>)}</>;
 }
 function ChangeLimits({ api }: P) {
-  const [open, setOpen] = useState(false); const mine = api.controls.filter((i) => api.saved!.parties[i]?.policy);
-  const [p, setP] = useState(() => PARTIES.map((i) => api.saved!.parties[i]?.policy));
+  const [open, setOpen] = useState(false); const mine = api.controls.filter((i) => api.limitsNow(i));
+  const [p, setP] = useState(() => PARTIES.map((i) => api.limitsNow(i)));
   if (!mine.length) return null;
-  if (!open) return <button className="btn" disabled={isBusy(api)} onClick={() => { setP(PARTIES.map((i) => api.saved!.parties[i]?.policy)); setOpen(true); }}>Change limits</button>;
-  return <form className="stack" onSubmit={(e) => { e.preventDefault(); setOpen(false); void api.setLimits(Object.fromEntries(mine.filter((i) => JSON.stringify(p[i]) !== JSON.stringify(api.saved!.parties[i]!.policy)).map((i) => [i, p[i]!]))); }}>
+  if (!open) return <button className="btn" disabled={isBusy(api)} onClick={() => { setP(PARTIES.map((i) => api.limitsNow(i))); setOpen(true); }}>Change limits</button>;
+  return <form className="stack" onSubmit={(e) => { e.preventDefault(); setOpen(false); void api.setLimits(Object.fromEntries(mine.filter((i) => JSON.stringify(p[i]) !== JSON.stringify(api.limitsNow(i))).map((i) => [i, p[i]!]))); }}>
     {mine.map((i) => <fieldset key={i} className="pr-party"><legend>Party {PARTY_NAMES[i]}</legend><div className="grid g4">{FIELDS.map(([k, label]) => <Amount key={k} label={label} value={p[i]![k]} onChange={(x) => setP(p.map((q, n) => (n === i ? { ...q!, [k]: x } : q)))} />)}</div></fieldset>)}
     <button className="btn btn-primary" disabled={isBusy(api) || mine.some((i) => FIELDS.some(([k]) => !whole(p[i]![k])))}>Save new limits</button>
   </form>;
@@ -250,7 +250,8 @@ function Approve({ api }: P) {
   return (
     <div className="stack">
       <WalletBar api={api} />
-      {late && <div className="pr-note err" role="alert"><b>This approval request has expired.</b> No money moved. {api.isCoordinator ? "Make a new one below." : "Ask the coordinator for a new one."}</div>}
+      {api.waiting && !off && !api.error && <div className="pr-note warn" role="status"><b>The settlement was sent, and Stellar has not confirmed it yet.</b> {MONEY.unknown} Keep this page open. It shows the result, or lets you settle again, within a few minutes.</div>}
+      {late && !api.waiting && <div className="pr-note err" role="alert"><b>This approval request has expired.</b> No money moved. {api.isCoordinator ? "Make a new one below." : "Ask the coordinator for a new one."}</div>}
       <p>The proof is ready. Each party's browser checks it, then signs this exact settlement. Money moves only with all three signatures.</p>
       {review && <Payments v={v} payments={review.payments} />}
       <ul className="pr-list">{PARTIES.map((i) => { const own = api.known.reviews[i]; return (
@@ -259,7 +260,7 @@ function Approve({ api }: P) {
         </li>); })}</ul>
       {!judge && api.isCoordinator && !all && <><p>Send the request to each party, then paste each approval you get back.</p><Copy text={btoa(JSON.stringify(p))}>Copy approval request</Copy><Paste label="Approval from a party" button="Add approval" off={off} onSubmit={(t) => void api.addApproval(t)} /></>}
       {!judge && !api.isCoordinator && <p>After approving, copy your approval and send it to the coordinator. It works only for this settlement.</p>}
-      {api.isCoordinator && <button className="btn btn-primary" disabled={off || !all || late} onClick={() => void api.settle()}>Settle on Testnet</button>}
+      {api.isCoordinator && <button className="btn btn-primary" disabled={off || !all || late || api.waiting} onClick={() => void api.settle()}>Settle on Testnet</button>}
       {judge && all && <Attacks api={api} kinds={["payment", "proof", "signature"]} />}
       <div className="row">{api.isCoordinator && <button className="btn" disabled={off} onClick={() => void api.makeProof()}>Make a new proof</button>}<ChangeLimits api={api} /></div>
     </div>
@@ -269,7 +270,7 @@ const ATTACKS: Record<Attack, string> = { payment: "Change a payment", proof: "U
 function Attacks({ api, kinds }: P & { kinds: Attack[] }) {
   return (
     <div className="pr-attacks stack"><h3>Try to cheat</h3><p className="label">Each button asks the live contract to run a wrong settlement and shows its answer. Nothing is sent to the ledger.</p>
-      <ul className="pr-list">{kinds.map((k) => <li key={k}><span>{ATTACKS[k]}{api.refusals[k] && <small data-attack={k}>Refused: {api.refusals[k]} No money moved.</small>}</span><button className="btn" disabled={isBusy(api)} onClick={() => void api.attack(k)}>Try<span className="sr-only"> {ATTACKS[k]}</span></button></li>)}</ul>
+      <ul className="pr-list">{kinds.map((k) => <li key={k}><span>{ATTACKS[k]}{api.refusals[k] && <small data-attack={k}>Refused: {api.refusals[k]} This attempt moved no money.</small>}</span><button className="btn" disabled={isBusy(api)} onClick={() => void api.attack(k)}>Try<span className="sr-only"> {ATTACKS[k]}</span></button></li>)}</ul>
     </div>
   );
 }

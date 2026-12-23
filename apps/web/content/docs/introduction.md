@@ -20,7 +20,7 @@ Alice owes Bob 100, Bob owes Carol 80, Carol owes Alice 60. Settling each debt b
 | TypeScript verifier | Independent re-checker of every result and certificate | Implemented, tested |
 | Soroban contract `clearing` v2 | Obligation lifecycle, policies, delegation, atomic settlement, receipts, events | Implemented, deployed on Testnet |
 | Cloudflare Worker + D1 | Wallet-signed sessions, organizations, networks, proposals, event indexer | Implemented, deployed |
-| Web app and these portals | Organization workflow, Judge Lab, docs, playground | Implemented, deployed |
+| Web app and these portals | Organization workflow, Lab, docs, playground | Implemented, deployed |
 | CLI and SDK | Local solve/verify/inspect and typed API/chain client | Implemented, tested |
 
 ## What Clearing does not claim

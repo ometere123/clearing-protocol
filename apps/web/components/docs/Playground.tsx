@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/Session";
+import { storedCsrf } from "@/lib/api";
 import { highlight } from "@/lib/docs/highlight";
 import { Copy } from "./CodeTabs";
 
@@ -49,7 +50,7 @@ export function Playground({ endpoints }: { endpoints: PgEndpoint[] }) {
     setBusy(true); setRes(null);
     const h: Record<string, string> = {}; const t0 = performance.now();
     if (ep.method !== "GET" && body.trim()) h["content-type"] = "application/json";
-    if (ep.method !== "GET" && ep.auth !== "none") h["x-csrf-token"] = sessionStorage.getItem("clearing_csrf") ?? "";
+    if (ep.method !== "GET" && ep.auth !== "none") h["x-csrf-token"] = storedCsrf();
     if (ep.idempotency === "required") { const k = keyFor ?? `playground-${crypto.randomUUID()}`; if (!keyFor) setIdemKey({ fp: myFp, key: k }); h["idempotency-key"] = k; }
     try {
       const r = await fetch(path, { method: ep.method, headers: h, credentials: "same-origin", body: ep.method === "GET" || !body.trim() ? undefined : body });

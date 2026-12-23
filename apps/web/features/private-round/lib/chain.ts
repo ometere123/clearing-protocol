@@ -18,7 +18,7 @@ export const keypairSigner = (kp: Keypair): EntrySigner => ({
 });
 
 export class ChainError extends Error {
-  readonly kind: "simulation" | "submission" | "network" | "signature" | "faucet" | "unconfirmed"; readonly contractCode?: number; readonly contractId?: string;
+  readonly kind: "simulation" | "submission" | "network" | "signature" | "faucet" | "unconfirmed" | "no-account"; readonly contractCode?: number; readonly contractId?: string;
   constructor(message: string, kind: ChainError["kind"], contractCode?: number, contractId?: string) { super(message); this.kind = kind; this.contractCode = contractCode; this.contractId = contractId; }
 }
 export const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) as Uint8Array<ArrayBuffer>;
@@ -26,11 +26,13 @@ export const toBase64 = (b: Uint8Array) => { let s = ""; for (const x of b) s +=
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The server's answer when its queue is full. It is given before anything runs, so asking the same question again is safe. */
 const BUSY = -32004;
-/** Asks again for about 30 seconds while Testnet says it is busy. Used only for questions, never for sending a transaction. */
+/** Asks again for about 30 seconds while Testnet says it is busy. Used only for questions, never for sending a transaction.
+ *  A contract's refusal comes back as an answer, so anything thrown here means that Testnet gave no usable answer. */
 export async function whileBusy<T>(ask: () => Promise<T>, waits = [1000, 2000, 4000, 8000, 15_000]): Promise<T> {
   for (let i = 0; ; i++) {
-    try { return await ask(); } catch (e) {
-      if (e instanceof Error) throw e;
+    try { const answer = await ask(); if (answer === undefined || answer === null) throw new ChainError("Testnet could not be reached.", "network"); return answer; } catch (e) {
+      if (e instanceof ChainError) throw e;
+      if (e instanceof Error) throw new ChainError("Testnet could not be reached.", "network");
       // The SDK throws the server's error object as it came.
       const { code, message } = (e ?? {}) as { code?: number; message?: string };
       if (code !== BUSY) throw new ChainError(`Testnet could not answer: ${message ?? "no reason given"}.`, "network");
@@ -39,7 +41,7 @@ export async function whileBusy<T>(ask: () => Promise<T>, waits = [1000, 2000, 4
     }
   }
 }
-const QUESTIONS = ["simulateTransaction", "getHealth", "getAccount", "getTransaction"] as const;
+const QUESTIONS = ["simulateTransaction", "getHealth", "getLedgerEntries", "getTransaction"] as const;
 
 /** Finds which contract raised the final error: codes repeat between contracts, so the code alone is ambiguous. */
 export function simulationError(sim: { error: string; events?: xdr.DiagnosticEvent[] }): ChainError {
@@ -62,10 +64,25 @@ export interface Submitted { hash: string; ledger: number; value: any; envelopeB
 export class Chain {
   readonly server: rpc.Server;
   readonly passphrase: string;
-  constructor(passphrase: string = TESTNET.passphrase, rpcUrl: string = TESTNET.rpcUrl) { this.passphrase = passphrase; this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://localhost") });
+  constructor(passphrase: string = TESTNET.passphrase, rpcUrl: string = TESTNET.rpcUrl) { this.passphrase = passphrase; this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://localhost"), timeout: 30_000 });
     const server = this.server as any;
-    for (const name of QUESTIONS) { const ask = server[name].bind(server); server[name] = (...args: unknown[]) => whileBusy(() => ask(...args)); }
+    for (const name of QUESTIONS) { const ask = server[name].bind(server); server[name] = (...args: unknown[]) => whileBusy(async () => this.upToDate(await ask(...args))); }
+    server.getAccount = async (address: string) => { const found = await this.account(address); if (!found) throw new ChainError(`Account ${address.slice(0, 4)}…${address.slice(-4)} does not exist on Testnet.`, "no-account"); return found; };
   }
+  /** The last ledger in which one of our transactions was confirmed. */
+  private confirmed = 0;
+  /** Testnet has several servers, and one can be a ledger behind. Its answer would deny what we already know happened, so it is asked again like a busy server. */
+  private upToDate<T>(answer: T): T {
+    const at = (answer as { latestLedger?: number } | null)?.latestLedger;
+    if (at !== undefined && at < this.confirmed) throw { code: BUSY, message: "behind" };
+    return answer;
+  }
+  /** null when the account does not exist. The SDK's getAccount reports every failure, even a lost connection, as "Account not found". */
+  async account(address: string): Promise<Account | null> {
+    const { entries } = await this.server.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(address).xdrPublicKey() })));
+    return entries[0] ? new Account(address, String((entries[0].val as any).value.seqNum)) : null;
+  }
+  async fundIfNew(address: string) { if (!(await this.account(address))) await this.fund(address); }
 
   /** From getHealth, because getLatestLedger downloads the whole ledger (over 1 MB) to give the same number. */
   async ledger() { return (await this.server.getHealth()).latestLedger; }
@@ -117,12 +134,18 @@ export class Chain {
     catch (e) { throw new ChainError(`Signature rejected: ${e}`, "signature"); }
   }
 
-  /** Submits with the given signed entries. A call that would fail is refused by simulation before any fee is paid. */
-  async submit(source: Keypair, p: Prepared, signedEntries: string[]): Promise<Submitted> {
+  /** Asks the contract what it would do with these signed entries. Nothing is sent. Throws the contract's refusal. */
+  async simulate(source: Keypair, p: Prepared, signedEntries: string[]) {
     const auth = signedEntries.map((e) => xdr.SorobanAuthorizationEntry.fromXDR(e, "base64"));
     const raw = this.build(await this.server.getAccount(source.publicKey()), p.contractId, p.method, p.args.map((a) => xdr.ScVal.fromXDR(a, "base64")), auth);
     const sim = await this.server.simulateTransaction(raw);
     if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
+    return { raw, sim };
+  }
+
+  /** Submits with the given signed entries. A call that would fail is refused by simulation before any fee is paid. */
+  async submit(source: Keypair, p: Prepared, signedEntries: string[]): Promise<Submitted> {
+    const { raw, sim } = await this.simulate(source, p, signedEntries);
     // Another party may grow the shared round record between simulation and
     // execution, so leave headroom. Unused refundable fees come back.
     const need = sim.transactionData.build().resources;
@@ -145,7 +168,7 @@ export class Chain {
     if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new ChainError(`The network refused the transaction: ${sent.errorResult?.toXDR("base64") ?? sent.status}`, "submission");
     for (let i = 0; i < 60; i++) {
       const r = await this.server.getTransaction(sent.hash).catch(() => null); // a missed answer is asked for again
-      if (r?.status === rpc.Api.GetTransactionStatus.SUCCESS) return r;
+      if (r?.status === rpc.Api.GetTransactionStatus.SUCCESS) { this.confirmed = Math.max(this.confirmed, r.ledger); return r; }
       if (r?.status === rpc.Api.GetTransactionStatus.FAILED) throw new ChainError(`Transaction ${sent.hash.slice(0, 10)}… failed, and it changed nothing.`, "submission");
       await sleep(1000);
     }

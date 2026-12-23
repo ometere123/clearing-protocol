@@ -2,12 +2,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { Account, Keypair, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { API_NEXT, MONEY, Trouble, WALLET_NEXT, problemOf } from "../lib/problem.ts";
-import { ApiFailure } from "../lib/api.ts";
+import { ApiFailure, api } from "../lib/api.ts";
 import { WalletError } from "../lib/wallet.ts";
-import { refusal } from "../lib/tx.ts";
+import { moneyIfUnanswered, obligationIdFor, prepare, readObligation, refusal, sendAndWait } from "../lib/tx.ts";
+import { loadBalances, quoteDex, submit } from "../lib/funding.ts";
+import { accountOf, server, trustedLatestLedger } from "../lib/trust.ts";
 import { ChainError } from "../features/private-round/lib/chain.ts";
-import { RoundError, explain, type Deployment } from "../features/private-round/lib/round.ts";
+import { RoundError, explain, moneyIn, type Deployment } from "../features/private-round/lib/round.ts";
 import { recorded } from "../features/private-round/lib/recorded.ts";
 import { isSettledRecord } from "../features/private-round/lib/round.ts";
 import deployment from "../features/private-round/deployment.json" with { type: "json" };
@@ -20,10 +23,14 @@ test("every API error code has a next step", () => {
   const codes = [...union.matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]!); assert.ok(codes.length >= 20, `${codes.length} codes`);
   for (const code of codes) { assert.ok(API_NEXT[code], code); complete(problemOf(new ApiFailure(400, code, "it stopped", undefined, "GET", "/v1/x"))); }
 });
-test("without a clear answer to the settle request, nobody is told that nothing moved", () => {
+test("nobody is told that nothing moved unless the answer to the settle request proves it", () => {
   const at = (code: string, method: string, path: string) => problemOf(new ApiFailure(0, code, "no answer", undefined, method, path)).money;
-  for (const code of ["NETWORK", "UNKNOWN", "INTERNAL", "RPC_UNAVAILABLE", "SUBMISSION_UNKNOWN", "IDEMPOTENCY_IN_FLIGHT"]) { assert.equal(at(code, "POST", "/v1/orgs/o/proposals/p/execute"), "unknown", code); assert.equal(at(code, "GET", "/v1/orgs/o/proposals/p"), "none", code); }
-  assert.equal(at("APPROVAL_MISSING", "POST", "/v1/orgs/o/proposals/p/execute"), "none");
+  const execute = "/v1/orgs/o/proposals/p/execute"; const proved = ["BAD_REQUEST", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "RATE_LIMITED", "IDEMPOTENCY_MISMATCH", "INFEASIBLE", "APPROVAL_MISSING", "PLAN_EXPIRED", "RELAYER_BUSY"];
+  for (const code of [...Object.keys(API_NEXT), "A_NEW_CODE"]) { assert.equal(at(code, "POST", execute), proved.includes(code) ? "none" : "unknown", code); assert.equal(at(code, "GET", "/v1/orgs/o/proposals/p"), "read", code); assert.equal(at(code, "POST", "/v1/orgs"), "none", code); }
+});
+test("an ordinary error is not blamed on the wallet, and a lost connection is named", () => {
+  const plain = problemOf(new Error("the solver stopped")); assert.doesNotMatch(plain.next, /wallet/i);
+  for (const e of [new TypeError("Failed to fetch"), new TypeError("Load failed"), new TypeError("NetworkError when attempting to fetch resource.")]) assert.equal(problemOf(e).code, "NETWORK");
 });
 test("every wallet error code has a next step", () => {
   const codes = [...new Set([...read("../lib/wallet.ts").matchAll(/new WalletError\("([A-Z_]+)"/g)].map((m) => m[1]!))]; assert.ok(codes.length >= 4);
@@ -32,10 +39,33 @@ test("every wallet error code has a next step", () => {
 test("contract refusals are explained in words", () => {
   for (const n of [3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 34, 35, 36, 99]) { const p = problemOf(refusal(new Error(`HostError: Error(Contract, #${n})`))); complete(p); assert.equal(p.money, "none"); assert.doesNotMatch(p.what, /HostError/); }
 });
-test("a transaction that was sent without an answer is never reported as not sent", () => {
-  for (const [file, code] of [["../lib/tx.ts", "TX_UNKNOWN"], ["../lib/funding.ts", "TX_UNKNOWN"], ["../features/private-round/lib/chain.ts", "unconfirmed"]] as const) assert.ok(read(file).includes(`"${code}"`), file);
-  const e = explain(new ChainError("Stellar has not confirmed transaction abc… yet. It may still go through.", "unconfirmed"), deployment as Deployment); assert.equal(e.code, "UNCONFIRMED"); assert.match(e.next, /Do not repeat/);
-  const s = new RoundError("SETTLEMENT_UNCONFIRMED", e.message); assert.equal(s.money, "unknown"); assert.match(s.next, /Do not settle again/);
+const keys = Keypair.random(); const signed = new TransactionBuilder(new Account(keys.publicKey(), "0"), { fee: "100", networkPassphrase: Networks.TESTNET }).addOperation(Operation.bumpSequence({ bumpTo: "1" })).setTimeout(30).build(); signed.sign(keys);
+const failure = (p: Promise<unknown>) => p.then(() => assert.fail("it did not fail"), problemOf);
+test("a transaction that was sent without an answer is never reported as not sent", async () => {
+  const pending = async () => ({ status: "PENDING" }) as any; const lost = async () => { throw new Error("Failed to fetch"); };
+  const unanswered = { "the send had no answer": { sendTransaction: lost, pollTransaction: lost }, "the wait had no answer": { sendTransaction: pending, pollTransaction: lost }, "it was not found in time": { sendTransaction: pending, pollTransaction: async () => ({ status: "NOT_FOUND" }) as any } };
+  for (const [name, server] of Object.entries(unanswered)) for (const money of ["unknown", "none"] as const) { const p = await failure(sendAndWait(server, signed, money)); assert.equal(p.code, "TX_UNKNOWN", name); assert.equal(p.money, money, name); assert.match(p.next, /Do not repeat/); }
+  const refused = await failure(sendAndWait({ sendTransaction: async () => ({ status: "ERROR" }) as any, pollTransaction: lost }, signed, "unknown")); assert.equal(refused.money, "none"); assert.equal(refused.code, "TX_REFUSED");
+  const failed = await failure(sendAndWait({ sendTransaction: pending, pollTransaction: async () => ({ status: "FAILED" }) as any }, signed, "unknown")); assert.equal(failed.money, "none"); assert.equal(failed.code, "TX_FAILED");
+  const bought = await failure(submit({ submitTransaction: lost }, signed)); assert.equal(bought.money, "unknown"); assert.match(bought.next, /Do not repeat/);
+  const said = await failure(submit({ submitTransaction: async () => { throw Object.assign(new Error("400"), { response: { data: { extras: { result_codes: { transaction: "tx_failed", operations: ["op_under_dest_min"] } } } } }); } }, signed)); assert.equal(said.money, "none"); assert.match(said.what, /op_under_dest_min/);
+});
+test("only paying an invoice directly leaves open whether money moved", () => { assert.equal(moneyIfUnanswered("pay_direct"), "unknown"); for (const m of ["register", "accept", "reject", "cancel", "dispute", "set_policy_v2", "revoke_policy"]) assert.equal(moneyIfUnanswered(m), "none", m); });
+test("when Stellar cannot be reached, no contract, account or path is blamed", async () => {
+  const real = globalThis.fetch; const answers: [string, typeof fetch][] = [["offline", async () => { throw new TypeError("Failed to fetch"); }], ["502", async () => new Response("bad gateway", { status: 502 })], ["a web page instead of an answer", async () => new Response("<html></html>", { status: 200 })]];
+  for (const [name, answer] of answers) { globalThis.fetch = answer; try {
+    const p = [await failure(accountOf(server(), keys.publicKey())), await failure(prepare(server(), signed)), await failure(readObligation("ab".repeat(32))), await failure(obligationIdFor(keys.publicKey(), "x")), await failure(trustedLatestLedger()), await failure(loadBalances(keys.publicKey(), "USDC", keys.publicKey())), await failure(quoteDex("USDC", keys.publicKey(), "1"))];
+    p.forEach((x, i) => { assert.equal(x.code, "NETWORK", `${name} ${i}: ${x.what}`); assert.equal(x.money, "none"); complete(x); });
+  } finally { globalThis.fetch = real; } }
+});
+test("an account that does not exist is not a lost connection", async () => { assert.equal(await accountOf({ getLedgerEntries: async () => ({ entries: [], latestLedger: 1 }) }, keys.publicKey()), null); });
+test("the API client never treats an unreadable answer as success", async () => {
+  const real = globalThis.fetch; globalThis.fetch = async () => new Response("<html></html>", { status: 200 });
+  try { const p = await failure(api("GET", "/v1/x")); assert.equal(p.money, "read"); assert.match(p.what, /cannot read/); assert.equal((await failure(api("POST", "/v1/orgs/o/proposals/p/execute", {}))).money, "unknown"); } finally { globalThis.fetch = real; }
+});
+test("what is known about the settlement comes before what one step knows", () => {
+  const e = new RoundError("NETWORK", "Testnet could not be reached."); assert.equal(moneyIn(e, { settled: false, mayHaveSettled: false }), "none");
+  assert.equal(moneyIn(e, { settled: false, mayHaveSettled: true }), "unknown"); assert.equal(moneyIn(e, { settled: true, mayHaveSettled: true }), "once");
 });
 test("every private round error has three parts", () => {
   const source = read("../features/private-round/lib/round.ts"); const table = source.slice(source.indexOf("const ADVICE"), source.indexOf("as const satisfies"));

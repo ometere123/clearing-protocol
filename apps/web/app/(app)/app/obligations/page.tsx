@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { problemOf, type Problem } from "@/lib/problem";
+import { MONEY, problemOf, type Problem } from "@/lib/problem";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { parseObligationCsv } from "@clearing-stellar/sdk/src/csv";
 import { api } from "@/lib/api";
@@ -83,7 +83,8 @@ function RegisterDialog({ open, onClose, me, onDone }: { open: boolean; onClose:
     try {
       const amount = parseUnits(f.amount);
       const r = await registerObligation(me, { debtor: f.debtor.trim(), ref: f.ref.trim(), amount, partial: f.partial, priority: Number(f.priority), dueUnix: f.due ? BigInt(Math.floor(Date.parse(f.due + "T00:00:00Z") / 1000)) : 0n, docCommitment: f.doc || undefined });
-      const oid = await obligationIdFor(me, f.ref.trim());
+      // The invoice is registered. If its id cannot be read now, the list still shows it, so this must not look like a failure.
+      const oid = await obligationIdFor(me, f.ref.trim()).catch(() => null);
       onDone(`Registered ${f.ref.trim()} for ${f.amount} ${code}. Transaction ${shortHash(r.hash)}. The debtor can now accept it.`, oid); setF({ debtor: "", ref: "", amount: "", priority: "1", partial: true, due: "", doc: "" }); onClose();
     } catch (x: any) { setErr(problemOf(x)); } finally { setBusy(false); }
   };
@@ -106,29 +107,30 @@ function RegisterDialog({ open, onClose, me, onDone }: { open: boolean; onClose:
     </Dialog>);
 }
 
-type CsvState = "pending" | "registered" | "skipped" | "failed";
+type CsvState = "pending" | "registered" | "skipped" | "failed" | "unconfirmed";
 function CsvDialog({ open, onClose, me, onDone }: { open: boolean; onClose: () => void; me: string; onDone: () => void }) {
   const KEY = `clearing.csvdraft.${me}`;
   const [csv, setCsv] = useState(""); const [parsed, setParsed] = useState<ReturnType<typeof parseObligationCsv> | null>(null);
-  const [status, setStatus] = useState<Record<string, { s: CsvState; note?: string }>>({}); const [busy, setBusy] = useState(false); const [stop, setStop] = useState(false);
+  const [status, setStatus] = useState<Record<string, { s: CsvState; note?: string }>>({}); const [busy, setBusy] = useState(false); const [stop, setStop] = useState<Problem | null>(null);
   useEffect(() => { if (open) try { const d = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (d?.csv) { setCsv(d.csv); setStatus(d.status ?? {}); setParsed(parseObligationCsv(d.csv)); } } catch {} }, [open, KEY]);
   const save = (c: string, st: typeof status) => { try { localStorage.setItem(KEY, JSON.stringify({ csv: c, status: st })); } catch {} };
   const mine = parsed ? parsed.rows.filter((r) => r.creditor === me) : [];
   const remaining = mine.filter((r) => status[r.ref]?.s !== "registered" && status[r.ref]?.s !== "skipped");
   const run = async () => {
-    setBusy(true); setStop(false); const st = { ...status }; const stopRef = { v: false };
+    setBusy(true); setStop(null); const st = { ...status }; let why: Problem | null = null;
+    const halt = (ref: string, e: unknown) => { why = problemOf(e); st[ref] = { s: why.code === "TX_UNKNOWN" ? "unconfirmed" : "failed", note: why.what }; setStatus({ ...st }); save(csv, st); };
     try {
       for (const r of mine) {
         if (st[r.ref]?.s === "registered" || st[r.ref]?.s === "skipped") continue;
         // Interrupted-import safety: ask the chain whether this reference already exists before signing anything.
-        const existing = await obligationIdFor(me, r.ref).catch(() => null);
+        let existing: string | null; try { existing = await obligationIdFor(me, r.ref); } catch (e) { halt(r.ref, e); break; }
         if (existing) { st[r.ref] = { s: "skipped", note: "already on-chain" }; setStatus({ ...st }); save(csv, st); continue; }
         try { await registerObligation(me, { debtor: r.debtor, ref: r.ref, amount: BigInt(r.amount), dueUnix: r.dueUnix ?? 0n, partial: r.partial_allowed, priority: r.weight }); st[r.ref] = { s: "registered" }; }
-        catch (e: any) { st[r.ref] = { s: "failed", note: e.message }; setStatus({ ...st }); save(csv, st); stopRef.v = true; break; }
+        catch (e) { halt(r.ref, e); break; }
         setStatus({ ...st }); save(csv, st);
       }
     } finally { setBusy(false); onDone(); }
-    if (stopRef.v) setStop(true);
+    setStop(why);
   };
   const counts = { registered: Object.values(status).filter((x) => x.s === "registered").length, skipped: Object.values(status).filter((x) => x.s === "skipped").length };
   const clear = () => { setCsv(""); setParsed(null); setStatus({}); try { localStorage.removeItem(KEY); } catch {} };
@@ -139,8 +141,8 @@ function CsvDialog({ open, onClose, me, onDone }: { open: boolean; onClose: () =
       <div className="row"><button className="btn" disabled={!csv.trim() || busy} onClick={() => { setParsed(parseObligationCsv(csv)); save(csv, status); }}>Validate</button>
         {parsed && parsed.errors.length === 0 && mine.length > 0 && <button className="btn btn-primary" disabled={busy || remaining.length === 0} onClick={() => void run()}>{busy ? "Registering…" : counts.registered + counts.skipped > 0 ? `Resume: ${remaining.length} row(s) left` : `Register ${mine.length} row(s) where I am the creditor`}</button>}</div>
       {parsed && (parsed.errors.length === 0 ? <div className="banner ok" role="status">All {parsed.rows.length} rows are valid. {mine.length} are yours to register; {parsed.rows.length - mine.length} belong to other creditors.</div> : <div className="banner err" role="alert"><b>{parsed.errors.length} problem(s):</b><ul>{parsed.errors.map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul></div>)}
-      {stop && <div className="banner warn" role="alert"><b>The import stopped at a row that failed.</b> No money moved, and the invoices already registered are kept. Correct the problem and press Resume.</div>}
-      {mine.length > 0 && <div tabIndex={0} className="ws-tablewrap" style={{ border: "1px solid var(--ws-line)", borderRadius: 8 }}><table><thead><tr><th>Reference</th><th className="num">Amount (base units)</th><th>Due (UTC)</th><th>Progress</th></tr></thead><tbody>{mine.map((r) => { const x = status[r.ref]; return <tr key={r.ref}><td>{r.ref}</td><td className="num">{r.amount}</td><td>{r.dueUnix ? new Date(Number(r.dueUnix) * 1000).toISOString().slice(0, 10) : "—"}</td><td>{x ? <Pill tone={x.s === "registered" ? "ok" : x.s === "failed" ? "err" : "info"}>{x.s}{x.note ? `, ${x.note}` : ""}</Pill> : <Pill>pending</Pill>}</td></tr>; })}</tbody></table></div>}
+      {stop && <div className="banner warn" role="alert" data-code={stop.code}><b>The import stopped.</b> {stop.what} {MONEY[stop.money]} The invoices already registered are kept. {stop.code === "TX_UNKNOWN" ? "Wait three minutes, then press Resume. It first asks Stellar whether this row is registered, so no row is registered twice." : `${stop.next} Then press Resume.`}</div>}
+      {mine.length > 0 && <div tabIndex={0} className="ws-tablewrap" style={{ border: "1px solid var(--ws-line)", borderRadius: 8 }}><table><thead><tr><th>Reference</th><th className="num">Amount (base units)</th><th>Due (UTC)</th><th>Progress</th></tr></thead><tbody>{mine.map((r) => { const x = status[r.ref]; return <tr key={r.ref}><td>{r.ref}</td><td className="num">{r.amount}</td><td>{r.dueUnix ? new Date(Number(r.dueUnix) * 1000).toISOString().slice(0, 10) : "—"}</td><td>{x ? <Pill tone={x.s === "registered" ? "ok" : x.s === "failed" ? "err" : x.s === "unconfirmed" ? "warn" : "info"}>{x.s}{x.note ? `, ${x.note}` : ""}</Pill> : <Pill>pending</Pill>}</td></tr>; })}</tbody></table></div>}
     </Dialog>);
 }
 

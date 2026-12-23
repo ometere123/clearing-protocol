@@ -1,11 +1,12 @@
 "use client";
-// Judge Lab: a REAL Stellar Testnet run, executed from this browser tab with throwaway keys generated here (never your wallet).
+// The Lab: a REAL Stellar Testnet run, executed from this browser tab with throwaway keys generated here (never your wallet).
 // Every step below is an actual network operation; the result lists only what the network confirmed.
 import { Buffer } from "buffer";
 import { Asset, Keypair, Operation } from "@stellar/stellar-sdk";
 import { Chain, TESTNET, addr, bool, buildPlan, bytes32, i128, obligationId, planToScVal, u32, u64, verifyAuthorizationRequest } from "@clearing-stellar/soroban";
 import { sha256Hex, type Snapshot } from "@clearing-stellar/schema";
 import { solveAndVerify } from "./solver";
+import { Trouble, problemOf, type Money } from "./problem";
 import manifest from "../../../deployments/testnet.json";
 
 (globalThis as any).Buffer ??= Buffer;
@@ -14,7 +15,15 @@ const UNIT = 10_000_000n; const u = (n: number) => BigInt(n) * UNIT;
 export interface JudgeStep { name: string; detail?: Record<string, unknown>; at: number }
 export interface JudgeResult { contract: string; token: string; wasmSha256: string; settleTx: string; settleLedger: number; batchId: string; grossDischarge: string; cashMoved: string; steps: JudgeStep[]; replayRejected: boolean }
 
+/** Any stop says how far the test settlement got, because only that decides whether test money moved. */
 export async function runJudgeOnTestnet(onStep: (s: JudgeStep) => void, signal: AbortSignal): Promise<JudgeResult> {
+  const settlement: { money: Money } = { money: "none" };
+  try { return await play(onStep, signal, settlement); } catch (e) {
+    const p = problemOf(e); const offline = p.code === "NETWORK" || /fetch|network error|status code|timeout|account not found/i.test(p.what);
+    throw new Trouble("LAB_STOPPED", offline ? "Stellar Testnet did not answer, so the run stopped." : `The run stopped. ${p.what}`, "Run it again. Every run uses new keys and test money only.", settlement.money);
+  }
+}
+async function play(onStep: (s: JudgeStep) => void, signal: AbortSignal, settlement: { money: Money }): Promise<JudgeResult> {
   const steps: JudgeStep[] = []; const t0 = Date.now();
   const step = (name: string, detail?: Record<string, unknown>) => { if (signal.aborted) throw new Error("Cancelled"); const s = { name, detail, at: Date.now() - t0 }; steps.push(s); onStep(s); };
   const chain = new Chain(TESTNET);
@@ -82,11 +91,13 @@ export async function runJudgeOnTestnet(onStep: (s: JudgeStep) => void, signal: 
   }
   step(`Independently verified ${reqs.length} authorization requests, then each participant signed its own`, { signers: reqs.length });
   const tx = await chain.buildSettleTx(relayer!, cid, signed, built.plan);
-  const sent = await chain.sendRaw(tx.xdr);
+  settlement.money = "unknown"; const sent = await chain.sendRaw(tx.xdr);
   if (sent.status !== "PENDING") throw new Error(`send status ${sent.status}`);
   let landed: { status: string; ledger?: number } = { status: "NOT_FOUND" };
   for (let i = 0; i < 60 && landed.status === "NOT_FOUND"; i++) { await new Promise((r) => setTimeout(r, 1000)); landed = await chain.txStatus(tx.hash); }
-  if (landed.status !== "SUCCESS") throw new Error(`settle transaction ended ${landed.status}`);
+  if (landed.status === "FAILED") settlement.money = "none";
+  if (landed.status !== "SUCCESS") throw new Error(landed.status === "FAILED" ? "The settlement failed and changed nothing" : "Stellar has not confirmed the settlement yet");
+  settlement.money = "once";
   step("settle() confirmed on Stellar Testnet", { tx: tx.hash, ledger: landed.ledger });
 
   const receipt: any = await chain.read(relayer!.publicKey(), cid, "get_receipt", [bytes32(built.plan.batch_id)]);

@@ -8,6 +8,7 @@ import { parseSnapshot, deadlineWeight, referenceDay, type Snapshot } from "@cle
 import { AuthRejection, TESTNET_PASSPHRASE, assertObligationMatches, assertSnapshotFresh, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "@clearing-stellar/soroban";
 import manifest from "../../../deployments/testnet-usdc.json";
 import { solveAndVerify } from "./solver";
+import { unreachable } from "./problem";
 
 export const PINNED: TrustedDeployment & { rpcUrl: string; wasmSha256: string } = {
   passphrase: TESTNET_PASSPHRASE,
@@ -17,21 +18,28 @@ export const PINNED: TrustedDeployment & { rpcUrl: string; wasmSha256: string } 
   wasmSha256: manifest.wasm_sha256,
 };
 
-const server = () => new rpc.Server(PINNED.rpcUrl);
+export const server = () => new rpc.Server(PINNED.rpcUrl, { timeout: 30_000 });
+/** Stellar's own answers, refusals included, come back as results. So a thrown error always means there was no usable answer. */
+export const ask = <T,>(question: Promise<T>): Promise<T> => question.then((r) => { if (r === undefined || r === null) throw unreachable(); return r; }, () => { throw unreachable(); }); // a web page in place of an answer reaches us as nothing
+/** null when the account does not exist. The SDK's getAccount reports every failure, even a lost connection, as "Account not found". */
+export async function accountOf(s: Pick<rpc.Server, "getLedgerEntries">, address: string): Promise<Account | null> {
+  const found = (await ask(s.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(address).xdrPublicKey() }))).then((r) => ({ entry: r.entries[0] })))).entry;
+  return found ? new Account(address, String((found.val as any).value.seqNum)) : null;
+}
 const reader = () => new Account(Keypair.random().publicKey(), "0"); // read-only simulation needs no funded account
 const bytes32 = (hex: string) => xdr.ScVal.scvBytes(Uint8Array.from(hex.match(/../g)!.map((h) => parseInt(h, 16))) as any);
 
 async function sim(contractId: string, method: string, args: xdr.ScVal[]): Promise<{ value: any; ledger: number }> {
   const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(contractId).call(method, ...args)).setTimeout(30).build();
-  const r: any = await server().simulateTransaction(tx);
+  const r: any = await ask(server().simulateTransaction(tx));
   if (rpc.Api.isSimulationError(r)) throw new Error(`${method}: ${r.error}`);
   return { value: scValToNative(r.result.retval), ledger: r.latestLedger };
 }
-export const trustedLatestLedger = async (): Promise<number> => (await server().getHealth()).latestLedger; // getLatestLedger would download the whole ledger
+export const trustedLatestLedger = async (): Promise<number> => (await ask(server().getHealth())).latestLedger; // getLatestLedger would download the whole ledger
 
 /** The code actually deployed at the pinned contract id must be the code this application was built for. */
 export async function assertDeployedCodeIsPinned(): Promise<void> {
-  const wasm = await server().getContractWasmByContractId(PINNED.contractId);
+  const wasm = await ask(server().getContractWasmByContractId(PINNED.contractId));
   const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(wasm)))).map((b) => b.toString(16).padStart(2, "0")).join("");
   if (h !== PINNED.wasmSha256) throw new AuthRejection("DEPLOYMENT_MISMATCH", "the contract code deployed at the pinned address is not the audited build this application pins");
 }

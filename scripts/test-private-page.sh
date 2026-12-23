@@ -17,6 +17,8 @@ run errors node --no-warnings qa/private-round-errors.cjs
 finish
 run balance node --no-warnings qa/private-round-balance.cjs
 run reload node --no-warnings qa/private-round-reload.cjs
+finish
+run lost node --no-warnings qa/private-round-lost.cjs
 run next node --no-warnings qa/private-round-next.cjs
 run next-wallets PATH_KIND=wallets node --no-warnings qa/private-round-next.cjs
 finish

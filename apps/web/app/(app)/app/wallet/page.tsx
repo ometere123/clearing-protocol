@@ -1,5 +1,5 @@
 "use client";
-import { problemOf } from "@/lib/problem";
+import { problemOf, type Problem } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/Session";
 import { CIRCLE_FAUCET, addTrustline, buyOnDex, friendbot, loadBalances, quoteDex, type Balances, type DexQuote } from "@/lib/funding";
@@ -8,7 +8,7 @@ import { Dialog, Notice, PageHeader, Panel, Pill, Stat, useAsset, type Note } fr
 export default function WalletPage() {
   const s = useSession(); const me = s.address!; const { code, sandbox } = useAsset(); const issuer: string | null = s.config?.settlement_asset?.issuer ?? null;
   const [b, setB] = useState<Balances | null>(null); const [busy, setBusy] = useState<string | null>(null); const [note, setNote] = useState<Note | null>(null);
-  const [dex, setDex] = useState(false); const [amt, setAmt] = useState("100"); const [q, setQ] = useState<DexQuote | null | undefined>(undefined);
+  const [dex, setDex] = useState(false); const [amt, setAmt] = useState("100"); const [q, setQ] = useState<DexQuote | null | undefined>(undefined); const [noQuote, setNoQuote] = useState<Problem | null>(null);
   const load = useCallback(() => { loadBalances(me, code, issuer).then(setB, (e) => setNote({ ...problemOf(e), what: "Your balances could not be read from Stellar." })); }, [me, code, issuer]);
   useEffect(() => { load(); }, [load]);
   const run = async (key: string, fn: () => Promise<string | void>, done: string) => {
@@ -39,8 +39,9 @@ export default function WalletPage() {
     </Panel>
     <Dialog open={dex} onClose={() => setDex(false)} title={`Buy Testnet ${code} with XLM (optional)`} footer={<><button className="btn" onClick={() => setDex(false)}>Cancel</button><button className="btn btn-primary" disabled={!q || !!busy} onClick={() => void run("dex", async () => { const h = await buyOnDex(me, code, issuer!, amt, q!.sendMax); setDex(false); return h; }, `Bought ${amt} ${code} on the Testnet DEX.`)}>{busy === "dex" ? "Waiting for wallet…" : q ? `Sign: spend at most ${q.sendMax} XLM` : "Get a quote first"}</button></>}>
       <p className="label">This swaps Testnet XLM for Testnet {code} through the public Stellar Testnet order books. Get a quote first; the transaction carries a hard ceiling on XLM spent, so the network rejects it instead of overspending.</p>
-      <form className="row" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); setQ(undefined); quoteDex(code, issuer!, amt).then(setQ, () => setQ(null)); }}>
+      <form className="row" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); setQ(undefined); setNoQuote(null); quoteDex(code, issuer!, amt).then(setQ, (x) => setNoQuote(problemOf(x))); }}>
         <label className="field" style={{ flex: 1 }}>{code} to receive<input inputMode="decimal" value={amt} onChange={(e) => { setAmt(e.target.value); setQ(undefined); }} /></label><button className="btn" type="submit" disabled={!/^[1-9][0-9]{0,8}(\.[0-9]{1,7})?$/.test(amt)}>Get quote</button></form>
+      <Notice n={noQuote} />
       {q === null && <div className="banner warn" role="alert">No path found: the Testnet order books may have no liquidity for this amount. Try a smaller amount or use Circle's faucet.</div>}
       {q && <div className="banner ok" role="status">Receive <b>{q.destAmount} {code}</b> for about <b>{Number(q.sourceAmount).toFixed(4)} XLM</b>. Ceiling signed: <b>{q.sendMax} XLM</b> (quote + 5%).</div>}
     </Dialog>

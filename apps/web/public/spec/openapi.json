@@ -97,6 +97,7 @@
                   "APPROVAL_MISSING",
                   "ARCHIVED_STATE",
                   "PLAN_EXPIRED",
+                  "RELAYER_BUSY",
                   "RATE_LIMITED",
                   "TOKEN_UNAVAILABLE",
                   "RPC_UNAVAILABLE",

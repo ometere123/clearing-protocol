@@ -632,7 +632,7 @@ export function createApp() {
       const stub = c.env.PROPOSAL_COORDINATOR.getByName(`${orgId}:${id}`);
       const key = c.req.header("idempotency-key")!;
       const out = await stub.execute({ orgId, proposalId: id, idempotencyKey: key, actor: address });
-      if (out.kind === "error") throw new ApiError(out.code as any, out.message);
+      if (out.kind === "error") throw new ApiError(out.code, out.message);
       if (out.kind === "already") return { status: 202, json: { proposal_id: id, status: "SUBMITTING", tx_hash: out.tx_hash, message: "an attempt for this proposal is already in flight" } };
       // Brief bounded wait, then report truthfully. Confirmation only ever comes from chain reconciliation.
       let r: { status: string } = { status: "SUBMITTING" };

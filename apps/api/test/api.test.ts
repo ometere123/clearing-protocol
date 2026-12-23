@@ -300,6 +300,18 @@ describe("full settlement flow against a deterministic chain", () => {
     const fits = await propose(ids.slice(0, 31)); expect(fits.status, JSON.stringify(fits.json)).toBe(201); expect(fits.json.planned).toBe(true); expect(fits.json.participants).toHaveLength(16);
   });
 
+  it("a submit request that is refused says in plain words why, and whether the settlement was already sent", async () => {
+    const s = await scenario(); const { pid } = await toReady(s); const url = `/v1/orgs/${s.org}/proposals/${pid}`; const submit = () => s.owner.req("POST", `${url}/execute`, {});
+    await E.DB.prepare("INSERT INTO job_leases (name,holder,expires_at) VALUES ('relayer','another settlement',?)").bind(Math.floor(Date.now() / 1000) + 600).run();
+    const busy = await submit(); await E.DB.prepare("DELETE FROM job_leases WHERE name = 'relayer'").run();
+    expect(busy.status).toBe(503); expect(busy.json.error).toMatchObject({ code: "RELAYER_BUSY", message: "another settlement is being sent, so this one was not submitted" }); expect(chain.sent).toHaveLength(0);
+    chain.sendBehaviour = "throw"; const ex = await submit(); expect(ex.json.status).toBe("SUBMISSION_UNKNOWN");
+    const open = await submit(); expect(open.status).toBe(409); expect(open.json.error.message).toMatch(/already sent to Stellar, and its result is not known yet/);
+    chain.land(ex.json.tx_hash); expect((await s.owner.req("GET", url)).json.proposal.status).toBe("CONFIRMED");
+    const done = await submit(); expect(done.status).toBe(409); expect(done.json.error).toMatchObject({ code: "CONFLICT" }); expect(done.json.error.message).toMatch(/already gone through/);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM execution_attempts WHERE proposal_id = ?").bind(pid).first()).c).toBe(1);
+  });
+
   it("missing approval blocks execution (APPROVAL_MISSING) and nothing is submitted", async () => {
     const s = await scenario();
     const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1), id(2), id(3)] });

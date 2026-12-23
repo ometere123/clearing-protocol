@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FrontierPanel } from "@/components/FrontierPanel";
 import { InvoiceScope } from "@/components/InvoiceScope";
 import { useSearchParams } from "next/navigation";
-import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { transferPlan } from "@clearing-stellar/schema";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
@@ -14,6 +14,9 @@ import { signAuth, walletPassphrase } from "@/lib/wallet";
 import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
 import { verifyBundle, confirmExecutionOnline, type BundleVerdict } from "@clearing-stellar/soroban";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
+
+/** The API sends a settlement within seconds of being asked. After a minute, a plan that is still READY was not submitted. */
+const SETTLES_WITHIN = 60_000;
 
 function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }) {
   const [nets, setNets] = useState<any[]>([]); const [sel, setSel] = useState(""); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -35,11 +38,25 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   // In a shared room the proposal belongs to the coordinating organisation; participants only read it and approve for their own address.
   const base = roomNet && roomOrg ? `/v1/rooms/${roomNet}/${roomOrg}/proposals/${id}` : `/v1/orgs/${org.id}/proposals/${id}`;
   const inRoom = !!(roomNet && roomOrg);
-  const [d, setD] = useState<any>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState<string | null>(null);
+  const [d, setD] = useState<any>(null); const [readErr, setReadErr] = useState<Problem | null>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState<string | null>(null);
   const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false); const [scopeReady, setScopeReady] = useState(false); const [dossier, setDossier] = useState<SigningDossier | null>(null); const [rejection, setRejection] = useState<string | null>(null);
-  const load = useCallback(async () => { try { setD(await api("GET", base)); setErr(null); } catch (e: any) { setErr(problemOf(e)); } }, [base]);
+  // When this page last asked for the settlement without learning how it ended. Until then it must not say that nothing moved, or offer to submit again.
+  const [sentAt, setSentAt] = useState<number | null>(null); const sent = useRef<number | null>(null); const mark = useCallback((at: number | null) => { sent.current = at; setSentAt(at); }, []);
+  const last = useRef<{ status: string; failed: number } | null>(null); // what the previous read said
+  /** Returns the status, or null if it could not be read. */
+  const load = useCallback(async (): Promise<string | null> => {
+    try {
+      const x = await api("GET", base); setD(x); setReadErr(null); const status: string = x.proposal.status;
+      const failed = (x.attempts ?? []).filter((a: any) => a.status === "FAILED").length; const before = last.current; last.current = { status, failed };
+      if (status === "READY" && before && failed > before.failed) { mark(null); setErr(new Trouble("SETTLE_FAILED", "Stellar ran the settlement, but it failed and changed nothing.", "Look at the attempt below. Submit again, or build a new plan.").problem); }
+      else if (sent.current && status !== "READY") { mark(null); setErr(null); } // the page now shows the outcome, or that it is still open
+      else if (sent.current && Date.now() - sent.current > SETTLES_WITHIN) { mark(null); setErr(new Trouble("NOT_SUBMITTED", "The settlement was not submitted.", "Submit it again when you are ready.").problem); }
+      return status;
+    } catch (e: any) { setReadErr(problemOf(e)); return null; }
+  }, [base, mark]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { if (d && ["SUBMITTING", "UNKNOWN"].includes(d.proposal.status)) { const t = setTimeout(() => void load(), 4000); return () => clearTimeout(t); } }, [d, load]);
+  const open = sentAt !== null || ["SUBMITTING", "UNKNOWN"].includes(d?.proposal.status);
+  useEffect(() => { if (open) { const t = setInterval(() => void load(), 4000); return () => clearInterval(t); } }, [open, load]); // also after a failed read
 
   const plan = d?.plan; const { code } = useAsset();
   const outstanding = d?.snapshot ? (d.snapshot.edges as any[]).reduce((a: bigint, e: any) => a + BigInt(e.amount), 0n) : 0n;
@@ -62,23 +79,30 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
       const sp = d.plan;
       const serverPlan = { ...sp, clearings: sp.clearings.map((c: any) => ({ ...c, amount: BigInt(c.amount) })), expected_net: sp.expected_net.map((n: string) => BigInt(n)) };
       setDossier(await prepareForSigning({ apiConfig: { passphrase: s.config.passphrase, contract_id: s.config.contract_id, settlement_token_id: s.config.settlement_token_id }, snapshot: d.snapshot, serverPlan, req: r, signer: s.address!, walletPassphrase: await walletPassphrase() }));
-    } catch (e: any) { setRejection(e instanceof AuthRejection ? `${e.code}: ${e.message}` : `VERIFICATION_FAILED: ${e.message}`); }
+    } catch (e: any) { if (e instanceof Trouble) throw e; setRejection(e instanceof AuthRejection ? `${e.code}: ${e.message}` : `VERIFICATION_FAILED: ${e.message}`); }
   });
   const approve = () => act("approve", async () => {
     const r = reqs?.find((x) => x.address === s.address); if (!r || !dossier) throw new Trouble("NOT_CHECKED", "This browser has not checked the request yet.", "Check it before you approve.");
     const sig = await signAuth(dossier.verifiedAuth.preimageXdr, s.address!, PINNED.passphrase);
     await api("POST", `${base}/approvals`, { address: s.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
   });
-  const execute = () => act("execute", async () => { await api("POST", `${base}/execute`, {}); });
+  const execute = async () => {
+    setBusy("execute"); setErr(null); mark(Date.now());
+    try { await api("POST", `${base}/execute`, {}); }
+    catch (e: any) { const p = problemOf(e); setErr(p); if (p.money === "none") mark(null); }
+    await load(); setBusy(null);
+  };
 
-  if (!d) return err ? <Notice n={err} /> : <div className="card" aria-busy="true">Loading…</div>;
-  const p = d.proposal; const verified = d.result?.verdict?.verified;
+  if (!d) return readErr ? <Notice n={readErr} /> : <div className="card" aria-busy="true">Loading…</div>;
+  const p = d.proposal; const verified = d.result?.verdict?.verified; const sentTx: string | undefined = p.tx_hash ?? d.attempts?.[0]?.tx_hash;
   return (<div className="stack" style={{ ["--gap" as any]: "20px" }}>
     <div className="ws-head"><div><span className="eyebrow">Settlement proposal</span><h1 style={{ marginTop: 4, fontSize: 18, wordBreak: "break-all" }}>{p.id}</h1></div><StatusChip s={p.status} /></div>
     {err && <Notice n={err} />}
+    {readErr && <Notice n={open ? { ...readErr, what: "The latest state could not be read.", money: "unknown", next: "Keep this page open. It tries again every few seconds." } : readErr} />}
+    {sentAt !== null && !err && !readErr && busy !== "execute" && <div className="banner warn" role="status"><b>The settlement was sent.</b> {MONEY.unknown} Keep this page open. It shows the result when Stellar has it.</div>}
     {p.status === "CONFIRMED" && <div className="banner ok"><b>Confirmed on chain.</b> Receipt read back from Soroban at ledger {p.evidence_ledger}. <a href={`${EXPLORER}/tx/${p.tx_hash}`}>View transaction</a> · <Link href={`/proof/${p.batch_id}`}>Proof page</Link></div>}
     {p.status === "CONFIRMED" && !(roomNet && roomOrg) && <BundlePanel basePath={base} />}
-    {["SUBMITTING", "UNKNOWN"].includes(p.status) && <div className="banner warn" aria-live="polite"><b>{p.status === "UNKNOWN" ? "Outcome not yet known." : "Submitted, waiting for the chain."}</b> This is not confirmed. The status updates only after the receipt is verified on-chain. Transaction {p.tx_hash ?? d.attempts?.[0]?.tx_hash ? shortHash(d.attempts[0].tx_hash) : ""}.</div>}
+    {["SUBMITTING", "UNKNOWN"].includes(p.status) && <div className="banner warn" aria-live="polite"><b>{p.status === "UNKNOWN" ? "Outcome not yet known." : "Submitted, waiting for the chain."}</b> {MONEY.unknown} This is not confirmed. The status updates only after the receipt is verified on-chain. {sentTx && <>Transaction <a href={`${EXPLORER}/tx/${sentTx}`}>{shortHash(sentTx)}</a>.</>}</div>}
     {["EXPIRED", "STALE"].includes(p.status) && <div className="banner err"><b>This plan can no longer be executed.</b> Its snapshot expired or the chain moved on. Existing approvals are not reused; build a new proposal.</div>}
     {!plan && <div className="card err"><h2 className="h3">No executable plan</h2><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Solver status: {p.solve_status}. {d.result?.result?.message ?? "No plan satisfies every limit for this snapshot."}</p></div>}
     {plan && view && (<>
@@ -111,7 +135,7 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
         </div>
         {reqs && mine >= 0 && !haveMine && (<div className="stack" style={{ ["--gap" as any]: "12px", marginTop: 12 }}>
           {!dossier && <button className="btn" disabled={!!busy} onClick={() => void verifyLocally()}>{busy === "verify" ? "Verifying in your browser…" : "Verify independently in this browser"}</button>}
-          {rejection && <div className="banner err" role="alert"><b>Signing blocked.</b> This browser refused the request before any wallet prompt: <span className="mono">{rejection}</span>. Do not approve; the server or the plan it sent is inconsistent with the pinned Testnet deployment.</div>}
+          {rejection && <div className="banner err" role="alert"><b>Signing blocked.</b> This browser refused the request before any wallet prompt: <span className="mono">{rejection}</span>. No money moved. Do not approve; the server or the plan it sent is inconsistent with the pinned Testnet deployment.</div>}
           {dossier && (<>
             <div className="banner ok" role="status"><b>Independently verified in this browser</b> against the pinned deployment (not against the API): network Stellar Testnet, contract <span className="mono">{shortAddr(PINNED.contractId)}</span>, token <span className="mono">{shortAddr(PINNED.tokenId)}</span>; plan re-solved and certified locally ({dossier.localSolveMs.toFixed(0)} ms); obligations, policies and balances re-read from Soroban at ledger {dossier.chainLedger}; authorization entry, nested token transfers, nonce {dossier.verifiedAuth.nonce}, expiry ledger {dossier.verifiedAuth.validUntil} and the signing preimage rebuilt locally and matched byte for byte.</div>
             <div className="card"><h3 className="h3">Invoices in this settlement</h3><div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Invoice</th><th>From → to</th><th className="num">Original</th><th className="num">Discharged</th><th className="num">Stays open</th><th className="num">Priority</th></tr></thead><tbody>
@@ -124,7 +148,7 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
         {p.status === "READY" && !inRoom && !["owner", "treasury_approver"].includes(org.role) && <p className="label" style={{ marginTop: 12 }}>All parties approved. Releasing a settlement needs a treasury approver or owner of this organisation.</p>}
         {inRoom && <p className="label" style={{ marginTop: 12 }}>Shared room: you can approve for your own address. The coordinating organisation releases the settlement.</p>}
         {haveMine && <p className="chip ok" style={{ marginTop: 12 }}>You approved</p>}
-        {p.status === "READY" && !inRoom && ["owner", "treasury_approver"].includes(org.role) && <div style={{ marginTop: 16 }}><button className="btn btn-bronze" disabled={!!busy} onClick={() => void execute()}>{busy === "execute" ? "Submitting…" : "Submit settlement to Stellar Testnet"}</button><p className="label" style={{ marginTop: 8 }}>All parties have approved. Submission is idempotent; if the network is unreachable the outcome is resolved by transaction hash.</p></div>}
+        {p.status === "READY" && !inRoom && ["owner", "treasury_approver"].includes(org.role) && <div style={{ marginTop: 16 }}><button className="btn btn-bronze" disabled={!!busy || sentAt !== null} onClick={() => void execute()}>{busy === "execute" ? "Submitting…" : "Submit settlement to Stellar Testnet"}</button><p className="label" style={{ marginTop: 8 }}>All parties have approved. Submission is idempotent; if the network is unreachable the outcome is resolved by transaction hash.</p></div>}
         {p.status === "COLLECTING_APPROVALS" && <p className="label" style={{ marginTop: 12 }}>{d.approvals.have.length} of {d.approvals.required.length} approvals collected.</p>}
       </div>
       {d.attempts?.length > 0 && <div className="card"><h2 className="h3">Attempts</h2><div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Transaction</th><th>Status</th><th>Note</th></tr></thead><tbody>{d.attempts.map((a: any) => <tr key={a.id}><td className="mono"><a href={`${EXPLORER}/tx/${a.tx_hash}`}>{shortHash(a.tx_hash)}</a></td><td>{a.status}</td><td>{a.error ?? ""}</td></tr>)}</tbody></table></div></div>}

@@ -2,14 +2,13 @@
 // Browser-built, wallet-signed contract calls. The transaction is assembled HERE against the PINNED deployment (never from API
 // output), simulated on a public Soroban RPC, shown to the wallet, signed by the user and submitted straight to the RPC. The user's
 // own account is the transaction source and fee payer, and the contract's `require_auth` binds every call to that same wallet.
-import { Account, Keypair, Contract, TransactionBuilder, rpc, scValToNative, xdr, nativeToScVal, Address } from "@stellar/stellar-sdk";
+import { Account, type FeeBumpTransaction, Keypair, Contract, type Transaction, TransactionBuilder, rpc, scValToNative, xdr, nativeToScVal, Address } from "@stellar/stellar-sdk";
 import { signTransaction } from "@stellar/varial-sdk";
 import { sha256Hex } from "@clearing-stellar/schema";
-import { PINNED } from "./trust";
-import { Trouble } from "./problem";
+import { PINNED, accountOf, ask, server } from "./trust";
+import { Trouble, type Money } from "./problem";
 import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
 
-const server = () => new rpc.Server(PINNED.rpcUrl);
 const reader = () => new Account(Keypair.random().publicKey(), "0");
 const addr = (a: string) => new Address(a).toScVal();
 const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
@@ -40,9 +39,30 @@ const REFUSED: Record<number, [string, string]> = {
 export function refusal(e: unknown): Error {
   const said = String((e as Error)?.message ?? e); const n = Number(/Error\(Contract, #(\d+)\)/.exec(said)?.[1]);
   if (REFUSED[n]) return new Trouble(`CONTRACT_${n}`, REFUSED[n]![0], REFUSED[n]![1]);
-  if (e instanceof TypeError) return e;
   if (/balance is not sufficient|trustline|not within the allowed range/i.test(said)) return new Trouble("LOW_FUNDS", "The paying account does not hold enough tokens, or one side cannot hold this token.", "Open Wallet & funding, add funds or the trustline, then try again.");
+  if (!/Error\(/.test(said)) return new Trouble("NOT_PREPARED", "Stellar Testnet could not prepare this step.", "Reload the page to see the latest state, then try again.");
   return new Trouble("CONTRACT_REFUSED", `The contract refused this step${Number.isNaN(n) ? "" : ` (error ${n})`}.`, "Reload the page to see the latest state, then try again.");
+}
+
+/** pay_direct is the only call here that moves tokens. */
+export const moneyIfUnanswered = (method: string): Money => (method === "pay_direct" ? "unknown" : "none");
+/** A signed transaction can still land for this long, so nobody is told to repeat it sooner. */
+const VALID_SECONDS = 120;
+/** A thrown error means no usable answer; what the contract says always comes back as an answer. */
+export async function prepare(s: rpc.Server, raw: Transaction) {
+  const sim = await ask(s.simulateTransaction(raw)); if (rpc.Api.isSimulationError(sim)) throw refusal(new Error(sim.error));
+  return rpc.assembleTransaction(raw, sim).build();
+}
+/** From here the transaction may land even if we never get an answer, so do not claim otherwise. `unanswered` says what that means for money. */
+export async function sendAndWait(s: Pick<rpc.Server, "sendTransaction" | "pollTransaction">, signed: Transaction | FeeBumpTransaction, unanswered: Money): Promise<TxOutcome> {
+  const hash = Buffer.from(signed.hash()).toString("hex");
+  const unclear = () => new Trouble("TX_UNKNOWN", `Stellar has not confirmed transaction ${hash.slice(0, 10)}… yet. It may still go through.`, "Do not repeat it yet. Wait three minutes, reload this page and look at the latest state.", unanswered);
+  const sent = await s.sendTransaction(signed).catch(() => { throw unclear(); });
+  if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new Trouble("TX_REFUSED", "Stellar refused the transaction, so it did not run.", "Wait a minute and try again.");
+  const done = await s.pollTransaction(hash, { attempts: 30, sleepStrategy: () => 1000 }).catch(() => { throw unclear(); });
+  if (done.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw unclear();
+  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Trouble("TX_FAILED", `Transaction ${hash.slice(0, 10)}… failed, and the contract changed nothing.`, "Reload the page to see the latest state, then try again.");
+  return { hash, ledger: done.ledger, returnValue: done.returnValue ? scValToNative(done.returnValue) : undefined };
 }
 
 /** Build → simulate → wallet signature → submit → wait for a final status. Throws with the contract's own error when it rejects the call. */
@@ -50,23 +70,13 @@ export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]
   const wp = await walletPassphrase();
   if (wp !== PINNED.passphrase) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet, or its network could not be read.");
   const s = server();
-  let account: Account;
-  try { account = await s.getAccount(signer); }
-  catch (e) { if (!/not found/i.test(String((e as Error)?.message))) throw e; throw new Trouble("NO_ACCOUNT", "This account does not exist on Testnet yet.", "Open Wallet & funding, fund it, then try again."); }
-  const raw = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call(method, ...args)).setTimeout(120).build();
-  const prepared = await s.prepareTransaction(raw).catch((e) => { throw refusal(e); });
+  const account = await accountOf(s, signer); if (!account) throw new Trouble("NO_ACCOUNT", "This account does not exist on Testnet yet.", "Open Wallet & funding, fund it, then try again.");
+  const raw = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call(method, ...args)).setTimeout(VALID_SECONDS).build();
+  const prepared = await prepare(s, raw);
   await assertActiveAccount(signer);
   const r = await signTransaction(prepared.toXDR(), { networkPassphrase: PINNED.passphrase, address: signer });
   if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "You declined the transaction in your wallet.");
-  const signed = TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase); const hash = Buffer.from(signed.hash()).toString("hex");
-  // From here the transaction may land even if we never get an answer, so do not claim otherwise.
-  const unclear = () => new Trouble("TX_UNKNOWN", `Stellar has not confirmed transaction ${hash.slice(0, 10)}… yet. It may still go through.`, "Do not repeat it. Reload this page in a minute and look at the invoice's state.", method === "pay_direct" ? "unknown" : "none");
-  const sent = await s.sendTransaction(signed).catch(() => { throw unclear(); });
-  if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new Trouble("TX_REFUSED", "Stellar refused the transaction, so it did not run.", "Wait a minute and try again.");
-  const done = await s.pollTransaction(sent.hash, { attempts: 30, sleepStrategy: () => 1000 }).catch(() => { throw unclear(); });
-  if (done.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw unclear();
-  if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Trouble("TX_FAILED", `Transaction ${sent.hash.slice(0, 10)}… failed, and the contract changed nothing.`, "Reload the page to see the latest state, then try again.");
-  return { hash: sent.hash, ledger: done.ledger, returnValue: done.returnValue ? scValToNative(done.returnValue) : undefined };
+  return sendAndWait(s, TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase), moneyIfUnanswered(method));
 }
 
 export const registerObligation = (creditor: string, p: { debtor: string; ref: string; amount: bigint; dueUnix?: bigint; partial: boolean; priority: number; documentText?: string; docCommitment?: string }) =>
@@ -85,13 +95,13 @@ export const revokePolicy = (owner: string, expectedVersion: number) => invokeAs
 /** Live obligation straight from Soroban (the indexer may lag by up to a minute). */
 export async function readObligation(id: string) {
   const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call("get_obligation", bytes32(id))).setTimeout(30).build();
-  const r: any = await server().simulateTransaction(tx);
+  const r: any = await ask(server().simulateTransaction(tx));
   if (rpc.Api.isSimulationError(r)) throw new Error(r.error);
   return scValToNative(r.result.retval);
 }
 export const obligationIdFor = async (creditor: string, ref: string): Promise<string | null> => {
   const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call("obligation_id", addr(creditor), bytes32(sha(ref)))).setTimeout(30).build();
-  const r: any = await server().simulateTransaction(tx);
+  const r: any = await ask(server().simulateTransaction(tx));
   if (rpc.Api.isSimulationError(r)) return null;
   const v = scValToNative(r.result.retval);
   return v ? Buffer.from(v).toString("hex") : null;
@@ -103,7 +113,7 @@ export const grantDelegate = (owner: string, delegate: string, scope: number, ex
 export const revokeDelegate = (owner: string, delegate: string) => invokeAs(owner, "revoke_delegate", [addr(owner), addr(delegate)]);
 export async function readDelegation(owner: string, delegate: string): Promise<{ scope: number; expires_ledger: number; version: number } | null> {
   const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call("get_delegation", addr(owner), addr(delegate))).setTimeout(30).build();
-  const r: any = await server().simulateTransaction(tx);
+  const r: any = await ask(server().simulateTransaction(tx));
   if (rpc.Api.isSimulationError(r)) throw new Error(r.error);
   const v: any = r.result?.retval ? scValToNative(r.result.retval) : null;
   return v ? { scope: Number(v.scope), expires_ledger: Number(v.expires_ledger), version: Number(v.version) } : null;
@@ -119,7 +129,7 @@ export const disputeAs = (actor: string, owner: string, id: string, version: num
 export async function readTokenBalance(holder: string): Promise<bigint | null> {
   try {
     const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.tokenId).call("balance", addr(holder))).setTimeout(30).build();
-    const r: any = await server().simulateTransaction(tx);
+    const r: any = await ask(server().simulateTransaction(tx));
     if (rpc.Api.isSimulationError(r)) return null;
     return BigInt(scValToNative(r.result.retval));
   } catch { return null; }

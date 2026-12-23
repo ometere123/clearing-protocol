@@ -155,7 +155,7 @@ jobs:
         run: pnpm exec tsx scripts/report-fees.mts
       - name: Settle a private round and send every attack
         run: pnpm round --attacks
-      - name: Settle rounds through the page (two widths, other debts, three wallets, declared balances, the next round, errors)
+      - name: Settle rounds through the page (two widths, other debts, three wallets, declared balances, the next round, errors, lost answers)
         env: { OUT: "${{ runner.temp }}/private-round" }
         run: scripts/test-private-page.sh
       - uses: actions/upload-artifact@v4
@@ -232,6 +232,9 @@ jobs:
         run: node --no-warnings apps/web/qa/standard-priority.cjs
       - name: Two modes, one choice, and every failure explained (390, 768 and 1280 px)
         run: node --no-warnings apps/web/qa/two-modes.cjs
+      - name: The settlement page never claims that nothing moved without proof, and approval waits until everything is shown
+        run: node --import tsx qa/settlement-truth.ts
+        working-directory: apps/web
 
   localnet:
     runs-on: ubuntu-24.04

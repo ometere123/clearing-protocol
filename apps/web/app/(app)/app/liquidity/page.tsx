@@ -1,5 +1,5 @@
 "use client";
-import { problemOf } from "@/lib/problem";
+import { problemOf, type Problem } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/Session";
 import { api } from "@/lib/api";
@@ -14,10 +14,10 @@ const money = /^(0|[1-9][0-9]{0,29})(\.[0-9]{1,7})?$/;
 
 export default function Liquidity() {
   const s = useSession(); const { code } = useAsset(); const me = s.address!;
-  const [pol, setPol] = useState<any | null | undefined>(undefined); const [bal, setBal] = useState<bigint | null | undefined>(undefined); const [ledger, setLedger] = useState<number | null>(null);
+  const [pol, setPol] = useState<any | null | undefined>(undefined); const [unread, setUnread] = useState<Problem | null>(null); const [bal, setBal] = useState<bigint | null | undefined>(undefined); const [ledger, setLedger] = useState<number | null>(null);
   const [f, setF] = useState(BLANK); const [dlg, setDlg] = useState<null | "set" | "revoke">(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
   const load = useCallback(async () => {
-    try { setPol((await api("GET", `/v1/policies/${me}`)).policy); } catch { setPol(null); }
+    try { setPol((await api("GET", `/v1/policies/${me}`)).policy); setUnread(null); } catch (e: any) { if (e?.code === "NOT_FOUND") { setPol(null); setUnread(null); } else setUnread({ ...problemOf(e), what: "Your policy could not be read from Stellar." }); }
     void readTokenBalance(me).then(setBal); void trustedLatestLedger().then(setLedger, () => {});
   }, [me]);
   useEffect(() => { void load(); }, [load]);
@@ -41,8 +41,8 @@ export default function Liquidity() {
   const hasBudget = pol?.period_budget && pol.period_budget !== "0";
   return (<>
     <PageHeader title="Liquidity" sub={<>Your treasury policy lives in the Clearing contract and is enforced there, not by this app. A settlement can only move your {code} within these limits, and only with your own signature.</>}
-      actions={<>{active && <button className="btn btn-danger" onClick={() => setDlg("revoke")}>Revoke policy</button>}<button className="btn btn-primary" onClick={openSet}>{pol ? "Replace policy" : "Create policy"}</button></>} />
-    <Notice n={note} />
+      actions={<>{active && <button className="btn btn-danger" onClick={() => setDlg("revoke")}>Revoke policy</button>}<button className="btn btn-primary" disabled={pol === undefined} onClick={openSet}>{pol ? "Replace policy" : "Create policy"}</button></>} />
+    <Notice n={note} />{unread && <><Notice n={unread} /><button className="btn" onClick={() => void load()}>Try again</button></>}
     <div className="ws-stats">
       <Stat k="Available liquidity" v={bal === undefined ? "…" : bal === null ? "unavailable" : <Amount v={bal} />} n="Wallet balance, read live from the token contract" />
       <Stat k="Per-settlement cap" v={pol === undefined ? "…" : active ? <Amount v={pol.max_debit} /> : "No policy"} n="Most one settlement may take from you" tone={pol === null ? "warn" : undefined} />
@@ -50,7 +50,7 @@ export default function Liquidity() {
       <Stat k="Policy validity" v={pol === undefined ? "…" : !active ? "n/a" : daysLeft === null ? `ledger ${pol.valid_until_ledger}` : `${daysLeft.toFixed(1)} days`} n={active ? `version ${pol.version} · ends at ledger ${pol.valid_until_ledger}` : "Create one to take part in settlements"} />
     </div>
     <Panel title="Current on-chain policy" sub="Read from Soroban, not from the application database." actions={pol === undefined ? undefined : <Pill tone={active ? "ok" : "warn"}>{active ? "Active" : pol ? "Revoked" : "None"}</Pill>}>
-      {pol === undefined ? <div className="ws-skel"><i /><i /><i /></div> : !pol ? <div className="ws-empty"><b>No policy on-chain for your address</b><span>Without a policy you cannot be included in a settlement. This protects you: nothing can move without limits you set.</span><button className="btn btn-primary" onClick={openSet}>Create policy</button></div> :
+      {pol === undefined && unread ? <div className="ws-empty"><b>Policy unknown</b><span>It could not be read, so this page does not know whether you have one.</span></div> : pol === undefined ? <div className="ws-skel"><i /><i /><i /></div> : !pol ? <div className="ws-empty"><b>No policy on-chain for your address</b><span>Without a policy you cannot be included in a settlement. This protects you: nothing can move without limits you set.</span><button className="btn btn-primary" onClick={openSet}>Create policy</button></div> :
         <dl className="kv" style={{ padding: 16 }}>
           <dt>Per-settlement cap</dt><dd><Amount v={pol.max_debit} />: the most one settlement may take from you in net cash</dd>
           <dt>Cumulative budget</dt><dd>{hasBudget ? <><Amount v={pol.period_budget} /> per {(Number(pol.period_ledgers) / LEDGERS_PER_DAY).toFixed(2)} days; <Amount v={pol.budget_remaining ?? "0"} /> left in the current window</> : "None"}</dd>

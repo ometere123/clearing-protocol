@@ -29,7 +29,7 @@ Exceeding a limit returns `429 RATE_LIMITED` with `details.retry_after_s`. Other
 
 ## Idempotency
 
-Mutations that create state require `Idempotency-Key` (8–128 chars, `[A-Za-z0-9._:-]`). Deterministic outcomes are stored and replayed on retry; a transient failure releases the key. Reusing a key with a different request returns `422 IDEMPOTENCY_MISMATCH`; a still-running request returns `409 IDEMPOTENCY_IN_FLIGHT`. Read-only endpoints and `solve`/`verify`/`frontier` need no key.
+Mutations that create state require `Idempotency-Key` (8–128 chars, `[A-Za-z0-9._:-]`). Deterministic outcomes are stored and replayed on retry; a transient failure releases the key. Reusing a key with a different request returns `422 IDEMPOTENCY_MISMATCH`; a still-running request returns `409 IDEMPOTENCY_IN_FLIGHT`. `503 RELAYER_BUSY` means that another settlement was being sent and yours was not submitted: submit it again. Read-only endpoints and `solve`/`verify`/`frontier` need no key.
 
 ## Amounts
 

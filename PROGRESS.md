@@ -83,6 +83,13 @@ Acceptance tests, written before the work:
 - All seven tests pass locally, with eight live Testnet rounds through the page.
 - The recorded round is a real one: [`6b7f3c23…`](https://stellar.expert/explorer/testnet/tx/6b7f3c23ff46d241dd1201e07a81fd2b4195966f2d2a7c409f0134204131cf15).
 
+- Hosted CI: all ten jobs passed on `eef67a2` ([run 51303475974](https://github.com/ometere123/clearing-protocol/actions/runs/51303475974)).
+- A third fresh reviewer found nine groups of problems. The serious ones: the page could say "No money moved" after money had moved, when an answer was lost; and it could offer to submit again while the first result was unknown. All fixed.
+- New tests: `apps/web/qa/settlement-truth.ts` (Standard, stand-in API, real plan and wallet messages) and `apps/web/qa/private-round-lost.cjs` (Private, real Testnet, answers cut after sending). Both run in CI. Faults planted on purpose make them fail: 11 of 11 in the unit tests, and all three browser scripts tried.
+- Those tests found two more faults, also fixed: the "Outcome not yet known" banner could crash the page, and a browser that blocks storage got a blank page on the whole site, homepage included.
+- One of about 45 demo rounds said "This round is not on Testnet" straight after opening it. Testnet's servers can differ by a ledger (measured: 1 of 7,289 answers with fresh connections, 0 of 594 on a kept connection). The page now ignores an answer older than its own last confirmed transaction and asks again. The original failure was not recorded in detail, so this cause is very likely but not proven.
+- "The page could not read the result" could stay on screen for ever if the page had read the settled round a moment earlier. Fixed, with a browser test that forces that order.
+
 ## Phase 4: prove scale
 
 Acceptance tests:
@@ -90,7 +97,13 @@ Acceptance tests:
 1. `pnpm bench:scale` solves networks of 50, 500, 2,000 and 5,000 companies, three of each. The separate TypeScript checker must accept every result and refuse the same result changed by one unit. Time, memory and machine are written to `benchmarks/scale.json`.
 2. `pnpm bench:flow --check` recomputes the week of public USDC payments from the saved file and fails if the saved result differs. The sample is refused if any payment could be missing.
 3. `pnpm bench:chain` settles 3 to 20 companies with the real contract on a local network and compares each with the limits read from Testnet.
-4. `scripts/check-scale-doc.ts` fails if a number in `docs/SCALE.md` differs from those files.
+4. `scripts/scale-doc.ts --check` fails if a number in `docs/SCALE.md` differs from those files.
+
+### Results (23 Dec)
+
+- Optimizer, one core of an Intel Xeon at 2.10 GHz: 5,000 companies and 20,000 debts in 11.15 s (median of three), 41.7 MB. All results accepted by the separate checker; all changed copies refused.
+- One settlement holds 16 companies and 31 debts (130,324 of 132,096 bytes). 16 and 32 does not fit (132,684). The product said 32 before; it now says 31, and the API refuses a plan that is too big before anyone signs.
+- A week of public USDC payments (16 to 22 Dec 2026): 2,758 payments between 12 institutions, 221,150,904 USDC. Netted per day, Clearing saves 0.5% to 46.1%. Over the whole week 86.1%, but netting pairs alone gives 86.05%. These are payments, not confirmed debts.
 
 ## Needed from the owner later
 

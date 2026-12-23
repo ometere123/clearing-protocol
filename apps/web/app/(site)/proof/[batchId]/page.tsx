@@ -1,5 +1,5 @@
 "use client";
-import { type Problem } from "@/lib/problem";
+import { Trouble, problemOf, type Problem } from "@/lib/problem";
 import { Notice } from "@/components/app/ui";
 import { use, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -17,9 +17,9 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
   useEffect(() => {
     (async () => {
       try {
-        if (batchId === "latest") { const r = await fetch("/evidence/testnet-latest.json"); if (!r.ok) throw new Error("No evidence file is published with this build."); setEv(await r.json()); }
+        if (batchId === "latest") { const r = await fetch("/evidence/testnet-latest.json").then((x) => (x.ok ? x.json() : null)).catch(() => null); if (!r) throw new Trouble("NO_EVIDENCE", "The saved evidence for this proof could not be loaded.", "Reload the page.", "read"); setEv(r); }
         else { const r = await api("GET", `/v1/receipts/${batchId}`); setLive(r); }
-      } catch (e: any) { setErr(e.message ?? "Could not load this proof."); }
+      } catch (e: any) { const p = problemOf(e); setErr(p.code === "NOT_FOUND" ? { ...p, what: "Clearing has no settlement with this id.", next: "Check the link." } : p); }
     })();
   }, [batchId]);
 

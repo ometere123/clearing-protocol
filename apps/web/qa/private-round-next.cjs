@@ -43,7 +43,10 @@ async function wallets(browser) {
 
   await press(boss, "Start the next round"); await settledOrError(boss, title(boss, "Wait for all three parties")); const second = boss.url(); check(second !== first, "the coordinator opened a new round for the same parties");
   // A loses its browser storage and must use the saved file. B and C keep theirs.
+  // C's browser never learned how the last round ended and cannot work it out, but it still has an older record with 77 left. It must not pass the old number off as the latest.
+  await P[2].evaluate(() => { const at = "clearing.private-round."; const s = JSON.parse(localStorage.getItem(at + localStorage.getItem(`${at}last`))); const old = { ...s, roundId: "0".repeat(64), remaining: { ...s.remaining, ledger: s.remaining.ledger - 100, amounts: { 1: "77", 2: "77" } } }; localStorage.setItem(at + old.roundId, JSON.stringify(old)); delete s.remaining; s.proposal.sealed.reverse(); localStorage.setItem(at + s.roundId, JSON.stringify(s)); });
   await P[0].evaluate(() => localStorage.clear()); await joinAll(second);
+  await P[2].getByText("could not check").first().waitFor(LONG); const seen = { field: await P[2].getByLabel(NAMES[2]).inputValue(), claims: await P[2].getByText("Filled in from your record").count() }; check(seen.field === "" && seen.claims === 0, `${JSON.stringify(seen)} a browser that is not sure about the last round says so and does not fill in an older amount`);
   check((await P[0].getByLabel(NAMES[0]).inputValue()) === "", "without its record, A's browser fills in nothing");
   const record = JSON.parse(require("node:fs").readFileSync(file, "utf8")); const forged = structuredClone(record); forged.remaining[0].amount = String(Number(forged.remaining[0].amount) + 1);
   const picker = P[0].getByLabel("Load your saved record"); await picker.setInputFiles({ name: "forged.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(forged)) }); await P[0].locator('[data-code="BAD_RECORD"]').waitFor(LONG); check(true, "a record with a changed amount is refused");

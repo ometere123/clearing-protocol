@@ -6,7 +6,11 @@ import { createEncryptionKey, fromHex, toHex, type EncryptionKey } from "@cleari
 import { RoundError, type Proposal } from "./round.ts";
 
 export interface SavedPolicy { balance: string; reserve: string; spendCap: string; minReceipt: string }
-export interface SavedParty { signingSecret?: string; encryptionSecret: string; encryptionPublic: string; owed: Record<number, string>; policy?: SavedPolicy }
+export interface SavedParty { signingSecret?: string; encryptionSecret: string; encryptionPublic: string;
+  /** What each commitment stands for, stored before it is sent. The chain then says which one counts, so a lost answer or a reload cannot leave a wrong amount here. */
+  debts: Record<string, string>; limits: Record<string, SavedPolicy>;
+  /** The limits this party entered last, to fill in the form. */
+  policy?: SavedPolicy }
 export interface Saved {
   roundId: string; mode: "judge" | "wallet"; relaySecret: string;
   coordinator?: { secret: string; public: string };
@@ -16,6 +20,8 @@ export interface Saved {
   /** No-wallet demo only: the settled round this one continues. */
   continues?: string;
   proposal?: Proposal; signed: Record<string, string>; transaction?: string;
+  /** When this browser last sent the settlement, while its outcome is not known. */
+  sentAt?: number;
 }
 const key = (roundId: string) => `clearing.private-round.${roundId}`;
 const LAST = "clearing.private-round.last";
@@ -31,10 +37,10 @@ export function carriedOver(token: string, parties: string[], except: string): {
   return best;
 }
 export function save(s: Saved, latest = true) { try { localStorage.setItem(key(s.roundId), JSON.stringify(s)); if (latest) localStorage.setItem(LAST, s.roundId); } catch { throw new RoundError("STORAGE", "This browser blocks local storage, so it cannot keep your private round record."); } }
-export function forget(roundId: string) { localStorage.removeItem(key(roundId)); if (lastRound() === roundId) localStorage.removeItem(LAST); }
+export function forget(roundId: string) { try { localStorage.removeItem(key(roundId)); if (lastRound() === roundId) localStorage.removeItem(LAST); } catch { /* nothing is stored when storage is blocked */ } }
 
 export const packKey = (k: EncryptionKey) => ({ secret: toHex(k.secret), public: toHex(k.public) });
 export const unpackKey = (k: { secret: string; public: string }): EncryptionKey => ({ secret: fromHex(k.secret), public: fromHex(k.public) });
 export const partyKey = (p: SavedParty): EncryptionKey => unpackKey({ secret: p.encryptionSecret, public: p.encryptionPublic });
-export function newParty(signer?: Keypair): SavedParty { const k = packKey(createEncryptionKey()); return { signingSecret: signer?.secret(), encryptionSecret: k.secret, encryptionPublic: k.public, owed: {} }; }
+export function newParty(signer?: Keypair): SavedParty { const k = packKey(createEncryptionKey()); return { signingSecret: signer?.secret(), encryptionSecret: k.secret, encryptionPublic: k.public, debts: {}, limits: {} }; }
 export const newSaved = (roundId: string, mode: Saved["mode"]): Saved => ({ roundId, mode, relaySecret: Keypair.random().secret(), parties: {}, signed: {} });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createApp } from "../src/app";
 import { ENDPOINTS, ERROR_CODES, TAGS } from "../src/api-spec";
-import { ApiError } from "../src/errors";
+import { ApiError, STATUS } from "../src/errors";
 import snapshot from "../../web/content/fixtures/flagship-snapshot.json";
 import result from "../../web/content/fixtures/flagship-result.json";
 
@@ -37,6 +37,7 @@ describe("API documentation is coupled to the implementation", () => {
     }
   });
   it("documented error table matches the server's ApiError status mapping", () => {
+    expect(ERROR_CODES.map(([code]) => code).sort()).toEqual(Object.keys(STATUS).sort()); // every code is documented
     for (const [code, status] of ERROR_CODES) expect(new ApiError(code as any, "x").status, code).toBe(status);
   });
 });

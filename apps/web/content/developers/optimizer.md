@@ -14,7 +14,7 @@ The solver lives in the `crates/` workspace. Build and run tests with `cargo tes
 
 ## WASM
 
-The same solver is compiled to WebAssembly for in-browser solving in the Judge Lab. The compiled artifact is built from the Rust crate in CI; there is no separately versioned npm package for it yet.
+The same solver is compiled to WebAssembly for in-browser solving in the Lab. The compiled artifact is built from the Rust crate in CI; there is no separately versioned npm package for it yet.
 
 > **Limitation:** No standalone npm WASM package or C ABI is published. Use the HTTP API, CLI, or build from source.
 

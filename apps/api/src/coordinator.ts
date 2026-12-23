@@ -5,6 +5,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { intentRepo, randomId, ConflictError } from "@clearing/db";
 import type { Env } from "./env";
+import type { ErrorCode } from "./errors";
 import { getChain } from "./hooks";
 import { planFromJson, type PlanJson } from "./plan-json";
 import { open } from "./crypto";
@@ -14,12 +15,19 @@ export interface ExecuteRequest { orgId: string; proposalId: string; idempotency
 export type ExecuteOutcome =
   | { kind: "submitted"; tx_hash: string; status: "PENDING" | "UNKNOWN"; attempt_id: string }
   | { kind: "already"; tx_hash: string; attempt_status: string }
-  | { kind: "error"; code: string; message: string };
+  | { kind: "error"; code: ErrorCode; message: string };
 
 /** The relayer account is a single Stellar source: two transactions built from the same on-chain sequence collide (tx_bad_seq),
  *  and a PENDING tx does not advance the chain sequence until inclusion. Build+send is therefore serialised across ALL proposals
  *  by a D1 lease ("relayer"), and the lease is held until the previous tx from this relayer is no longer pending (see waitSeq). */
 const RELAYER_LEASE = "relayer", RELAYER_TTL_S = 30;
+/** Why a plan cannot be submitted now, in plain words. The status stays in the message for programs that log it. */
+export function notReady(status?: string): string {
+  if (status === "CONFIRMED") return "this settlement has already gone through (CONFIRMED)";
+  if (status === "SUBMITTING" || status === "UNKNOWN") return `this settlement was already sent to Stellar, and its result is not known yet (${status})`;
+  if (status === "EXPIRED" || status === "STALE") return `this plan can no longer be used, so nothing was submitted (${status})`;
+  return `this plan is not ready to settle, so nothing was submitted (${status ?? "missing"})`;
+}
 async function sleep(ms: number) { await new Promise((r) => setTimeout(r, ms)); }
 
 export class ProposalCoordinator extends DurableObject<Env> {
@@ -33,7 +41,7 @@ export class ProposalCoordinator extends DurableObject<Env> {
 
     const p = await repo.getProposal(req.proposalId);
     if (!p || !p.plan_json) return { kind: "error", code: "NOT_FOUND", message: "proposal has no plan" };
-    if (p.status !== "READY") return { kind: "error", code: "CONFLICT", message: `proposal is ${p.status}, not READY` };
+    if (p.status !== "READY") return { kind: "error", code: "CONFLICT", message: notReady(p.status) };
     const plan = planFromJson(JSON.parse(p.plan_json) as PlanJson);
     const latest = await chain.latestLedger();
     if (plan.expires_ledger < latest) { await repo.transition(p.id, p.version, "READY", "EXPIRED").catch(() => {}); return { kind: "error", code: "PLAN_EXPIRED", message: "plan expired; create a new proposal" }; }
@@ -51,7 +59,7 @@ export class ProposalCoordinator extends DurableObject<Env> {
       if (r !== "LEASE_HELD") return r;
       await sleep(250);
     }
-    return { kind: "error", code: "RELAYER_BUSY", message: "another settlement is being submitted; retry shortly (nothing was submitted)" };
+    return { kind: "error", code: "RELAYER_BUSY", message: "another settlement is being sent, so this one was not submitted" };
   }
 
   private async buildAndSend(req: ExecuteRequest, p: any, plan: ReturnType<typeof planFromJson>, entries: string[], repo: ReturnType<typeof intentRepo>, now: number): Promise<ExecuteOutcome> {
@@ -60,7 +68,7 @@ export class ProposalCoordinator extends DurableObject<Env> {
     const cur0 = await repo.getProposal(p.id);
     const prior2 = await env.DB.prepare("SELECT * FROM execution_attempts WHERE org_id = ? AND proposal_id = ? ORDER BY submitted_at DESC LIMIT 1").bind(req.orgId, p.id).first<any>();
     if (prior2 && ["SUBMITTING", "PENDING"].includes(prior2.status)) return { kind: "already", tx_hash: prior2.tx_hash, attempt_status: prior2.status };
-    if (!cur0 || cur0.status !== "READY") return { kind: "error", code: "CONFLICT", message: `proposal is ${cur0?.status ?? "missing"}, not READY` };
+    if (!cur0 || cur0.status !== "READY") return { kind: "error", code: "CONFLICT", message: notReady(cur0?.status) };
     const st = await env.DB.prepare("SELECT last_seq, updated_at FROM relayer_state WHERE name='relayer'").first<{ last_seq: string; updated_at: number }>();
     // txs carry a 120 s timebound: after that window every earlier submission has either landed (chain sequence advanced) or expired,
     // so a stale hint is ignored (otherwise an expired tx would leave a permanent sequence gap).

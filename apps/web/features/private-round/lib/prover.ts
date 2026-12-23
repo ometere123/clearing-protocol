@@ -4,9 +4,10 @@ import { RoundError, type Prove, type Deployment } from "./round.ts";
 import { toHex } from "@clearing-stellar/privacy-core/private-round";
 
 async function load(name: string, sha256: string): Promise<Uint8Array> {
-  const r = await fetch(`/private-round/${name}`);
+  const lost = () => { throw new RoundError("PROVING_FILES", `The proving file ${name} could not be loaded.`); };
+  const r = await fetch(`/private-round/${name}`).catch(lost);
   if (!r.ok) throw new RoundError("PROVING_FILES", `The proving file ${name} could not be loaded (${r.status}).`);
-  const data = new Uint8Array(await r.arrayBuffer());
+  const data = new Uint8Array(await r.arrayBuffer().catch(lost));
   if (toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", data))) !== sha256) throw new RoundError("PROVING_FILES", `The proving file ${name} does not match the deployed contract. No proof was made.`);
   return data;
 }
@@ -14,6 +15,6 @@ let files: Promise<[Uint8Array, Uint8Array]> | undefined;
 export const browserProver = (d: Deployment): Prove => async (input) => {
   files ??= Promise.all([load("private_round.wasm", d.witnessWasmSha256), load("proving_key.zkey", d.provingKeySha256)]);
   let ready; try { ready = await files; } catch (e) { files = undefined; throw e; }
-  const snarkjs = await import("snarkjs");
+  const snarkjs = await import("snarkjs").catch(() => { throw new RoundError("PROVING_FILES", "The proving program could not be loaded."); });
   return snarkjs.groth16.fullProve(input, ready[0], ready[1]);
 };

@@ -33,8 +33,10 @@ const ADVICE = {
   ROUND_UNAVAILABLE: ["none", "Wait a minute and try again."], ALREADY_SETTLED: ["once", "Reload the page to see the result."], NOT_READY: ["none", "Finish the earlier steps first."],
   BAD_PUBLIC_INPUTS: ["none", "Make a new proof."], WRONG_DOMAIN: ["none", "Do not continue with this round. Start a new one."], RECORD_MISMATCH: ["none", "Do not accept it. Start a new round."], INVALID_PROOF: ["none", "Make a new proof."], BAD_NETS: ["none", "Make a new proof."],
   BAD_TOKEN: ["none", "Use a token contract address. It starts with C."], INFEASIBLE: ["none", "Change a limit, then make the proof again."], LOW_FUNDS: ["none", "Add funds, then try again."], MISSING_SIGNATURE: ["none", "Ask every party to approve, then settle."],
-  NETWORK: ["none", "Wait a minute and try again."], FAUCET: ["none", "Wait a few minutes and try again."], UNCONFIRMED: ["none", "Do not repeat the step yet. Wait a minute and reload this page. It reads the result from Stellar."],
-  SETTLEMENT_UNCONFIRMED: ["unknown", "Do not settle again yet. Wait a minute and reload this page. It reads the result from Stellar. A round can never settle twice."],
+  NETWORK: ["none", "Wait a minute and try again."], FAUCET: ["none", "Wait a few minutes and try again."], UNCONFIRMED: ["none", "Do not repeat the step yet. Wait three minutes and reload this page. It reads the result from Stellar."],
+  NO_ACCOUNT: ["none", "Fund this account with Testnet XLM, then try again."],
+  SETTLEMENT_UNCONFIRMED: ["unknown", "Do not settle again yet. Keep this page open: it shows the result when Stellar has it. A round can never settle twice."],
+  SETTLED_UNREAD: ["once", "Keep this page open. It shows the result when Stellar can be read again."],
   REJECTED: ["none", "Reload the page and try again."], FAILED: ["none", "Reload the page and look at the round before you try again."], WALLET: ["none", "Check your wallet and try again."],
   APPROVAL_EXPIRED: ["none", "Ask the coordinator for a new request."], BAD_APPROVAL: ["none", "Copy the whole approval from the party's page and paste it again."], BAD_PROPOSAL: ["none", "Do not approve it. Ask the coordinator for a new request."],
   BAD_RECORD: ["none", "Choose the file you downloaded after your last round with these parties."], NOT_COORDINATOR: ["none", "Open the round in the browser that created it."], NO_KEY: ["none", "Use the browser that joined the round."],
@@ -44,7 +46,11 @@ const ADVICE = {
 export type RoundCode = keyof typeof ADVICE;
 export class RoundError extends Error {
   readonly code: RoundCode; readonly money: Money; readonly next: string;
-  constructor(code: RoundCode, message: string, next?: string) { super(message); this.code = code; this.money = ADVICE[code][0]; this.next = next ?? ADVICE[code][1]; }
+  constructor(code: RoundCode, message: string, next?: string, money?: Money) { super(message); this.code = code; this.money = money ?? ADVICE[code][0]; this.next = next ?? ADVICE[code][1]; }
+}
+/** What an error may claim about money in this round. An error only knows about its own step, so what is already known about the settlement comes first. */
+export function moneyIn(error: RoundError, round: { settled: boolean; mayHaveSettled: boolean }): Money {
+  return round.settled ? "once" : round.mayHaveSettled ? "unknown" : error.money;
 }
 
 const INVENTORY_ERRORS: Record<number, [RoundCode, string, string?]> = {
@@ -75,11 +81,11 @@ export function explain(error: unknown, d?: Deployment): RoundError {
     if (error.kind === "signature") return new RoundError("MISSING_SIGNATURE", "A required signature is missing or not valid.");
     if (/Error\(Auth/.test(error.message)) return new RoundError("MISSING_SIGNATURE", "A required signature is missing, expired or for something else.");
     if (error.kind === "network") return new RoundError("NETWORK", error.message);
+    if (error.kind === "no-account") return new RoundError("NO_ACCOUNT", error.message);
     if (error.kind === "faucet") return new RoundError("FAUCET", error.message);
     if (error.kind === "unconfirmed") return new RoundError("UNCONFIRMED", error.message);
     return new RoundError("REJECTED", `Testnet rejected this step. ${error.message.split("\n")[0]!.slice(0, 160)}`);
   }
-  if (error instanceof TypeError && /fetch|network/i.test(error.message)) return new RoundError("NETWORK", "Testnet could not be reached.", "Check your connection and try again.");
   const said = error instanceof Error ? error.message : (error as { message?: unknown } | null)?.message;
   return new RoundError("FAILED", typeof said === "string" ? said : "Something went wrong in this page.");
 }
@@ -132,8 +138,8 @@ export class PrivateRound {
   }
 
   // ---- debts ----
-  /** Returns the opening so the debtor can keep it. */
-  async proposeDebt(source: Keypair, signer: EntrySigner, v: RoundView, slot: number, amount: bigint): Promise<Opening> {
+  /** Returns the opening. `keep` gets the commitment before anything is sent, so the debtor can store what it stands for even if no answer comes back. */
+  async proposeDebt(source: Keypair, signer: EntrySigner, v: RoundView, slot: number, amount: bigint, keep?: (commitment: bigint) => void): Promise<Opening> {
     const debtor = v.parties[debtorOf(slot)]!; const creditor = v.parties[creditorOf(slot)]!;
     if (!creditor.encryptionKey) throw new RoundError("NOT_ALL_JOINED", "Not all three parties have joined yet.");
     const opening = { amount, salt: core.randomField() }; const version = v.debts[slot]!.version + 1;
@@ -141,6 +147,7 @@ export class PrivateRound {
     const values = [amount, opening.salt];
     const toCreditor = await core.sealValues(values, creditor.encryptionKey, this.context(`debt/${version}`, slot, debtor.address, creditor.address));
     const toCoordinator = await core.sealValues(values, v.coordinatorKey, this.context(`debt/${version}`, slot, debtor.address, v.coordinator));
+    keep?.(commitment);
     await this.chain.invoke(source, this.d.inventory, "propose_debt", [bytes(this.id), u32(slot), scalar(commitment), bytes(toCreditor), bytes(toCoordinator)], [signer]);
     return opening;
   }
@@ -159,10 +166,12 @@ export class PrivateRound {
   rejectDebt(source: Keypair, signer: EntrySigner, slot: number) { return this.chain.invoke(source, this.d.inventory, "reject_debt", [bytes(this.id), u32(slot)], [signer]); }
 
   // ---- limits ----
-  async setPolicy(source: Keypair, signer: EntrySigner, v: RoundView, party: number, policy: Policy): Promise<PolicyOpening> {
+  /** `keep` works as in proposeDebt. */
+  async setPolicy(source: Keypair, signer: EntrySigner, v: RoundView, party: number, policy: Policy, keep?: (commitment: bigint) => void): Promise<PolicyOpening> {
     const opening = { policy: core.checkPolicy(policy), salt: core.randomField() };
     const sealed = await core.sealValues(core.policyValues(opening), v.coordinatorKey, this.context("policy", party, signer.address, v.coordinator));
-    await this.chain.invoke(source, this.d.inventory, "set_policy", [bytes(this.id), addr(signer.address), scalar(core.policyCommitment({ domain: v.domain, party, ...opening })), bytes(sealed)], [signer]);
+    const commitment = core.policyCommitment({ domain: v.domain, party, ...opening }); keep?.(commitment);
+    await this.chain.invoke(source, this.d.inventory, "set_policy", [bytes(this.id), addr(signer.address), scalar(commitment), bytes(sealed)], [signer]);
     return opening;
   }
 
