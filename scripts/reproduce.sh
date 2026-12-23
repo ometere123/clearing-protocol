@@ -12,8 +12,11 @@ check "Commitments, encryption and clearing rule" pnpm test:privacy-core
 check "Committed keys match the circuit, and the circuit refuses wrong plans" bash -c "pnpm circuit:check && pnpm circuit:test"
 check "Private contracts and every attack (Rust 1.100.1)" bash -c "cd contracts && cargo test --workspace --locked"
 check "Standard optimizer, brute-force oracle and contract (Rust 1.97.0)" cargo test --workspace --profile ci --locked
+check "TypeScript packages, API and page logic" bash -c "bash scripts/build-solver-wasm.sh && cargo build --release --locked -p clearing-optimizer && pnpm -r --filter '!@clearing/circuits' --filter '!@clearing-stellar/privacy-core' --if-present test"
+check "Type check, lint, documentation links" bash -c "pnpm typecheck && pnpm lint && pnpm docs:check"
 fail=0; i=0
 for name in "${ORDER[@]}"; do i=$((i+1)); if wait "${PIDS[$name]}"; then echo "PASS $name"; else echo "FAIL $name"; tail -40 "$LOGS/$i.log"; fail=1; fi; done
 [ "$fail" = 0 ] || exit 1
+echo; echo "== The deployed contracts are the recorded ones"; pnpm exec tsx scripts/check-deployed-contracts.mts
 echo; echo "== Settle on Testnet and send every attack"; pnpm round --attacks
 echo; echo "ALL PASSED. The transaction link is above, after SETTLED."

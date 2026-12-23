@@ -5,8 +5,8 @@ on:
       - 'docs/**'
       - 'evidence/**'
       - '**/*.md'
+      - '!README.md' # its example is tested
       - '!apps/web/content/**'
-      - 'deployments/**'
       - 'STATUS.json'
       - 'LICENSE'
   pull_request:
@@ -14,7 +14,7 @@ on:
       - 'docs/**'
       - 'evidence/**'
       - '**/*.md'
-      - 'deployments/**'
+      - '!README.md'
   workflow_dispatch:
 # A newer push to the same ref supersedes a running CI run.
 concurrency:
@@ -61,7 +61,7 @@ jobs:
           echo ok
       - name: No committed secrets (simple pattern scan)
         run: |
-          if grep -rnE "S[A-Z2-7]{55}\b" --include='*.ts' --include='*.tsx' --include='*.json' --include='*.md' --include='*.yml' --include='*.sh' --include='*.toml' --exclude-dir=node_modules --exclude-dir=target --exclude-dir=.next --exclude-dir=.git --exclude=pnpm-lock.yaml . ; then echo "possible Stellar secret seed committed"; exit 1; fi
+          if grep -rnE "S[A-Z2-7]{55}\b" --include='*.ts' --include='*.tsx' --include='*.mts' --include='*.mjs' --include='*.cjs' --include='*.js' --include='*.json' --include='*.md' --include='*.yml' --include='*.sh' --include='*.toml' --exclude-dir=node_modules --exclude-dir=target --exclude-dir=.next --exclude-dir=.git --exclude=pnpm-lock.yaml . ; then echo "possible Stellar secret seed committed"; exit 1; fi
           echo ok
 
   rust:
@@ -147,9 +147,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @clearing/web exec playwright install --with-deps chromium
       - run: pnpm --filter @clearing/web build
+      - name: The deployed contracts are the ones recorded in deployments/
+        run: pnpm exec tsx scripts/check-deployed-contracts.mts
       - name: Settle a private round and send every attack
         run: pnpm round --attacks
-      - name: Settle rounds through the page (390 and 1280 px, other debts, three wallets, errors)
+      - name: Settle rounds through the page (two widths, other debts, three wallets, declared balances, the next round, errors)
         env: { OUT: "${{ runner.temp }}/private-round" }
         run: scripts/test-private-page.sh
       - uses: actions/upload-artifact@v4
@@ -178,6 +180,8 @@ jobs:
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests
         run: pnpm -r --filter '!@clearing/circuits' --if-present test # the circuit job runs that package
+      - name: The Worker builds for both environments (nothing is deployed)
+        run: pnpm --filter @clearing/api run deploy:dry-run
       - name: Web production build
         run: pnpm --filter @clearing/web build
       - name: Production bundle contains no test signer
@@ -215,6 +219,8 @@ jobs:
         run: node apps/web/qa/docs-ui.cjs
       - name: Playground mutation safety (confirmation bound to the exact request, idempotency keys, stale and in-flight handling; controlled API)
         run: node apps/web/qa/playground-mutation.cjs
+      - name: Priority and left-out invoices are shown before anyone agrees (390, 768 and 1280 px)
+        run: node --no-warnings apps/web/qa/standard-priority.cjs
 
   localnet:
     runs-on: ubuntu-24.04
