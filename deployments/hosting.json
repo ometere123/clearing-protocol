@@ -67,6 +67,18 @@
     "protection": "none, as on the old project",
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://the-clearing-protocol.vercel.app",
-    "commit": "shown at https://the-clearing-protocol.vercel.app/release"
+    "commit": "shown at https://the-clearing-protocol.vercel.app/release",
+    "deployments": [
+      {
+        "commit": "130d00a",
+        "when": "2026-12-23 20:32 UTC",
+        "result": "live, but a debtor could not accept an invoice"
+      },
+      {
+        "commit": "the commit that adds this line",
+        "why": "repairs that, and the faults a reviewer found on the live site",
+        "checks": "all ten hosted checks passed on edbf014, the same code"
+      }
+    ]
   }
 }
