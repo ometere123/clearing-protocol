@@ -57,5 +57,16 @@
     "deployed_commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
     "production_deployment_id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ"
   },
-  "older_records": "Deployments before 2026-12-23 are described in evidence/deployments/ and in the Git history of this file."
+  "older_records": "Deployments before 2026-12-23 are described in evidence/deployments/ and in the Git history of this file.",
+  "vercel": {
+    "project": "the-clearing-protocol",
+    "project_id": "prj_fc6PN8ZADTdC7zi6dkNlgYlX36UA",
+    "git": "ometere123/clearing-protocol, production branch main; builds only when the last commit message has the deploy marker (apps/web/vercel.json)",
+    "root_directory": "apps/web, with files outside it",
+    "framework": "nextjs, Node 26.x",
+    "protection": "none, as on the old project",
+    "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
+    "production_domain": "https://the-clearing-protocol.vercel.app",
+    "commit": "shown at https://the-clearing-protocol.vercel.app/release"
+  }
 }
