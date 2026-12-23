@@ -87,7 +87,26 @@ Measured in [`fb0e569a…`](https://stellar.expert/explorer/testnet/tx/fb0e569a2
 | Memory | 3,460,700 bytes | 41,943,040 bytes |
 | Transaction size | 6,796 bytes | 132,096 bytes |
 | Ledger writes | 1,400 bytes | 132,096 bytes |
-| Resource fee | 9.52 XLM (Testnet) | |
+| Fee charged | 8.28 XLM (Testnet) | |
+
+**That fee was a one-off cost, not the normal price.** This was the first settlement after the contracts were deployed. When a contract's paid storage time falls below 30 days, the next settlement pays to extend it to 60 days. That rent was 8.27 XLM of the 8.28 XLM charged. A similar charge comes back roughly once a month while the contracts are in use. An earlier version of this page said 9.52 XLM, which was an estimate made before sending.
+
+Nine other settlements were charged between 0.084 and 0.108 XLM. Without rent, all ten cost about 0.004 XLM.
+
+| Settlement | Fee charged (XLM) | Storage rent in it |
+| --- | --- | --- |
+| [`fb0e569a…`](https://stellar.expert/explorer/testnet/tx/fb0e569a2882a9cdc2ea3047a5262e7245aa8ab2a6c7406a764b18892bd6cb3a) | 8.2766 | 8.2721 |
+| [`50a7e5df…`](https://stellar.expert/explorer/testnet/tx/50a7e5dfb5437f984c9ab42dce5ba321f3dc84a4d47866a1015a284e7634a1c6) | 0.1082 | 0.1037 |
+| [`5737416e…`](https://stellar.expert/explorer/testnet/tx/5737416e84c2f14462415665fa31aec925cea047f56a9433fccbb8328f7b8660) | 0.1082 | 0.1037 |
+| [`8ed35ddf…`](https://stellar.expert/explorer/testnet/tx/8ed35ddf085ce4201350e12500f72fef5ab4ca6ac5192bda832d43c956b10a23) | 0.0852 | 0.0807 |
+| [`ad192805…`](https://stellar.expert/explorer/testnet/tx/ad192805896338b9d0b42455e25681adb64159205bf11a982c8aaf9f64bfe16c) | 0.0852 | 0.0807 |
+| [`dcb13b93…`](https://stellar.expert/explorer/testnet/tx/dcb13b93083fe64f59646808453f2710d151d99b934b2e93eafb0838fb37553d) | 0.0852 | 0.0807 |
+| [`e701b5e3…`](https://stellar.expert/explorer/testnet/tx/e701b5e3656f72bad723444422ef39b8acebf401d20fb7ce16dde8819215ece2) | 0.0837 | 0.0795 |
+| [`f128379b…`](https://stellar.expert/explorer/testnet/tx/f128379b60d996eb8f7c321e953f4ca7d37ee93b3e386cba1d6228125e8909c5) | 0.1082 | 0.1037 |
+| [`f179baff…`](https://stellar.expert/explorer/testnet/tx/f179baffe274a2d184ac2a31ea6a3cb98c20313355ed7c7e7a186d8564f0028f) | 0.1078 | 0.1033 |
+| [`f6749f18…`](https://stellar.expert/explorer/testnet/tx/f6749f18a37627bb24afe16b06befe1a4ae7b5bf34f73b7aadf352f6113aaa50) | 0.1078 | 0.1033 |
+
+Check it: `pnpm exec tsx scripts/report-fees.mts`. Testnet deletes old transactions, so the numbers are also saved in `evidence/private-round/fees.json`.
 
 ## State of the project before this work
 

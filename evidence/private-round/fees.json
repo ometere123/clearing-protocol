@@ -1,0 +1,85 @@
+{
+  "source": "getTransaction on https://soroban-testnet.stellar.org",
+  "settlements": [
+    {
+      "hash": "fb0e569a2882a9cdc2ea3047a5262e7245aa8ab2a6c7406a764b18892bd6cb3a",
+      "ledger": 6395737,
+      "charged_xlm": "8.2765514",
+      "storage_rent_xlm": "8.2720563",
+      "everything_else_xlm": "0.0044951",
+      "instructions": 44073411
+    },
+    {
+      "hash": "50a7e5dfb5437f984c9ab42dce5ba321f3dc84a4d47866a1015a284e7634a1c6",
+      "ledger": 6395842,
+      "charged_xlm": "0.1081774",
+      "storage_rent_xlm": "0.1036827",
+      "everything_else_xlm": "0.0044947",
+      "instructions": 44063316
+    },
+    {
+      "hash": "5737416e84c2f14462415665fa31aec925cea047f56a9433fccbb8328f7b8660",
+      "ledger": 6395897,
+      "charged_xlm": "0.1081775",
+      "storage_rent_xlm": "0.1036827",
+      "everything_else_xlm": "0.0044948",
+      "instructions": 44065998
+    },
+    {
+      "hash": "8ed35ddf085ce4201350e12500f72fef5ab4ca6ac5192bda832d43c956b10a23",
+      "ledger": 6398576,
+      "charged_xlm": "0.0852145",
+      "storage_rent_xlm": "0.0807187",
+      "everything_else_xlm": "0.0044958",
+      "instructions": 44098652
+    },
+    {
+      "hash": "ad192805896338b9d0b42455e25681adb64159205bf11a982c8aaf9f64bfe16c",
+      "ledger": 6398589,
+      "charged_xlm": "0.0852147",
+      "storage_rent_xlm": "0.0807187",
+      "everything_else_xlm": "0.0044960",
+      "instructions": 44106521
+    },
+    {
+      "hash": "dcb13b93083fe64f59646808453f2710d151d99b934b2e93eafb0838fb37553d",
+      "ledger": 6398568,
+      "charged_xlm": "0.0852145",
+      "storage_rent_xlm": "0.0807187",
+      "everything_else_xlm": "0.0044958",
+      "instructions": 44098652
+    },
+    {
+      "hash": "e701b5e3656f72bad723444422ef39b8acebf401d20fb7ce16dde8819215ece2",
+      "ledger": 6398571,
+      "charged_xlm": "0.0837085",
+      "storage_rent_xlm": "0.0795238",
+      "everything_else_xlm": "0.0041847",
+      "instructions": 43363329
+    },
+    {
+      "hash": "f128379b60d996eb8f7c321e953f4ca7d37ee93b3e386cba1d6228125e8909c5",
+      "ledger": 6395903,
+      "charged_xlm": "0.1081776",
+      "storage_rent_xlm": "0.1036827",
+      "everything_else_xlm": "0.0044949",
+      "instructions": 44068894
+    },
+    {
+      "hash": "f179baffe274a2d184ac2a31ea6a3cb98c20313355ed7c7e7a186d8564f0028f",
+      "ledger": 6395827,
+      "charged_xlm": "0.1078358",
+      "storage_rent_xlm": "0.1033413",
+      "everything_else_xlm": "0.0044945",
+      "instructions": 44056223
+    },
+    {
+      "hash": "f6749f18a37627bb24afe16b06befe1a4ae7b5bf34f73b7aadf352f6113aaa50",
+      "ledger": 6395839,
+      "charged_xlm": "0.1078363",
+      "storage_rent_xlm": "0.1033413",
+      "everything_else_xlm": "0.0044950",
+      "instructions": 44071704
+    }
+  ]
+}
