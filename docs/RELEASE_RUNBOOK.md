@@ -66,6 +66,17 @@ Name `the-clearing-protocol`, repository `ometere123/clearing-protocol`, product
 ### If the new site does not work
 Use the old site, https://clearing-web.vercel.app. It is not changed by any of these steps. If a later deployment of the new site is bad, open the project in Vercel and press **Instant Rollback**; the free plan goes back one production deployment only.
 
+### Change the site address (not done yet)
+When a new domain is ready, do these in order. Nobody can sign in on the new address before step 2.
+
+1. Vercel project `the-clearing-protocol` → Settings → Domains: add the domain. Keep the old address, so that old links still work.
+2. `apps/api/wrangler.jsonc`, `APP_ORIGINS`, in both places (main and sandbox): add the exact address, such as `https://example.com`. If `www` is used too, it is a separate address. Update the addresses in `apps/api/test/api.test.ts` and `SITES` in `scripts/check-sign-in.mts`, then deploy the API as in step 1 above. **Ask the owner first.**
+3. Generated pages: change the address in `scripts/gen-docs.ts` and `apps/api/test/docs-capture.test.ts`, then run `pnpm docs:gen`.
+4. What a judge reads: `README.md`, `EVIDENCE.md`, `docs/SUBMISSION.md`, `docs/MARKET.md`, `docs/ARCHITECTURE.md`, `apps/web/content/developers/overview.md`, `apps/web/content/developers/quickstart.md`, `apps/web/content/docs/quickstart.md`.
+5. Records and tools: `deployments/hosting.json`, this file, the `README.md` and `package.json` of each package in `packages/`, and the defaults in `apps/web/qa/`, `scripts/` and `external-acceptance/`. They keep working with the old address.
+
+This finds what is left: `git grep -n "the-clearing-protocol.vercel.app" -- ':!evidence' ':!docs/archive'`
+
 ## 4. Final production acceptance run
 Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `BASE=https://the-clearing-protocol.vercel.app node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `EVIDENCE.md`.
 
