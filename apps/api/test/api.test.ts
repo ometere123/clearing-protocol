@@ -729,6 +729,15 @@ describe("crash-consistent projection (durable pending queue)", () => {
     // still behind in the next run: wait, and keep the position
     expect((await indexOnce(E, chain as any, C)).gap).toBe(false); expect(await gaps()).toBe(0); expect((await cursor()).last_event_id).toBe(at(6402839));
     servers = [{ latest: 6402841, events: [{ ...ev, id: at(6402840, 4096), ledger: 6402840 }] }]; expect((await indexOnce(E, chain as any, C)).events).toBe(1); expect(asked.every((x: any) => "cursor" in x)).toBe(true);
+    // Positions that no waiting will cure are gaps, and reading goes on from the oldest ledger: refused for minutes, and far ahead because the network was reset.
+    const start = async (ledger: number) => { await reset(); await E.DB.prepare("INSERT INTO indexer_cursor (contract_id,last_ledger,last_event_id,gap_detected,updated_at) VALUES (?,?,?,0,0)").bind(C, ledger, at(ledger)).run(); };
+    const refuseCursors = chain.getEvents; chain.getEvents = (async (c: string, from: any) => { if ("cursor" in from) throw new Error(`startLedger must be within the ledger range: ${oldest} - ${servers[0]!.latest}`); return refuseCursors(c, from, 50); }) as any;
+    await start(6402839); servers = [{ latest: 6402838, events: [] }]; chain.ledger = 6402838; expect((await indexOnce(E, chain as any, C)).gap).toBe(false); expect((await cursor()).last_ledger).toBe(6402839);
+    servers = [{ latest: 6402863, events: [] }]; chain.ledger = 6402863; expect((await indexOnce(E, chain as any, C)).gap).toBe(true); expect(await gaps()).toBe(1);
+    await start(6500000); chain.ledger = 6402863; expect((await indexOnce(E, chain as any, C)).gap).toBe(true); expect(await gaps()).toBe(1);
+    // exactly the oldest ledger, on a network as young as that, is still readable: no gap
+    await start(oldest); servers = [{ latest: oldest - 1, events: [] }]; chain.ledger = oldest - 1; expect((await indexOnce(E, chain as any, C)).gap).toBe(false);
+    chain.getEvents = refuseCursors; chain.ledger = 6402841;
     // a position that really is too old is still recorded as a gap
     await reset(); servers = [{ latest: 6402841, events: [] }]; await E.DB.prepare("INSERT INTO indexer_cursor (contract_id,last_ledger,last_event_id,gap_detected,updated_at) VALUES (?,?,?,0,0)").bind(C, 6281000, at(6281000)).run();
     expect((await indexOnce(E, chain as any, C)).gap).toBe(true); expect(await gaps()).toBe(1); chain.getEvents = real;

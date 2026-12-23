@@ -32,7 +32,15 @@ Then the main API, only after the owner says yes:
 ```bash
 npx wrangler deploy --env="" --var RELEASE_SHA:$(git rev-parse HEAD) --var SOLVER_WASM_SHA256:439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630
 ```
-After each one: `/v1/health` says `ok`, `/v1/config` shows the new commit, `npx wrangler secret list` still shows `AUTH_ENC_KEY` and `RELAYER_SECRET`, and `pnpm exec tsx scripts/check-sign-in.mts <api address>` passes.
+After each one, check:
+- `/v1/config` shows the new commit and `/v1/health` says `ok`.
+- `npx wrangler secret list --env sandbox` (sandbox) or `npx wrangler secret list --env=""` (main) still shows `AUTH_ENC_KEY` and `RELAYER_SECRET`.
+- From the root of the repository, `pnpm exec tsx scripts/check-sign-in.mts <api address>` passes.
+
+**The sandbox says `degraded`, and that is expected.** On 23 December at 14:57 UTC, before the update, the old version wrongly recorded a gap: a Testnet server was one ledger behind. The flag is never cleared by itself. To clear it, first compare the position in `reconcile_discrepancies` with `oldest` in the same row. If the position was not older, nothing was lost, and this clears it (sandbox shown):
+```bash
+npx wrangler d1 execute clearing --env sandbox --remote --command "UPDATE indexer_cursor SET gap_detected = 0 WHERE contract_id = 'CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA'"
+```
 
 ### Undo an API deploy
 Going back changes the code and its settings, not the database. It takes seconds. Run from `apps/api`:
@@ -57,7 +65,7 @@ Name `the-clearing-protocol`, repository `ometere123/clearing-protocol`, product
 Use the old site, https://clearing-web.vercel.app. It is not changed by any of these steps. If a later deployment of the new site is bad, open the project in Vercel and press **Instant Rollback**; the free plan goes back one production deployment only.
 
 ## 4. Final production acceptance run
-Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `EVIDENCE.md`.
+Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `BASE=https://the-clearing-protocol.vercel.app node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `EVIDENCE.md`.
 
 ## 5. Last
 Revoke the temporary Cloudflare token. Authorize (or not) the DoraHacks submission.

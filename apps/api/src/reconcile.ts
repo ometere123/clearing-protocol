@@ -26,6 +26,8 @@ export function isCursorExpiredError(e: unknown): boolean {
   return /cursor|outside|out of range|range|retention|older|start ?ledger|not (found|within)/i.test(m);
 }
 
+/** How far two Testnet servers may be apart before it counts as something else. A ledger takes about five seconds. */
+const SERVER_LAG_LEDGERS = 20;
 /** The ledger a cursor points into. NaN when it is not a Stellar cursor. */
 export const ledgerOfCursor = (cursor: string) => { const m = /^(\d{1,19})-\d+$/.exec(cursor); return m ? Number(BigInt(m[1]!) >> 32n) : Number.NaN; };
 
@@ -66,7 +68,7 @@ export async function indexOnce(env: Env, chain: ChainClient, contractId: string
   const cur = await chainReader(env.DB).cursor(contractId);
   const latest = await chain.latestLedger();
   // a previously detected gap stays flagged until an operator resolves it: it is never cleared automatically
-  let gap = !!cur?.gap_detected, newGap = false;
+  let gap = !!cur?.gap_detected, newGap = false, behind = false;
   let from: { ledger: number } | { cursor: string } = cur?.last_event_id ? { cursor: cur.last_event_id } : { ledger: cur ? cur.last_ledger : Math.max(1, latest - 1000) };
   let lastLedger = cur?.last_ledger ?? 0, lastId: string | null = cur?.last_event_id ?? null, total = 0, ledgerNow = latest;
   const touched = { obl: new Set<string>(), pol: new Set<string>() };
@@ -80,8 +82,10 @@ export async function indexOnce(env: Env, chain: ChainClient, contractId: string
       const oldest = Number(h?.oldestLedger ?? 0);
       if (!oldest) throw e;
       // Testnet answers from several servers. One that is a ledger behind the last one gives the same "outside the range" answer for a cursor that is ahead of it.
-      // Nothing was lost then: keep the position and read on in the next run.
-      if (ledgerOfCursor(from.cursor) >= oldest) break;
+      // Nothing was lost then: keep the position and read on in the next run. Only close to the newest ledger: a position that keeps being refused, or that is
+      // far ahead because Testnet was reset, leaves this range within two minutes and is recorded as a gap like any other.
+      const at = ledgerOfCursor(from.cursor);
+      if (at >= oldest && Math.abs(at - latest) <= SERVER_LAG_LEDGERS) { behind = true; break; }
       newGap = true; gap = true;
       await env.DB.batch([w.recordDiscrepancy(contractId, "EVENT_GAP", `cursor ${from.cursor} not servable; resuming at ledger ${oldest}`, cur, { oldest })]);
       from = { ledger: oldest };
@@ -118,8 +122,8 @@ export async function indexOnce(env: Env, chain: ChainClient, contractId: string
     }
     if (page.events.length < pageSize) break;
   }
-  // heartbeat only when nothing new was read; the event cursor itself is untouched
-  if (!total) await env.DB.batch([w.setCursor(contractId, Math.max(lastLedger, Math.min(latest, ledgerNow)), lastId, gap)]);
+  // heartbeat only when nothing new was read; the event cursor itself is untouched. A server that was behind told us nothing about newer ledgers.
+  if (!total) await env.DB.batch([w.setCursor(contractId, behind ? lastLedger : Math.max(lastLedger, Math.min(latest, ledgerNow)), lastId, gap)]);
   const drained = await drainProjections(env, chain, contractId, now);
   return { events: total, obligations: touched.obl.size, policies: touched.pol.size, gap, pending_projection: drained.pending };
 }

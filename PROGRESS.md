@@ -144,6 +144,12 @@ Acceptance tests, written before the work:
 5. `/release` on the new site shows the commit. Then, live: Standard demo, wallet sign-in, a Standard settlement, a private round, every "Try to cheat" button, Savings, docs, old proof links.
 6. How to undo each API deploy is in `docs/RELEASE_RUNBOOK.md`, section 3.
 
+Done so far: the API change is on the sandbox. A fresh reviewer could not break the two-site sign-in, but found that the first gap fix could stall forever after a Testnet reset, and faults in the runbook and the menu width. All fixed with tests. The main API is unchanged and waits for the owner's yes.
+
+The sandbox database still has one false gap flag from the old version. Clearing it is a database change: ask first (runbook, section 3).
+
+Phase 7 so far: README, EVIDENCE, LIMITS, SECURITY rewritten; old files in `docs/archive/`. The README has an "until the release" note to remove at the release. Video script, submission text and interview pack are drafts outside the repository.
+
 STOP/GO: 27 December 20:00 UTC. If the new site is not fully working, the owner submits the old one.
 
 ## Needed from the owner later

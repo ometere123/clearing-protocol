@@ -5,7 +5,8 @@ const base = process.env.BASE || "http://localhost:3100";
 // Standalone Next rewrites are not a reliable proxy test from locked-down
 // developer environments. Keep layout checks local, and test the real same-origin
 // API path on the hosted app unless a preview URL is explicitly supplied.
-const liveBase = process.env.LIVE_BASE || (base.startsWith("http://localhost") ? "https://clearing-web.vercel.app" : base);
+// The playground call goes through the build under test to the real API it was built with.
+const liveBase = process.env.LIVE_BASE || base;
 const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
 (async () => {
   const b = await launchBrowser(chromium);
@@ -30,7 +31,7 @@ const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
   // playground: real public call
   await p.goto(liveBase + "/developers/playground", { waitUntil: "networkidle" });
   await p.getByRole("button", { name: /^send request$/i }).click();
-  await p.waitForFunction(() => { const o = document.querySelector(".pg-out"); return o && !/Waiting for the API/.test(o.textContent); }, null, { timeout: 20000 }).catch(() => fail.push("playground: no response panel"));
+  await p.waitForFunction(() => { const o = document.querySelector(".pg-out"); return o && !/Waiting for the API|No request sent yet/.test(o.textContent); }, null, { timeout: 20000 }).catch(() => fail.push("playground: no response panel"));
   const out = await p.locator(".pg-out").first().innerText().catch(() => "");
   ok(/200/.test(out) && /deployment|contract|network/i.test(out), "playground: expected a live 200 /v1/config response, got: " + out.slice(0, 120));
   await ctx.close();

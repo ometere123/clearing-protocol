@@ -1,7 +1,7 @@
 // One product, two modes: the choice comes first, nothing switches it silently, and a failure says what to do next.
 // The Clearing API is a stand-in, so this needs no account. Nothing is signed or sent.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
-const fs = require("node:fs"); const path = require("node:path"); const { Keypair } = require("@stellar/stellar-sdk");
+const fs = require("node:fs"); const path = require("node:path"); const { Keypair } = require("@stellar/stellar-sdk"); const { install } = require("./freighter-shim.cjs");
 const BASE = process.env.BASE || "http://localhost:3100"; const out = process.env.OUT || path.join(require("node:os").tmpdir(), "two-modes-qa"); fs.mkdirSync(out, { recursive: true });
 const axe = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); const check = (ok, what) => { if (!ok) throw new Error(`CHECK FAILED: ${what}`); console.log(`ok  ${what}`); };
 const STANDARD = "Everyone can check the amounts."; const PRIVATE = "The public never sees the amounts. The coordinator does."; const TESTNET = /stellar\.org/;
@@ -26,8 +26,8 @@ const api = (u) => u.pathname === "/v1/config" ? { network: "testnet", passphras
   const atWidth = async (width) => {
     // Site
     let page = await open(width); await page.goto(BASE); check((await page.locator(".hero .lede").innerText()).match(/\./g).length === 1, `${width}px home: one sentence says what it does`);
-    await choice(page, `${width}px home`, { standard: "/demo", private: "/private" }); if (width < 1024) await page.getByRole("button", { name: "Menu" }).click();
-    const nav = page.getByRole("navigation", { name: width < 1024 ? "Mobile" : "Primary" }); check(await nav.getByRole("link", { name: "Standard", exact: true }).isVisible() && await nav.getByRole("link", { name: "Private", exact: true }).isVisible(), `${width}px home: both modes are in the navigation`);
+    await choice(page, `${width}px home`, { standard: "/demo", private: "/private" }); if (width < 1200) await page.getByRole("button", { name: "Menu" }).click();
+    const nav = page.getByRole("navigation", { name: width < 1200 ? "Mobile" : "Primary" }); check(await nav.getByRole("link", { name: "Standard", exact: true }).isVisible() && await nav.getByRole("link", { name: "Private", exact: true }).isVisible() && await nav.getByRole("link", { name: "Savings", exact: true }).isVisible(), `${width}px home: both modes and Savings are in the navigation`);
     check(await page.locator("footer a[href='/demo']").count() === 1 && await page.locator("footer a[href='/private']").count() === 1, `${width}px home: both modes are in the footer`); await tidy(page, width, "home"); await page.context().close();
     page = await open(width); await page.goto(`${BASE}/private`); await page.getByRole("button", { name: "Start with throwaway keys" }).waitFor(); await tidy(page, width, "private"); await page.context().close();
     // Recorded round, with Testnet blocked
@@ -49,5 +49,20 @@ const api = (u) => u.pathname === "/v1/config" ? { network: "testnet", passphras
     check(await alert.locator("a[href='/private/recorded']").count() === 1, `${width}px faucet down: offers a recorded round`); check(!page.url().includes("/demo") && !page.seen.some((r) => /\/v1\//.test(r.url()) && r.method() !== "GET"), `${width}px faucet down: stays private and sends the Clearing API nothing`);
     await page.getByText("What stays private, and what does not").click(); check(await page.getByText("Public invoices never become private").isVisible(), `${width}px private: says the mode never changes`); await tidy(page, width, "faucet down"); await page.context().close();
   };
+  // Signing in: the wallet is asked only when the message names the site the person is on. The wallet is a stand-in.
+  const signIn = async (names) => {
+    const kp = Keypair.random(); const page = await open(1280); await install(page, kp); const asked = []; let signedIn = false; const host = new URL(BASE).host;
+    await page.route("**/v1/session**", async (r) => {
+      const at = new URL(r.request().url()).pathname; if (at === "/v1/session") return r.fulfill({ json: signedIn ? { authenticated: true, address: kp.publicKey(), orgs: [org] } : { authenticated: false } });
+      if (at.endsWith("/challenge")) return r.fulfill({ json: { nonce: "n", message: `${names ?? host} wants you to sign in with your Stellar account:\n${kp.publicKey()}\n`, expires_at: 0 } });
+      asked.push(r.request().postDataJSON()); signedIn = true; return r.fulfill({ json: { address: kp.publicKey(), csrf_token: "c", expires_at: 0, orgs: [org] } });
+    });
+    await page.goto(`${BASE}/app`); await page.getByRole("button", { name: /connect wallet/i }).first().click(); return { page, asked };
+  };
+  let s = await signIn(); await s.page.getByText("Northwind").first().waitFor({ state: "attached" }); check(s.asked.length === 1 && s.asked[0].signature_b64.length > 80, "sign-in: a message that names this site is signed"); await s.page.context().close();
+  for (const other of ["clearing-web.vercel.app", `${new URL(BASE).host}.evil.example`]) { s = await signIn(other); await s.page.getByText(/names another website, so your wallet was not asked/).first().waitFor(); check(s.asked.length === 0, `sign-in: a message that names ${other} is not signed`); await s.page.context().close(); }
+  // The menu fits on one line at the width where it appears, also with a wallet connected.
+  for (const width of [1199, 1200]) { const page = await open(width); await page.goto(BASE); await page.locator(".site-header .btn").filter({ visible: true }).first().waitFor(); await page.waitForTimeout(500);
+    const tall = await page.evaluate(() => [...document.querySelectorAll(".site-header .bar > *")].filter((x) => x.getClientRects().length).map((x) => [x.className, x.getBoundingClientRect().height]).filter(([, h]) => h > 50)); check(!tall.length && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: the header stays on one line ${JSON.stringify(tall)}`); await page.context().close(); }
   await Promise.all([390, 768, 1280].map(atWidth)); await browser.close(); console.log("PASS");
 })().catch((e) => { console.error(e.message); process.exit(1); });
