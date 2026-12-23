@@ -1,4 +1,3 @@
-"use client";
 // The two sides of a settled round: what anyone can read, and what the holder of the keys knows.
 import type { ReactNode } from "react";
 import { PARTY_NAMES, creditorOf, type Review, type RoundView } from "./lib/round.ts";

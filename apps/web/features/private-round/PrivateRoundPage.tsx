@@ -38,7 +38,8 @@ export function PrivateRoundPage() {
       <header className="stack">
         <span className="eyebrow">Private round · Stellar Testnet</span>
         <h1 className="h2">Clear three debts without publishing the amounts</h1>
-        <p className="lede">A owes B, B owes C and C owes A. The round clears as much as it can, and one transaction pays only the difference.</p>
+        <p className="lede">A owes B, B owes C and C owes A. Your browser proves that no plan clears more within the limits each party declared. Stellar checks that proof, and one transaction pays only the difference.</p>
+        {!saved && <p>Short of time? <Link href="/private/recorded">See a finished round</Link>. It needs no Testnet and takes a few seconds.</p>}
       </header>
       <PrivacyNote />
       <ol className="pr-steps" aria-label="Progress">{STEPS.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined} data-done={i < step || undefined}><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
@@ -104,7 +105,6 @@ function Create({ api }: P) {
         <h3>Try it now, no wallet needed</h3>
         <p>This page creates three throwaway Testnet accounts and plays all three parties. The example numbers are public. You can change them.</p>
         <button className="btn btn-primary" disabled={off} onClick={() => void api.createJudge(DEFAULT_ROUND_LEDGERS)}>Start with throwaway keys</button>
-        <p className="label">Or <Link href="/private/recorded">look at a recorded round</Link> that already settled.</p>
       </div>
       <details className="pr-more">
         <summary>Use three separate wallets</summary>

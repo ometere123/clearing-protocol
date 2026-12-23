@@ -5,8 +5,8 @@ import "./globals.css";
 import { SessionProvider } from "@/components/Session";
 
 export const metadata: Metadata = {
-  title: { default: "Clearing, Settle more. Keep your business running.", template: "%s · Clearing" },
-  description: "Multilateral obligation clearing on Stellar Soroban: discharge more invoices with less cash, under limits you set, with a certificate anyone can check. Testnet only.",
+  title: { default: "Clearing: settle debts in a circle without publishing the amounts", template: "%s · Clearing" },
+  description: "Three companies settle their debts. Stellar verifies that it was the best possible deal, without seeing what they owed. Stellar Testnet only.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

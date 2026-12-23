@@ -271,6 +271,6 @@ pre.diagram { font-family: var(--mono); font-size: 12.5px; line-height: 1.35; ba
 @media (max-width: 1240px) { .dx .dx-hide-m { display: none; } .dx-searchbtn { min-width: 0; } .dx-searchbtn kbd { display: none; } }
 
 /* choosing Standard or Private */
-.modes { width: 100%; } .mode { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ink); } .mode .btn { margin-top: auto; } .mode-says { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.modes { width: 100%; } @media (min-width: 900px) { .modes { grid-template-columns: 3fr 2fr; } } .mode.quiet { background: transparent; border: 1px solid var(--divider); box-shadow: none; } .dark .mode.quiet { color: #fff; border-color: #55669c; } .dark .mode.quiet .label { color: #c7d0e8; } .mode-link { margin-top: auto; padding: 10px 0; color: inherit; font-weight: 600; text-underline-offset: 3px; } .mode { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ink); } .mode .btn { margin-top: auto; } .mode-says { font-size: 18px; font-weight: 600; line-height: 1.4; }
 /* The demo stacks below this width, so the result is out of sight while a limit is being typed. */
 @media (min-width: 928px) { .narrow-only { display: none !important; } }

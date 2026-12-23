@@ -1,5 +1,5 @@
-// The README's judge path, step 1 and "with more time", exactly as written, at phone and desktop size. Nothing is stubbed and nothing is signed.
-// Steps 2 and 3 are private-round-judge.cjs, which settles a real round and presses every "Try to cheat" button.
+// The Standard calculator, the finished USDC settlement and the savings report, at phone and desktop size. Nothing is stubbed and nothing is signed.
+// The README's private judge path is private-round-judge.cjs, which settles a real round and presses every "Try to cheat" button.
 //   BASE=https://the-clearing-protocol.vercel.app node apps/web/qa/judge-path.cjs
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const fs = require("node:fs"); const path = require("node:path"); const BASE = process.env.BASE || "http://localhost:3100"; const out = process.env.OUT || path.join(require("node:os").tmpdir(), "judge-path"); fs.mkdirSync(out, { recursive: true });
