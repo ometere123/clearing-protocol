@@ -34,7 +34,7 @@ These are made-up networks, not real companies. This is the native program; the 
 
 ## Measured: one settlement on Stellar
 
-`pnpm bench:chain` settles networks of growing size with the real contract, each one twice on local Stellar networks. The first network has raised limits, so that even the biggest ones can be measured. The second has all of Testnet's own limits. "Fits Testnet" means that the settlement really went through on the second one. On Testnet itself the largest settlement we made had 12 companies and 13 debts ([evidence](../evidence/testnet/scenarios-merged.json)).
+`pnpm bench:chain` settles networks of growing size with the real contract, each one twice on local Stellar networks. The first network has raised limits, so that even the biggest ones can be measured. The second has all of Testnet's own limits. "Fits Testnet" means that the settlement really went through on the second one. On Testnet itself, the limit was reached on 23 December 2026: 16 companies and 27 debts settled in [one transaction](https://stellar.expert/explorer/testnet/tx/3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764) of 120,756 bytes ([evidence](../evidence/testnet/settlement-16x27.json)).
 
 <!-- chain -->
 | Companies | Debts | Event data, bytes (limit 16,384) | Transaction size, bytes (limit 132,096) | Instructions, millions (limit 400) | Entries written (limit 200) | Fits Testnet |

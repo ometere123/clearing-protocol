@@ -17,7 +17,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 
 ## Standard
 
-- **Size.** One settlement holds 16 companies and 27 debts for certain, and up to 32 debts when fewer companies pay. Stellar's limit on event data comes first, then the size of the transaction. The largest settlement on Testnet itself had 12 companies. Larger networks have to be split, and each part is a separate settlement. Measurements: [docs/SCALE.md](docs/SCALE.md).
+- **Size.** One settlement holds 16 companies and 27 debts for certain, and up to 32 debts when fewer companies pay. Stellar's limit on event data comes first, then the size of the transaction. That size has settled on Testnet itself. Larger networks have to be split, and each part is a separate settlement. Measurements: [docs/SCALE.md](docs/SCALE.md).
 - For USDC the size check is up to 128 bytes too careful, so a few plans that would just fit are refused.
 - **All-or-nothing debts.** The best plan is proven with up to eight of them. With more, Clearing never settles the plan.
 - **Amounts are public.** Anyone can read who owes whom and how much.

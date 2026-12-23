@@ -21,4 +21,4 @@ Plans expire at the latest ledger + 720 (about one hour). A stale plan is reject
 
 **Soroban is authoritative.** D1 mirrors chain events; it never declares settlement confirmed on its own.
 
-> **Testnet:** One settlement always holds 16 companies and 27 debts. The deployed contract accepts at most 16 companies and 32 debts, and Stellar's limit on event data is reached first. The largest settlement on Testnet had 12 companies. Measurements: [docs/SCALE.md](https://github.com/ometere123/clearing-protocol/blob/main/docs/SCALE.md).
+> **Testnet:** One settlement always holds 16 companies and 27 debts. The deployed contract accepts at most 16 companies and 32 debts, and Stellar's limit on event data is reached first. A settlement of [exactly that size](https://stellar.expert/explorer/testnet/tx/3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764) went through on Testnet on 23 December 2026. Measurements: [docs/SCALE.md](https://github.com/ometere123/clearing-protocol/blob/main/docs/SCALE.md).

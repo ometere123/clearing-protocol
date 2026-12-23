@@ -1,0 +1,298 @@
+{
+  "what": "One Standard settlement on Stellar Testnet: 16 throwaway companies, 27 debts, Circle's Testnet USDC, the contract that was already deployed. Every company signed. Read back after it: every debt is zero, and every balance changed by exactly the difference between what the company was owed and what it owed.",
+  "ran_at": "2026-12-23T15:47:04.777Z",
+  "contract": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "tx": "3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764",
+  "ledger": 6403433,
+  "companies": 16,
+  "debts": 27,
+  "signatures": 16,
+  "payments": 15,
+  "owed_usdc": 378,
+  "cash_moved_usdc": 51,
+  "resources": {
+    "instructions": 62120597,
+    "diskReadBytes": 4160,
+    "writeBytes": 27084,
+    "readOnlyEntries": 35,
+    "readWriteEntries": 60,
+    "resourceFeeStroops": "13055058",
+    "feeChargedStroops": "11377376",
+    "envelopeBytes": 120756,
+    "authEntries": 16
+  },
+  "participants": [
+    {
+      "address": "GAEZ6WUNU3IA73OGDBGQ7B62KJ4RMOQK4ED556E6NP4XNCPO2QN4BZQK",
+      "usdc_before": 40,
+      "usdc_after": 38
+    },
+    {
+      "address": "GDXAZZZUA2JC2ZITGFWZQDIWAE5YR7IIS4OGDSNULOIVHH2R3A7URAR2",
+      "usdc_before": 40,
+      "usdc_after": 21
+    },
+    {
+      "address": "GC6QDM4TDJYTALAKYNCEVEHGA36TF2WBI44PNXBHDV6V7K5KZJLCVWQW",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GDTKLO2ZZYSYFPA3QDOSMZYZJCYYIJKKHC7SFVJSETT57KVH4BYV6MOS",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GDATA6OWZPT4EGIVRC77CQJDDGIJS6WUXTDWXTQ7RVZBYNTA6VKFH66D",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GAMFKFT3E44S5AVLOZIAQPMBHXSSTDOVYQV4KWFYNUTPDBHAYXQZ6STU",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GBMNTWTDYUGL4PYFJFF3UOUDK57AFE2KRU3MJNF66J4JI3UM3U3I5F2F",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GAMV3XWZXPCZGO4UTV4MZPV3COOZ3ONBYOQDH72MDIE6OOWD2QCJ4A3I",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GCWQ54DP5RWNQG4OPQERVNXBJXW7IB2CTMMUA26HUIXRRGQ6KXJJ6DMQ",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GDUSHTX7F4O27E7JCES3ZDCEYE2P24XHI7ZYLDH5Q647LHHIVE5MJGSQ",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GDDBLBMI2WELGHEUO66NPRKWP5C6WPWPWMZCISPKFHNLKNV7DWDJXT5R",
+      "usdc_before": 40,
+      "usdc_after": 37
+    },
+    {
+      "address": "GD6PU73H7UGLMK24SFX5UL2HU54QWTHYX67KRG4VEKFEPGYYCPUKQVIN",
+      "usdc_before": 40,
+      "usdc_after": 65
+    },
+    {
+      "address": "GCU5USDQI4Z5DRSUZ7MMS4CGHIVA3A37UIQ2NJXUD4I4WBZKODE4DXGJ",
+      "usdc_before": 40,
+      "usdc_after": 66
+    },
+    {
+      "address": "GALZ3FLL7LCW4OH3RMMO62ULURTRU7NZSCBBEYH4E5SEPGBJMONLPWDL",
+      "usdc_before": 40,
+      "usdc_after": 39
+    },
+    {
+      "address": "GBYOZTYTHBJHVCGJSU74ELERRW2AXLFSTEN6PPQNXQD3LYLKTOAFOP7G",
+      "usdc_before": 40,
+      "usdc_after": 39
+    },
+    {
+      "address": "GDXUCNEEINUOYVM6IBBLLK43LHTYQQRHGORST4OSHG2M72GVYIEVLHY3",
+      "usdc_before": 40,
+      "usdc_after": 39
+    }
+  ],
+  "debts_registered": [
+    {
+      "id": "f39e3835c40d1e969d4dc6741d3c7ef09c6ab30e8cf97c4fac7e282ab608662d",
+      "debtor": "GAEZ6WUNU3IA73OGDBGQ7B62KJ4RMOQK4ED556E6NP4XNCPO2QN4BZQK",
+      "creditor": "GDXAZZZUA2JC2ZITGFWZQDIWAE5YR7IIS4OGDSNULOIVHH2R3A7URAR2",
+      "usdc": 1,
+      "left": "0"
+    },
+    {
+      "id": "5a7caf6d868c566712de6f3d12a63baf5b900b9dffbc1395d64869cfb5926ca9",
+      "debtor": "GDXAZZZUA2JC2ZITGFWZQDIWAE5YR7IIS4OGDSNULOIVHH2R3A7URAR2",
+      "creditor": "GC6QDM4TDJYTALAKYNCEVEHGA36TF2WBI44PNXBHDV6V7K5KZJLCVWQW",
+      "usdc": 2,
+      "left": "0"
+    },
+    {
+      "id": "f627818c7ca49c38fcb4f51c360d80f7e870ea101a3332aa062d0f6b6a4210b7",
+      "debtor": "GC6QDM4TDJYTALAKYNCEVEHGA36TF2WBI44PNXBHDV6V7K5KZJLCVWQW",
+      "creditor": "GDTKLO2ZZYSYFPA3QDOSMZYZJCYYIJKKHC7SFVJSETT57KVH4BYV6MOS",
+      "usdc": 3,
+      "left": "0"
+    },
+    {
+      "id": "65734600fd409e09fd7a8f64d8e36734a95c207a4954c111c5ecd5a65a9fe3f1",
+      "debtor": "GDTKLO2ZZYSYFPA3QDOSMZYZJCYYIJKKHC7SFVJSETT57KVH4BYV6MOS",
+      "creditor": "GDATA6OWZPT4EGIVRC77CQJDDGIJS6WUXTDWXTQ7RVZBYNTA6VKFH66D",
+      "usdc": 4,
+      "left": "0"
+    },
+    {
+      "id": "8b2327627e2d7cd1ecc63c00d03d1930611c74b3ba12586a21d15d69fbefc8ac",
+      "debtor": "GDATA6OWZPT4EGIVRC77CQJDDGIJS6WUXTDWXTQ7RVZBYNTA6VKFH66D",
+      "creditor": "GAMFKFT3E44S5AVLOZIAQPMBHXSSTDOVYQV4KWFYNUTPDBHAYXQZ6STU",
+      "usdc": 5,
+      "left": "0"
+    },
+    {
+      "id": "c626f8b504a27d291800d5231d325ad535be153973fe97cd2a6905599a1623d8",
+      "debtor": "GAMFKFT3E44S5AVLOZIAQPMBHXSSTDOVYQV4KWFYNUTPDBHAYXQZ6STU",
+      "creditor": "GBMNTWTDYUGL4PYFJFF3UOUDK57AFE2KRU3MJNF66J4JI3UM3U3I5F2F",
+      "usdc": 6,
+      "left": "0"
+    },
+    {
+      "id": "d07d597d087323e1d430cd98134eb427df51bc0f6a3e0a084e72f7152bb674df",
+      "debtor": "GBMNTWTDYUGL4PYFJFF3UOUDK57AFE2KRU3MJNF66J4JI3UM3U3I5F2F",
+      "creditor": "GAMV3XWZXPCZGO4UTV4MZPV3COOZ3ONBYOQDH72MDIE6OOWD2QCJ4A3I",
+      "usdc": 7,
+      "left": "0"
+    },
+    {
+      "id": "c163c5f840de1b76d38ad5c4f8738fd86a8e6f6385bf28ce9c57f8ca1a724d68",
+      "debtor": "GAMV3XWZXPCZGO4UTV4MZPV3COOZ3ONBYOQDH72MDIE6OOWD2QCJ4A3I",
+      "creditor": "GCWQ54DP5RWNQG4OPQERVNXBJXW7IB2CTMMUA26HUIXRRGQ6KXJJ6DMQ",
+      "usdc": 8,
+      "left": "0"
+    },
+    {
+      "id": "c0566bb76964fad674958cbb76855a4ad8480bbd4c41bffc0a08ae4ed94ba739",
+      "debtor": "GCWQ54DP5RWNQG4OPQERVNXBJXW7IB2CTMMUA26HUIXRRGQ6KXJJ6DMQ",
+      "creditor": "GDUSHTX7F4O27E7JCES3ZDCEYE2P24XHI7ZYLDH5Q647LHHIVE5MJGSQ",
+      "usdc": 9,
+      "left": "0"
+    },
+    {
+      "id": "8da61d5c7f207e3e8f784674c8bb8b575fde69345c1b4abbe0f7836e0fc23e82",
+      "debtor": "GDUSHTX7F4O27E7JCES3ZDCEYE2P24XHI7ZYLDH5Q647LHHIVE5MJGSQ",
+      "creditor": "GDDBLBMI2WELGHEUO66NPRKWP5C6WPWPWMZCISPKFHNLKNV7DWDJXT5R",
+      "usdc": 10,
+      "left": "0"
+    },
+    {
+      "id": "1ad31651ebd9cc5ac7b2cfeb69fda6ac24d43d8952f568ff8cc2d157bf6a6e5e",
+      "debtor": "GDDBLBMI2WELGHEUO66NPRKWP5C6WPWPWMZCISPKFHNLKNV7DWDJXT5R",
+      "creditor": "GD6PU73H7UGLMK24SFX5UL2HU54QWTHYX67KRG4VEKFEPGYYCPUKQVIN",
+      "usdc": 11,
+      "left": "0"
+    },
+    {
+      "id": "8246f22de1b7630de3b94cfcb015a5c25b75dac4889b7463d34bcc81c8fdc4a9",
+      "debtor": "GD6PU73H7UGLMK24SFX5UL2HU54QWTHYX67KRG4VEKFEPGYYCPUKQVIN",
+      "creditor": "GCU5USDQI4Z5DRSUZ7MMS4CGHIVA3A37UIQ2NJXUD4I4WBZKODE4DXGJ",
+      "usdc": 12,
+      "left": "0"
+    },
+    {
+      "id": "3c9fa5b99bc0f5770b77f09f694f2747de35d01c9917789bf50e94b00daca63d",
+      "debtor": "GCU5USDQI4Z5DRSUZ7MMS4CGHIVA3A37UIQ2NJXUD4I4WBZKODE4DXGJ",
+      "creditor": "GALZ3FLL7LCW4OH3RMMO62ULURTRU7NZSCBBEYH4E5SEPGBJMONLPWDL",
+      "usdc": 13,
+      "left": "0"
+    },
+    {
+      "id": "a78bd233956c5fabe552516a029efca43854052e2811f62e640ab0ae259e76bb",
+      "debtor": "GALZ3FLL7LCW4OH3RMMO62ULURTRU7NZSCBBEYH4E5SEPGBJMONLPWDL",
+      "creditor": "GBYOZTYTHBJHVCGJSU74ELERRW2AXLFSTEN6PPQNXQD3LYLKTOAFOP7G",
+      "usdc": 14,
+      "left": "0"
+    },
+    {
+      "id": "eed2dc75cfd38b22cc942442e343c2c652839dbc6dbc559b1f0bd97fb3a808df",
+      "debtor": "GBYOZTYTHBJHVCGJSU74ELERRW2AXLFSTEN6PPQNXQD3LYLKTOAFOP7G",
+      "creditor": "GDXUCNEEINUOYVM6IBBLLK43LHTYQQRHGORST4OSHG2M72GVYIEVLHY3",
+      "usdc": 15,
+      "left": "0"
+    },
+    {
+      "id": "da99b31f6c91b6a755472a54bb7aba85e7084ace09b7ea59f1cd7ac7c4211ef5",
+      "debtor": "GDXUCNEEINUOYVM6IBBLLK43LHTYQQRHGORST4OSHG2M72GVYIEVLHY3",
+      "creditor": "GAEZ6WUNU3IA73OGDBGQ7B62KJ4RMOQK4ED556E6NP4XNCPO2QN4BZQK",
+      "usdc": 16,
+      "left": "0"
+    },
+    {
+      "id": "4f97a01eb4434c6123c7205adfb4510f89a7638363f66906d0d0bfde513cc315",
+      "debtor": "GAEZ6WUNU3IA73OGDBGQ7B62KJ4RMOQK4ED556E6NP4XNCPO2QN4BZQK",
+      "creditor": "GC6QDM4TDJYTALAKYNCEVEHGA36TF2WBI44PNXBHDV6V7K5KZJLCVWQW",
+      "usdc": 17,
+      "left": "0"
+    },
+    {
+      "id": "7b3c45cc81ffb84d485e6324fe3d834acdd230324a30226748d57a6851d7d6b4",
+      "debtor": "GDXAZZZUA2JC2ZITGFWZQDIWAE5YR7IIS4OGDSNULOIVHH2R3A7URAR2",
+      "creditor": "GDTKLO2ZZYSYFPA3QDOSMZYZJCYYIJKKHC7SFVJSETT57KVH4BYV6MOS",
+      "usdc": 18,
+      "left": "0"
+    },
+    {
+      "id": "8cd53ebfebfd71c328a19b65fdad39b931d86ba42550bf2d46aabb19baabecb2",
+      "debtor": "GC6QDM4TDJYTALAKYNCEVEHGA36TF2WBI44PNXBHDV6V7K5KZJLCVWQW",
+      "creditor": "GDATA6OWZPT4EGIVRC77CQJDDGIJS6WUXTDWXTQ7RVZBYNTA6VKFH66D",
+      "usdc": 19,
+      "left": "0"
+    },
+    {
+      "id": "f7e2e23cd3c5c74553ebfe352bb776b659c7297bf1dcbb4d6da349a21ad9a0b5",
+      "debtor": "GDTKLO2ZZYSYFPA3QDOSMZYZJCYYIJKKHC7SFVJSETT57KVH4BYV6MOS",
+      "creditor": "GAMFKFT3E44S5AVLOZIAQPMBHXSSTDOVYQV4KWFYNUTPDBHAYXQZ6STU",
+      "usdc": 20,
+      "left": "0"
+    },
+    {
+      "id": "fd5a23c5707d28babc201579dafb9e49984fb59ec525126a364083678275e9aa",
+      "debtor": "GDATA6OWZPT4EGIVRC77CQJDDGIJS6WUXTDWXTQ7RVZBYNTA6VKFH66D",
+      "creditor": "GBMNTWTDYUGL4PYFJFF3UOUDK57AFE2KRU3MJNF66J4JI3UM3U3I5F2F",
+      "usdc": 21,
+      "left": "0"
+    },
+    {
+      "id": "43c342b5fcce85a7e49331b827970f4e7387e211b633969148a82138db5f115b",
+      "debtor": "GAMFKFT3E44S5AVLOZIAQPMBHXSSTDOVYQV4KWFYNUTPDBHAYXQZ6STU",
+      "creditor": "GAMV3XWZXPCZGO4UTV4MZPV3COOZ3ONBYOQDH72MDIE6OOWD2QCJ4A3I",
+      "usdc": 22,
+      "left": "0"
+    },
+    {
+      "id": "0e63591fd44582671113fe0713ab3340e01e76043fc52ded9d0de29aa9128456",
+      "debtor": "GBMNTWTDYUGL4PYFJFF3UOUDK57AFE2KRU3MJNF66J4JI3UM3U3I5F2F",
+      "creditor": "GCWQ54DP5RWNQG4OPQERVNXBJXW7IB2CTMMUA26HUIXRRGQ6KXJJ6DMQ",
+      "usdc": 23,
+      "left": "0"
+    },
+    {
+      "id": "54cfdb089dcd48c7e5f4930874211c59fa23d4378f4f45b720288a15153d0132",
+      "debtor": "GAMV3XWZXPCZGO4UTV4MZPV3COOZ3ONBYOQDH72MDIE6OOWD2QCJ4A3I",
+      "creditor": "GDUSHTX7F4O27E7JCES3ZDCEYE2P24XHI7ZYLDH5Q647LHHIVE5MJGSQ",
+      "usdc": 24,
+      "left": "0"
+    },
+    {
+      "id": "9df1624fbda1e1e3f2dc6d086adeff3471e61cf20c03435872800ff504ca58fa",
+      "debtor": "GCWQ54DP5RWNQG4OPQERVNXBJXW7IB2CTMMUA26HUIXRRGQ6KXJJ6DMQ",
+      "creditor": "GDDBLBMI2WELGHEUO66NPRKWP5C6WPWPWMZCISPKFHNLKNV7DWDJXT5R",
+      "usdc": 25,
+      "left": "0"
+    },
+    {
+      "id": "95930d7a4ac37c7615661b9513e6e03b6da323c28129a38b20310c9d33a8a47a",
+      "debtor": "GDUSHTX7F4O27E7JCES3ZDCEYE2P24XHI7ZYLDH5Q647LHHIVE5MJGSQ",
+      "creditor": "GD6PU73H7UGLMK24SFX5UL2HU54QWTHYX67KRG4VEKFEPGYYCPUKQVIN",
+      "usdc": 26,
+      "left": "0"
+    },
+    {
+      "id": "cf76e1543ed9fe7c84a26cf4668ea33b944355413c9c4778470b041e5f6c36dd",
+      "debtor": "GDDBLBMI2WELGHEUO66NPRKWP5C6WPWPWMZCISPKFHNLKNV7DWDJXT5R",
+      "creditor": "GCU5USDQI4Z5DRSUZ7MMS4CGHIVA3A37UIQ2NJXUD4I4WBZKODE4DXGJ",
+      "usdc": 27,
+      "left": "0"
+    }
+  ]
+}

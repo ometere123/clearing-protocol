@@ -63,7 +63,7 @@ npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-fi
 The important ones. All of them are in **[LIMITS.md](LIMITS.md)**.
 
 - Not audited, and Testnet only. The keys for the private proof were made by one person, for a demo.
-- One settlement holds 16 companies and 27 debts for certain. The optimizer solves networks of 5,000 companies, but such a network cannot settle in one transaction. All measurements: [docs/SCALE.md](docs/SCALE.md).
+- One settlement holds 16 companies and 27 debts for certain. That size [settled on Testnet](https://stellar.expert/explorer/testnet/tx/3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764). The optimizer solves networks of 5,000 companies, but such a network cannot settle in one transaction. All measurements: [docs/SCALE.md](docs/SCALE.md).
 - Netting helps only when debts run in circles or chains. In a week of public USDC payments between named companies, the saving was between 0.5% and 46.1% a day, and for the whole week netting pairs of companies gave nearly the same.
 - We have interviewed nobody yet. Only the Varial wallet (formerly Freighter) was tested.
 
@@ -73,7 +73,7 @@ Clearing is not the first netting project on Stellar. This is what each project'
 
 | | Group size stated or shown | Money held by the contract? | Own limits for each company | Amounts | Best plan proven? |
 | --- | --- | --- | --- | --- | --- |
-| **Clearing** (Testnet) | 16 companies, 27 debts; 12 companies settled on Testnet | No | Spending, reserve, minimum receipt, budget | Public, or hidden for 3 | Yes, with a certificate anyone can check |
+| **Clearing** (Testnet) | 16 companies, 27 debts, settled on Testnet | No | Spending, reserve, minimum receipt, budget | Public, or hidden for 3 | Yes, with a certificate anyone can check |
 | [Nodus](https://github.com/mansep12/nodus) (Testnet) | Circles of 8 in the app; **20 businesses settled on Testnet** by script | No | Not stated | Public | Not claimed |
 | [NetCircle](https://github.com/Fatihmaull/bridgehack) (Testnet) | 64 invoices in a cycle; demos with 6 and 8 companies | Yes, companies that owe deposit first | Maximum exposure | Public | Not claimed |
 | [SetOff](https://github.com/SetOff-Org/setoff-contracts) (Testnet) | 64 positions, 32 debts in a batch | Yes, collateral | Collateral | Public | Aims at the fewest transfers |
