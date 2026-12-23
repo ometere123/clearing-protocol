@@ -1,7 +1,7 @@
 // Read-only preview acceptance for CSV dates. It exercises the deployed UI
 // with mocked session/API responses and a synthetic fixture; it submits no
 // wallet authorization and creates no obligation.
-const { chromium } = require("playwright");
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { Keypair } = require("@stellar/stellar-sdk");
 const { launchBrowser } = require("./browser.cjs");
 const { mkdirSync, writeFileSync } = require("node:fs");

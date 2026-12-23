@@ -1,5 +1,5 @@
 // Small faults a reviewer found on the live site on 23 December 2026, so that they stay fixed.
-const { chromium } = require("playwright"); const base = process.env.BASE || "http://localhost:3100";
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); } const base = process.env.BASE || "http://localhost:3100";
 const check = (ok, what) => { if (!ok) throw new Error(`CHECK FAILED: ${what}`); console.log(`ok  ${what}`); };
 (async () => {
   const browser = await chromium.launch(); const open = async (path, width = 1280) => { const p = await browser.newPage({ viewport: { width, height: 900 } }); await p.goto(base + path); return p; };
