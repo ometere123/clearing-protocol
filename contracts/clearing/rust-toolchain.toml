@@ -1,0 +1,6 @@
+# Same pin as the repository root: contracts/rust-toolchain.toml is for the private-round contracts only.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown", "wasm32v1-none"]
+profile = "minimal"

@@ -1,5 +1,7 @@
 [workspace]
 members = ["groth16-verifier", "confidential-round", "confidential-proof-gate", "test-token"]
+# Standard-mode contracts belong to the root workspace and its Rust version.
+exclude = ["clearing", "smart-account"]
 resolver = "2"
 
 [profile.release]
