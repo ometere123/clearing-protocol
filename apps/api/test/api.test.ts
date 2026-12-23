@@ -330,14 +330,15 @@ describe("full settlement flow against a deterministic chain", () => {
   });
 
   it("a plan too big for one Stellar transaction is refused before anyone signs; 27 debts between 16 companies are planned", async () => {
-    const people = Array.from({ length: 16 }, () => Keypair.random()); for (const k of people) chain.addParty(k.publicKey(), 1000n);
+    // Fixed addresses: the plan depends on their order. With some orders 28 debts need only 14 payments, and that plan does fit (5 of 40 random draws).
+    const people = Array.from({ length: 16 }, (_, i) => Keypair.fromRawEd25519Seed(Buffer.alloc(32, i + 1))); for (const k of people) chain.addParty(k.publicKey(), 1000n);
     const ids = Array.from({ length: 32 }, (_, i) => id(500 + i)); ids.forEach((x, i) => chain.addObligation({ id: x, debtor: people[i % 16]!.publicKey(), creditor: people[(i + (i < 16 ? 1 : 2)) % 16]!.publicKey(), amount: String(100 + i) }));
     const owner = new Client(people[0]!); await owner.login(); const org = (await owner.req("POST", "/v1/orgs", { name: "Sixteen" })).json.id;
     const propose = async (obligation_ids: string[]) => { const snap = await owner.req("POST", `/v1/orgs/${org}/snapshots`, { obligation_ids }); expect(snap.status, JSON.stringify(snap.json)).toBe(201); return owner.req("POST", `/v1/orgs/${org}/proposals`, { snapshot_id: snap.json.id }); };
     const big = await propose(ids); expect(big.status).toBe(422); expect(big.json.error.code).toBe("INFEASIBLE"); expect(big.json.error.message).toMatch(/too big for one Stellar transaction: 16 companies and 32 debts/);
     expect((await owner.req("GET", `/v1/orgs/${org}/proposals`)).json.proposals).toHaveLength(0);
     // 28 debts between 16 companies would pass the trial run and fail on Stellar after everyone signed: too much event data.
-    const events = await propose(ids.slice(0, 28)); expect(events.status).toBe(422); expect(events.json.error).toMatchObject({ code: "INFEASIBLE", details: { companies: 16, debts: 28, limit: "events" } }); expect(events.json.error.message).toMatch(/27 debts between 16 companies always fit/);
+    const events = await propose(ids.slice(0, 28)); expect(events.status).toBe(422); expect(events.json.error).toMatchObject({ code: "INFEASIBLE", details: { companies: 16, debts: 28, payments: 15, limit: "events" } }); expect(events.json.error.message).toMatch(/27 debts between 16 companies always fit/);
     const fits = await propose(ids.slice(0, 27)); expect(fits.status, JSON.stringify(fits.json)).toBe(201); expect(fits.json.planned).toBe(true); expect(fits.json.participants).toHaveLength(16);
     const more = Array.from({ length: 40 }, (_, i) => id(700 + i)); more.forEach((x, i) => chain.addObligation({ id: x, debtor: people[i % 6]!.publicKey(), creditor: people[(i + 1 + (i % 5)) % 6]!.publicKey(), amount: String(100 + i) }));
     const deployed = await propose(more); expect(deployed.status).toBe(422); expect(deployed.json.error.details.limit).toBe("debts");
@@ -717,11 +718,11 @@ describe("crash-consistent projection (durable pending queue)", () => {
     // Each answer comes from the next server in turn: its newest ledger, and the events it has.
     let servers = [{ latest: 6402839, events: [] as any[] }, { latest: 6402838, events: [] as any[] }];
     const real = Object.getPrototypeOf(chain).getEvents; chain.health = async () => ({ ok: true, latestLedger: servers[0]!.latest, oldestLedger: oldest }) as any; chain.ledger = 6402839;
-    chain.getEvents = async (_c: string, from: any) => {
+    chain.getEvents = (async (_c: string, from: any) => {
       asked.push(from); const s = servers.length > 1 ? servers.shift()! : servers[0]!; const start = "cursor" in from ? ledgerOfCursor(from.cursor) : from.ledger;
       if (start < oldest || start > s.latest) throw new Error(`startLedger must be within the ledger range: ${oldest} - ${s.latest}`);
       return { events: s.events, latestLedger: s.latest, oldestLedger: oldest, ...(s.events.length ? {} : { cursor: at(s.latest) }) };
-    };
+    }) as any;
     await E.DB.prepare("INSERT INTO indexer_cursor (contract_id,last_ledger,last_event_id,gap_detected,updated_at) VALUES (?,?,?,0,0)").bind(C, 6402826, at(6402827)).run();
     const gaps = async () => (await E.DB.prepare("SELECT COUNT(*) c FROM reconcile_discrepancies").first()).c; const cursor = () => E.DB.prepare("SELECT * FROM indexer_cursor WHERE contract_id = ?").bind(C).first();
     expect((await indexOnce(E, chain as any, C)).gap).toBe(false); expect(await gaps()).toBe(0); expect(await cursor()).toMatchObject({ gap_detected: 0, last_event_id: at(6402839) }); expect(asked.length).toBe(2);
