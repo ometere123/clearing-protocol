@@ -25,7 +25,7 @@
             {
               "name": "latestLedger",
               "signature": "(): Promise<number>",
-              "doc": ""
+              "doc": "The number comes from getHealth: getLatestLedger also returns the whole ledger (over 1 MB on a busy network), and the SDK decodes all of it."
             },
             {
               "name": "classic",
@@ -1223,7 +1223,7 @@
             {
               "name": "latestLedger",
               "signature": "(): Promise<number>",
-              "doc": ""
+              "doc": "The number comes from getHealth: getLatestLedger also returns the whole ledger (over 1 MB on a busy network), and the SDK decodes all of it."
             },
             {
               "name": "classic",
