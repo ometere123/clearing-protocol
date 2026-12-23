@@ -24,6 +24,10 @@ const api = (u) => u.pathname === "/v1/config" ? { network: "testnet", passphras
     for (const [mode, says] of [["standard", STANDARD], ["private", PRIVATE]]) { const card = page.locator(`[data-mode=${mode}]`); await card.getByText(says, { exact: true }).waitFor(); check(await card.getByRole("link").getAttribute("href") === hrefs[mode], `${where}: ${mode} leads to ${hrefs[mode]}`); }
   };
   const atWidth = async (width) => {
+    // Demo: what a screen reader hears is what the column shows
+    { const demo = await open(width); await demo.goto(`${BASE}/demo`); const table = demo.locator("table", { has: demo.getByRole("columnheader", { name: "Spend cap" }) }); await table.waitFor();
+      const heads = (await table.locator("thead th").allTextContents()).slice(1); const named = await table.locator("tbody tr").first().locator("input").evaluateAll((all) => all.map((x) => x.getAttribute("aria-label")));
+      check(heads.length === 4 && named.every((n, i) => n.startsWith(`${heads[i]} of `)), `${width}px demo: every limit is read out by the name on the page (${named.join(", ")})`); await demo.context().close(); }
     // Site
     let page = await open(width); await page.goto(BASE); check((await page.locator(".hero .lede").innerText()).match(/\./g).length === 1, `${width}px home: one sentence says what it does`);
     await choice(page, `${width}px home`, { standard: "/demo", private: "/private" }); if (width < 1200) await page.getByRole("button", { name: "Menu" }).click();
@@ -61,8 +65,19 @@ const api = (u) => u.pathname === "/v1/config" ? { network: "testnet", passphras
   };
   let s = await signIn(); await s.page.getByText("Northwind").first().waitFor({ state: "attached" }); check(s.asked.length === 1 && s.asked[0].signature_b64.length > 80, "sign-in: a message that names this site is signed"); await s.page.context().close();
   for (const other of ["clearing-web.vercel.app", `${new URL(BASE).host}.evil.example`]) { s = await signIn(other); await s.page.getByText(/names another website, so your wallet was not asked/).first().waitFor(); check(s.asked.length === 0, `sign-in: a message that names ${other} is not signed`); await s.page.context().close(); }
-  // The menu fits on one line at the width where it appears, also with a wallet connected.
-  for (const width of [1199, 1200]) { const page = await open(width); await page.goto(BASE); await page.locator(".site-header .btn").filter({ visible: true }).first().waitFor(); await page.waitForTimeout(500);
-    const tall = await page.evaluate(() => [...document.querySelectorAll(".site-header .bar > *")].filter((x) => x.getClientRects().length).map((x) => [x.className, x.getBoundingClientRect().height]).filter(([, h]) => h > 50)); check(!tall.length && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: the header stays on one line ${JSON.stringify(tall)}`); await page.context().close(); }
+  // The header fits on one line at every width where its parts appear, with the widest address there can be, signed out, and with sign-in unavailable.
+  const wide = `G${"W".repeat(55)}`;
+  await Promise.all(["signed in", "signed out", "unavailable"].map(async (state) => {
+    const page = await open(1440, { apiDown: state === "unavailable" });
+    if (state !== "unavailable") await page.route("**/v1/session", (r) => r.fulfill({ json: state === "signed in" ? { authenticated: true, address: wide, orgs: [org] } : { authenticated: false } }));
+    await page.goto(BASE); await page.locator(".site-header .wallet-slot .btn", { hasText: { "signed in": "WWWWW", "signed out": /connect wallet/i, unavailable: /unavailable/i }[state] }).waitFor();
+    for (const width of [1199, 1200, 1280, 1359, 1360, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const wrong = await page.evaluate(() => { const bar = document.querySelector(".site-header .bar"); const parts = [...bar.children].filter((x) => x.getClientRects().length && x.className !== "spacer"); const box = parts.map((x) => x.getBoundingClientRect()); const right = bar.getBoundingClientRect().right;
+        return [...parts.filter((x, k) => box[k].height > 50 || box[k].right > right + 0.5 || (k && box[k].left < box[k - 1].right)).map((x) => x.className), ...(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : [])]; });
+      check(!wrong.length, `${width}px header, ${state}: on one line, nothing overlaps ${wrong}`);
+    }
+    await page.setViewportSize({ width: 1200, height: 900 }); await page.screenshot({ path: `${out}/header-1200-${state.replace(" ", "-")}.png`, clip: { x: 0, y: 0, width: 1200, height: 90 } }); await page.context().close();
+  }));
   await Promise.all([390, 768, 1280].map(atWidth)); await browser.close(); console.log("PASS");
 })().catch((e) => { console.error(e.message); process.exit(1); });

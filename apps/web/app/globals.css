@@ -42,7 +42,9 @@ a { color: var(--indigo); text-underline-offset: 3px; }
 .mobile-menu { border-top: 1px solid var(--divider); padding: 12px 0 18px; display: grid; gap: 4px; }
 .mobile-menu a { padding: 12px 8px; text-decoration: none; color: var(--ink); font-weight: 550; border-radius: 8px; }
 .mobile-menu a[aria-current="page"] { background: var(--indigo-100); }
-@media (min-width: 1200px) { .capsule { display: inline-flex; } .net-chip { display: inline-flex; } .btn.menu-btn, .mobile-menu { display: none; } }
+.site-header .wallet-slot, .site-header .net-chip { flex: none; white-space: nowrap; }
+@media (min-width: 1200px) { .capsule { display: inline-flex; } .btn.menu-btn, .mobile-menu { display: none; } }
+@media (min-width: 1360px) { .net-chip { display: inline-flex; } }
 @media (max-width: 1199px) { .spacer { display: none; } .wallet-slot { display: none; } }
 
 /* buttons */

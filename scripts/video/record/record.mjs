@@ -42,9 +42,9 @@ const typeSlow = async (loc, v) => { await loc.click({ clickCount: 3 }); await l
 // 1. /demo: change A's spend cap and watch plan and certificate recompute.
 await take("demo", async (p, mark) => {
   await p.goto(`${SITE}/demo`, { waitUntil: "networkidle" }); await pause(p, 1200);
-  const cap = p.getByLabel("A max debit");
+  const cap = p.getByLabel("Spend cap of A");
   const results = async () => { await p.evaluate(() => window.scrollTo({ top: 170, behavior: "smooth" })); await pause(p, 900); };
-  const limits = async () => { await p.evaluate(() => { const el = document.querySelector('[aria-label="A max debit"]'); el.scrollIntoView({ block: "center", behavior: "smooth" }); }); await pause(p, 1000); };
+  const limits = async () => { await p.evaluate(() => { const el = document.querySelector('[aria-label="Spend cap of A"]'); el.scrollIntoView({ block: "center", behavior: "smooth" }); }); await pause(p, 1000); };
   await results(); await pause(p, 1800); mark("flagship-start");
   for (const v of ["10", "40", "20"]) {
     await limits(); mark(`limits-${v}`); await typeSlow(cap, v); await pause(p, 900); mark(`typed-${v}`);

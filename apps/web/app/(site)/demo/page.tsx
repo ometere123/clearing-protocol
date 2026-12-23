@@ -13,6 +13,9 @@ const LABEL: Record<string, string> = {
   priority_choice: "Priorities decide which invoice clears", indivisible_invoice: "An invoice that cannot be part-paid", reserve_restoration: "Protected reserve is restored",
 };
 
+/** One name for each limit: the column shows it, and screen readers hear it. */
+const LIMITS = [["balance", "Cash"], ["reserve", "Protected reserve"], ["max_debit", "Spend cap"], ["min_receipt", "Min receipt"]] as const;
+
 export default function Demo() {
   const [idx, setIdx] = useState(0);
   const base = useMemo(() => fixtureToSnapshot(CASES[idx]!), [idx]);
@@ -40,8 +43,8 @@ export default function Demo() {
                   <td><input type="checkbox" aria-label={`Invoice ${e.id} may be part-paid`} checked={e.partial_allowed} onChange={() => togglePartial(e.id)} style={{ minHeight: 24, width: 24 }} /></td></tr>)}
               </tbody></table></div></div>
             <div className="card"><h2 className="h3">Each party's limits</h2>
-              <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th>Cash</th><th>Protected reserve</th><th>Spend cap</th><th>Min receipt</th></tr></thead><tbody>
-                {snap.parties.map((p) => <tr key={p.address}><td><b>{p.address}</b></td>{(["balance", "reserve", "max_debit", "min_receipt"] as const).map((k) => <td key={k}><input aria-label={`${p.address} ${k.replace("_", " ")}`} inputMode="numeric" value={String(p[k])} onChange={(ev) => setParty(p.address, k, ev.target.value)} style={{ minWidth: 76 }} /></td>)}</tr>)}
+              <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th>{LIMITS.map(([k, name]) => <th key={k}>{name}</th>)}</tr></thead><tbody>
+                {snap.parties.map((p) => <tr key={p.address}><td><b>{p.address}</b></td>{LIMITS.map(([k, name]) => <td key={k}><input aria-label={`${name} of ${p.address}`} inputMode="numeric" value={String(p[k])} onChange={(ev) => setParty(p.address, k, ev.target.value)} style={{ minWidth: 76 }} /></td>)}</tr>)}
               </tbody></table></div>
               <p className="label" style={{ marginTop: 8 }}>Cash and limits are sample units. “Spend cap” is the most a party may pay out net; “Min receipt” is the least it must net-receive to take part.</p>
               <button className="btn" style={{ marginTop: 12 }} onClick={() => setSnap(base)}>Reset to scenario</button></div>
