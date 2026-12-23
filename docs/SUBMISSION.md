@@ -1,36 +1,35 @@
 # Submission text
 
 **Name:** Clearing
-**One line:** Payment companies that owe each other cancel what they can and pay only the difference, in one Stellar transaction. Amounts can be public or hidden.
+**One line:** Three companies settle their debts. Stellar verifies it was the best possible deal, without seeing what they owed.
 **Live:** https://the-clearing-protocol.vercel.app
 **Code:** https://github.com/ometere123/clearing-protocol
-**Contracts (Testnet):** Standard `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`, Private `CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT`
+**Contracts (Testnet):** Private `CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT` (settlement), `CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D` (proof checker). Standard `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
 
 ## The problem
 
-A owes B, B owes C, and C owes A. Nobody has the cash to go first, so everybody waits. Payment companies handle this today by keeping money ready with each partner.
+A owes B, B owes C, and C owes A. Each company waits to be paid before it pays, although most of that debt could simply cancel. Payment companies handle this today by keeping money ready with each partner. To cancel the circle, someone has to see all the numbers, and no company wants to publish what it owes.
 
 ## What it does
 
-Every company sets its own limits. Clearing finds the plan that cancels the most debt within all of them, and proves that no plan does better. Each company signs that exact plan. Then it settles at once, or not at all. In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. The best simple method we modelled clears 120 with the same 20.
+Each company declares its own limits: the most it will spend, the balance it keeps, the least it must receive. The debts and limits go to Stellar as commitments, without amounts. One company's browser, the coordinator, finds the best plan and makes a zero-knowledge proof. "Best" means the most debt cleared within the limits each company declared. All three companies sign. The contract verifies the proof, works out the payments from the proven numbers, and pays all of them in one transaction, or none.
+
+In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. The public sees two payments of 10.
+
+**Standard mode** is for larger groups, with public amounts: up to 16 companies and 27 debts in one settlement.
 
 ## Working product
 
-- Both modes run on Stellar Testnet. No wallet is needed to try them.
-- Three companies with real wallet extensions settled in Circle's Testnet USDC: `b3b5c26d8a8b8403b4bc15dc276326cba0d8765e39076f57176888975e8d8a9d`.
-- 16 companies and 27 debts settled in one transaction: `3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764`.
-- A private round settled in Circle's Testnet USDC: `b8ffd567c81e7442bb1e95504944747573970ca4d1064a07e7c4014707e55b1f`.
-- What stays open goes into the next Standard round.
+- **Private:** open https://the-clearing-protocol.vercel.app/private/recorded for a finished round, or settle your own at /private with no wallet. Three scripted runs on the live site took 68, 73 and 80 seconds, with three attacks refused on the way.
+- Three separate wallet extensions settled a private round: `f128379b60d996eb8f7c321e953f4ca7d37ee93b3e386cba1d6228125e8909c5`. One settled in Circle's Testnet USDC, by a script: `b8ffd567c81e7442bb1e95504944747573970ca4d1064a07e7c4014707e55b1f`.
+- The live contracts refuse ten attacks, such as a changed payment, a bad proof and a missing signature. `pnpm reproduce` sends them all again.
+- **Standard:** three wallets settled in USDC: `b3b5c26d8a8b8403b4bc15dc276326cba0d8765e39076f57176888975e8d8a9d`. 16 companies and 27 debts settled in one transaction: `3c669fe4a80471d686b64493219520ae31fe3335a416fab3bd21ef5981d5b764`.
 
 ## What is different
 
-Clearing is not the first netting project on Stellar. In the others we read, we have not seen:
+The contract verifies a proof that the hidden plan clears the most debt possible within each company's limits. We have not seen this in another Stellar project. It uses Stellar's BN254 functions from Protocol 25 "X-Ray" and Protocol 26. Poseidon is used inside the circuit only.
 
-- each company's own limits (most it will spend, balance it keeps, least it must receive) solved exactly;
-- a certificate that the plan is the best one, or that no plan can work, checked by a separate program;
-- a round settled from a zero-knowledge proof, without publishing debts or limits.
-
-Others are ahead in places: Nodus settled 20 businesses on Testnet and has passkeys, and Cycles has published research. The full comparison is in the README.
+Clearing is not the first netting project on Stellar, and others are ahead in places: Nodus settled 20 businesses on Testnet and has passkeys, and Cycles has published research on private netting. The full comparison is in `docs/COMPARISON.md`.
 
 ## Market
 
@@ -51,8 +50,8 @@ One transaction can hold the signature of every company, and all of it happens o
 
 ## Built during the event
 
-The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the Standard contract, optimizer, checker, SDK, API and a first site. Built after it: all of Private mode, settlements with real wallets, due dates and CSV import, the independent settlement check, the 16-company settlement, the measured limits, the savings report, the company statement and the merged product.
+The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the Standard contract, optimizer, checker, SDK, API and a first site. Built after it: **all of Private mode**, settlements with real wallets, due dates and CSV import, the independent settlement check, the 16-company settlement, the measured limits, the savings report, the company statement and the merged product.
 
 ## Limits
 
-Testnet only. Not audited. Standard holds 16 companies and 27 debts in one settlement. Private is for exactly three companies, the coordinator sees the amounts, and its keys were made by one person for a demo. Only the Varial wallet was tested.
+Testnet only. Not audited. Private is for exactly three companies and whole token amounts, the coordinator sees the amounts, the payments are public, and one person made its keys for a demo. Each company declares its own balance; if a payer holds too little, nothing settles. Standard does not check on Stellar that the plan is the best one; a separate checker does. One Standard settlement holds 16 companies and 27 debts for certain. Only the Varial wallet was tested.
