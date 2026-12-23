@@ -129,8 +129,25 @@ Acceptance tests, written before the page:
 - Also fixed: messages and "three minutes" no longer depend on the computer's clock, two tabs no longer erase each other's notes, and the wallet page no longer waits for ever.
 - Left as it is: for USDC the size check is up to 128 bytes too careful, so a few plans that would just fit are refused. That is the safe side.
 
+- Hosted CI: all ten jobs passed on `290e72f` ([run 51359643995](https://github.com/ometere123/clearing-protocol/actions/runs/51359643995)).
+
+## Phase 6: go live
+
+The owner changed the plan on 23 December: a new Vercel project, `the-clearing-protocol`. The old project `clearing-web` stays as it is and is the backup.
+
+Acceptance tests, written before the work:
+
+1. `apps/api/test/api.test.ts`, "wallet session": both sites sign in and the message names the right one; 16 unknown, lookalike, http, preview and wildcard addresses are refused for sign-in, use and refresh; a challenge from one site fails on the other; programs without an Origin header work as before.
+2. `scripts/check-sign-in.mts <address>` checks the same on a deployed API. It fails 15 times on the API that was live before.
+3. After the sandbox deploy: health, the right commit, both secrets still there, scheduled work running, test 2 passes. Show the owner, then ask before the main API.
+4. After the main API deploy: the same, and the old site still signs in and works.
+5. `/release` on the new site shows the commit. Then, live: Standard demo, wallet sign-in, a Standard settlement, a private round, every "Try to cheat" button, Savings, docs, old proof links.
+6. How to undo each API deploy is in `docs/RELEASE_RUNBOOK.md`, section 3.
+
+STOP/GO: 27 December 20:00 UTC. If the new site is not fully working, the owner submits the old one.
+
 ## Needed from the owner later
 
 - Nothing to fund. The live Standard settlement needs Testnet USDC, and our throwaway wallets can buy it with free Testnet XLM (100 USDC for about 48 XLM on 23 December).
-- Phase 6: connect the Vercel project to this repository (`docs/RELEASE_RUNBOOK.md`, section 3), then say yes to one deployment.
-- A yes or no to deploying the Worker fix, sandbox first.
+- Phase 6: a yes or no to updating the main API, after the sandbox results.
+- Check the DoraHacks page: use of AI, length of the video, work done before 14 December.

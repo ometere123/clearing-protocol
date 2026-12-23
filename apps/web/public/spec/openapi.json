@@ -15,7 +15,7 @@
       "description": "Stellar Testnet deployment"
     },
     {
-      "url": "https://clearing-web.vercel.app",
+      "url": "https://the-clearing-protocol.vercel.app",
       "description": "Same API through the web app's same-origin rewrite"
     }
   ],
@@ -267,7 +267,7 @@
           "Session"
         ],
         "summary": "Request a wallet sign-in challenge",
-        "description": "Issues a single-use SEP-53 style message for the given Stellar address. The message authorises no transaction and moves no funds. Sign it with the address's key and submit the signature to /v1/session/verify.\n\n**Side effects:** Stores the nonce server-side with a short expiry.\n\n**Retry:** Each call issues a fresh nonce; retry freely within the rate limit.\n\n**Security:** The message states that it authorises no transaction. Verify the domain in the message before signing in any wallet UI.",
+        "description": "Issues a single-use SEP-53 style message for the given Stellar address. The message authorises no transaction and moves no funds. Sign it with the address's key and submit the signature to /v1/session/verify. The first line names the Clearing site that asked (from the `Origin` header); a program that sends no `Origin` gets the first site of the API's list. Use the same `Origin`, or none, for both calls: a challenge from one site is unknown on the other.\n\n**Side effects:** Stores the nonce server-side with a short expiry.\n\n**Retry:** Each call issues a fresh nonce; retry freely within the rate limit.\n\n**Security:** The message states that it authorises no transaction. Verify the domain in the message before signing in any wallet UI.",
         "security": [],
         "x-rate-limit": "30 per 60s per IP",
         "x-idempotency": "none",
@@ -325,6 +325,16 @@
           },
           "400": {
             "description": "BAD_REQUEST: address is not a G… public key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: Origin is not a Clearing site",
             "content": {
               "application/json": {
                 "schema": {
@@ -438,7 +448,17 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED: unknown/expired/used nonce or signature does not verify",
+            "description": "UNAUTHENTICATED: unknown/expired/used nonce, a challenge from another site, or signature does not verify",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: Origin is not a Clearing site",
             "content": {
               "application/json": {
                 "schema": {
@@ -506,7 +526,7 @@
           "Session"
         ],
         "summary": "Obtain a fresh CSRF token for the current session",
-        "description": "For a browser tab that holds the session cookie but has lost its CSRF token (a new tab or cleared session storage). The request must carry the exact application `Origin`; the reply is only readable by that origin. The previous token stops working.\n\n**Side effects:** Rotates the CSRF token of the session.\n\n**Retry:** Safe to repeat; only the latest token is valid.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "description": "For a browser tab that holds the session cookie but has lost its CSRF token (a new tab or cleared session storage). The request must carry the exact `Origin` of a Clearing site; the reply is only readable by that site. The previous token stops working.\n\n**Side effects:** Rotates the CSRF token of the session.\n\n**Retry:** Safe to repeat; only the latest token is valid.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
         "security": [
           {
             "clearingSession": []
@@ -551,7 +571,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN: Origin is not the application origin",
+            "description": "FORBIDDEN: Origin is not a Clearing site",
             "content": {
               "application/json": {
                 "schema": {

@@ -5,9 +5,12 @@ import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
 import { indexOnce, withLease, reconcileProposal, resolveInFlight } from "../src/reconcile";
 import { planFromJson } from "../src/plan-json";
+import { appOrigins } from "../src/origins";
 
 const E = env as any;
-const ORIGIN = E.APP_ORIGIN as string;
+const [OLD_SITE, NEW_SITE] = ["https://clearing-web.vercel.app", "https://the-clearing-protocol.vercel.app"] as const; const ORIGIN = OLD_SITE;
+/** Addresses that are not ours: unknown, lookalikes, http, a port, a preview address, a wildcard, and what a sandboxed page sends. */
+const NOT_OURS = ["https://evil.example", "https://clearing-web.vercel.app.evil.example", "https://evil-clearing-web.vercel.app", "https://the-clearing-protocol-git-main-delealufejoel-4184s-projects.vercel.app", "https://the-clearing-protocoI.vercel.app", "https://the-clearing-protocol.vercel.app.", "http://the-clearing-protocol.vercel.app", "http://clearing-web.vercel.app", "https://the-clearing-protocol.vercel.app:8443", "https://THE-CLEARING-PROTOCOL.vercel.app", "https://clearing-web.vercel.app/", "https://clearing-web.vercel.app,https://the-clearing-protocol.vercel.app", "https://vercel.app", "https://*.vercel.app", "*", "null"];
 const enc = (s: string) => new TextEncoder().encode(s);
 const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
 
@@ -106,6 +109,42 @@ describe("wallet session", () => {
     // cross-origin refresh is refused
     const evil = await c.req("POST", "/v1/session/csrf", {}, { origin: "https://evil.example" });
     expect(evil.status).toBe(403);
+  });
+  const signIn = async (c: Client, from: string | null, to: string | null = from) => { // null: a program, which sends no Origin header
+    const at = (o: string | null): Record<string, string> => (o === null ? {} : { origin: o }); const ch = await c.req("POST", "/v1/session/challenge", { address: c.address }, at(from)); if (ch.status !== 200) return { ch, v: ch };
+    const sig = c.kp.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + ch.json.message)))); return { ch, v: await c.req("POST", "/v1/session/verify", { address: c.address, nonce: ch.json.nonce, signature_b64: b64(sig) }, at(to)) };
+  };
+  it("both sites sign in, and the message to sign names the site the person is on", async () => {
+    expect(E.APP_ORIGINS.split(",")).toEqual([OLD_SITE, NEW_SITE]); expect(E.APP_ORIGIN).toBeUndefined();
+    for (const site of [OLD_SITE, NEW_SITE]) {
+      const c = new Client(Keypair.random()); const { ch, v } = await signIn(c, site); expect(ch.json.message.split("\n")[0]).toBe(`${new URL(site).host} wants you to sign in with your Stellar account:`);
+      expect(v.status, JSON.stringify(v.json)).toBe(200); expect(v.headers.get("set-cookie")).toMatch(/; Secure/); expect(v.headers.get("access-control-allow-origin")).toBe(site); c.csrf = v.json.csrf_token;
+      expect((await c.req("POST", "/v1/orgs", { name: "Two sites" }, { origin: site })).status).toBe(201);
+      const again = await c.req("POST", "/v1/session/csrf", {}, { origin: site }); expect(again.status).toBe(200); c.csrf = again.json.csrf_token; expect((await c.req("POST", "/v1/session/logout", {}, { origin: site })).status).toBe(200);
+    }
+  });
+  it("a challenge from one site fails on the other, and is not used up by it", async () => {
+    for (const [from, to] of [[OLD_SITE, NEW_SITE], [NEW_SITE, OLD_SITE], [NEW_SITE, null], [null, NEW_SITE]] as const) {
+      const c = new Client(Keypair.random()); const { ch, v } = await signIn(c, from, to); expect(v.status, `${from} to ${to}`).toBe(401); expect(c.cookie).toBe("");
+      const sig = c.kp.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + ch.json.message)))); expect((await c.req("POST", "/v1/session/verify", { address: c.address, nonce: ch.json.nonce, signature_b64: b64(sig) }, from ? { origin: from } : {})).status).toBe(200);
+    }
+  });
+  it("no other address can sign in, use a session or read an answer with one", async () => {
+    const c = new Client(Keypair.random()); await c.login(); const open = await new Client(c.kp).req("POST", "/v1/session/challenge", { address: c.address });
+    const sig = b64(c.kp.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + open.json.message)))));
+    for (const origin of NOT_OURS) {
+      const visitor = new Client(c.kp);
+      for (const [path, body] of [["challenge", { address: c.address }], ["verify", { address: c.address, nonce: open.json.nonce, signature_b64: sig }]] as const) { const r = await visitor.req("POST", `/v1/session/${path}`, body, { origin }); expect(r.status, `${origin} ${path}`).toBe(403); expect(r.headers.get("access-control-allow-origin")).toBeNull(); }
+      expect((await c.req("POST", "/v1/orgs", { name: "x" }, { origin })).status, origin).toBe(403); expect((await c.req("POST", "/v1/session/csrf", {}, { origin })).status, origin).toBe(403); expect((await c.req("GET", "/v1/session", undefined, { origin })).headers.get("access-control-allow-origin")).toBeNull();
+    }
+  });
+  it("programs that send no Origin header sign in and work as before", async () => {
+    const c = new Client(Keypair.random()); const { ch } = await c.login(); expect(ch.message).toMatch(/^clearing-web\.vercel\.app wants you/); expect((await c.req("POST", "/v1/orgs", { name: "A program" })).status).toBe(201);
+    expect((await c.req("POST", "/v1/session/csrf", {})).status).toBe(403); // a fresh token is only for a page of ours, as before
+  });
+  it("the list takes exact addresses only", () => {
+    expect(appOrigins({ APP_ORIGINS: "http://localhost:3000" } as any)).toEqual(["http://localhost:3000"]);
+    for (const bad of [undefined, "", "https://*.vercel.app", "https://clearing-web.vercel.app/", "clearing-web.vercel.app", "https://a.example,,https://b.example", "https://a.example https://b.example", "https://A.example", "null"]) expect(() => appOrigins({ APP_ORIGINS: bad } as any), String(bad)).toThrow(/APP_ORIGINS/);
   });
   it("rejects a signature by another key, and a challenge for a different address", async () => {
     const victim = new Client(Keypair.random());

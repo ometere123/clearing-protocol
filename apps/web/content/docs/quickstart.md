@@ -9,7 +9,7 @@ summary: Solve the flagship scenario, verify its certificate, and inspect the on
 The solver and verifier are public, stateless endpoints. Nothing is stored.
 
 ```bash
-curl -s https://clearing-web.vercel.app/v1/solve \
+curl -s https://the-clearing-protocol.vercel.app/v1/solve \
   -H 'content-type: application/json' \
   --data @examples/flagship-snapshot.json | head -c 600
 ```

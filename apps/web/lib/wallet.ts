@@ -1,5 +1,6 @@
 "use client";
 // Wallet = signature only. Nothing here moves funds: sign-in signs a plain-text challenge; settlement approvals sign one exact auth entry.
+import { Trouble } from "./problem";
 import { isConnected, requestAccess, signMessage, signAuthEntry, getNetworkDetails, getAddress } from "@stellar/varial-sdk";
 
 export class WalletError extends Error { constructor(readonly code: "NO_WALLET" | "REFUSED" | "WRONG_NETWORK" | "ACCOUNT_CHANGED" | "FAILED", message: string) { super(message); } }
@@ -21,6 +22,10 @@ export async function assertActiveAccount(expected: string): Promise<void> {
   try { a = await getAddress(); } catch { /* treated as not connected */ }
   if (a.error || !a.address) throw new WalletError("ACCOUNT_CHANGED", `Varial has not given this site access to ${short(expected)}.`);
   if (a.address !== expected) throw new WalletError("ACCOUNT_CHANGED", `Varial's active account is ${short(a.address)}, but you are signed in as ${short(expected)}.`);
+}
+/** A person signs in only to the site they are on. A request that names another site may have been passed on from there, so the wallet is not asked. */
+export function assertNamesThisSite(message: unknown, host: string) {
+  if (typeof message !== "string" || message.split("\n")[0] !== `${host} wants you to sign in with your Stellar account:`) throw new Trouble("WRONG_SITE", "The sign-in request names another website, so your wallet was not asked.", "Check the address of this page, reload it and try again.");
 }
 export async function signChallenge(message: string, address: string): Promise<string> {
   const r = await signMessage(message, { address });

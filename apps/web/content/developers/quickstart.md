@@ -24,9 +24,9 @@ console.log(verifyResult(snapshot, result).verified); // true
 ## Public calls (no auth)
 
 ```bash
-curl -s https://clearing-web.vercel.app/v1/health
-curl -s https://clearing-web.vercel.app/v1/config
-curl -s -X POST https://clearing-web.vercel.app/v1/solve \
+curl -s https://the-clearing-protocol.vercel.app/v1/health
+curl -s https://the-clearing-protocol.vercel.app/v1/config
+curl -s -X POST https://the-clearing-protocol.vercel.app/v1/solve \
   -H 'content-type: application/json' --data @flagship-snapshot.json
 ```
 

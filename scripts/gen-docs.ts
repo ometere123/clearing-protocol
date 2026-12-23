@@ -56,7 +56,7 @@ const respSchema = (e: Ep) => { const props: Record<string, unknown> = {}; for (
 const openapi = {
   openapi: "3.1.0",
   info: { title: "Clearing API", version: "v1", description: "Multilateral obligation clearing on Stellar Soroban. **Testnet only.** Generated from apps/api/src/api-spec.ts and the server's own zod validation schemas.\n\nAuthentication: sign a challenge with a Stellar key (POST /v1/session/challenge → /v1/session/verify) to receive an httpOnly cookie session plus a CSRF token. There are no API keys.", license: { name: "MIT", identifier: "MIT" } },
-  servers: [{ url: "https://clearing-api.delealufejoel.workers.dev", description: "Stellar Testnet deployment" }, { url: "https://clearing-web.vercel.app", description: "Same API through the web app's same-origin rewrite" }],
+  servers: [{ url: "https://clearing-api.delealufejoel.workers.dev", description: "Stellar Testnet deployment" }, { url: "https://the-clearing-protocol.vercel.app", description: "Same API through the web app's same-origin rewrite" }],
   tags: Object.entries(TAGS).map(([name, description]) => ({ name, description })),
   components: { securitySchemes: { clearingSession: { type: "apiKey", in: "cookie", name: "clearing_session", description: "httpOnly cookie issued by POST /v1/session/verify; mutations also need x-csrf-token." } },
     schemas: { Error: { type: "object", required: ["error"], properties: { error: { type: "object", required: ["code", "message"], properties: { code: { type: "string", enum: ERROR_CODES.map((x) => x[0]) }, message: { type: "string" }, details: {} } } } } } },

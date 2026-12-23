@@ -46,7 +46,7 @@ async function main() {
   const [A, B, C] = dep.parties as [Keypair, Keypair, Keypair];
 
   const vars = `${ROOT}apps/api/.dev.vars`;
-  writeFileSync(vars, `AUTH_ENC_KEY=${Buffer.alloc(32, 9).toString("base64")}\nRELAYER_SECRET=${dep.relayer.secret()}\nCLEARING_CONTRACT_ID=${dep.contractId}\nSETTLEMENT_TOKEN_ID=${dep.token}\nSTELLAR_RPC_URL=${net.rpcUrl}\nSTELLAR_NETWORK_PASSPHRASE=${net.passphrase}\nSTELLAR_NETWORK=${network}\nAPP_ORIGIN=${ORIGIN}\nEXECUTE_POLL_MS=2000\n`, { mode: 0o600 });
+  writeFileSync(vars, `AUTH_ENC_KEY=${Buffer.alloc(32, 9).toString("base64")}\nRELAYER_SECRET=${dep.relayer.secret()}\nCLEARING_CONTRACT_ID=${dep.contractId}\nSETTLEMENT_TOKEN_ID=${dep.token}\nSTELLAR_RPC_URL=${net.rpcUrl}\nSTELLAR_NETWORK_PASSPHRASE=${net.passphrase}\nSTELLAR_NETWORK=${network}\nAPP_ORIGINS=${ORIGIN}\nEXECUTE_POLL_MS=2000\n`, { mode: 0o600 });
   const persist = `${ROOT}apps/api/.wrangler/e2e-${Date.now()}`;
   let wr: ChildProcess | undefined;
   try {

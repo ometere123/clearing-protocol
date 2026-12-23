@@ -13,7 +13,7 @@ Clearing exposes four integration surfaces. All run against **Stellar Testnet**.
 | CLI | Local solve, certificate/bundle verification, XDR inspection, CSV import | [CLI](/developers/cli) |
 | Soroban contract `clearing` v2 | Direct on-chain integration | [Contract](/developers/contract) |
 
-**Base URL:** `https://clearing-web.vercel.app/v1` (proxied to the Worker) or `https://clearing-api.delealufejoel.workers.dev/v1`.
+**Base URL:** `https://the-clearing-protocol.vercel.app/v1` (proxied to the Worker) or `https://clearing-api.delealufejoel.workers.dev/v1`.
 
 > **Not implemented:** API keys, webhooks, a hosted Python/other-language SDK, and server-side wallet transaction preparation (those three `prepare` endpoints return `501 NOT_IMPLEMENTED`). Build and sign transactions locally.
 

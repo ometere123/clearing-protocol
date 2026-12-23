@@ -13,7 +13,8 @@ export interface Env {
   SETTLEMENT_ASSET_CODE?: string;
   SETTLEMENT_ASSET_ISSUER?: string;
   ASSET_CLASS?: string;
-  APP_ORIGIN: string;
+  /** The websites that may sign people in, exact and with commas between. The first one is named to programs that send no Origin header. */
+  APP_ORIGINS: string;
   /** Non-sensitive release identifier (git commit sha) passed at deploy time: `wrangler deploy --var RELEASE_SHA:<sha>`. */
   RELEASE_SHA?: string;
   /** sha256 of the optimizer WASM bundled in this deployment, declared at deploy time from the committed .sha256 file: `--var SOLVER_WASM_SHA256:<hex>`. */

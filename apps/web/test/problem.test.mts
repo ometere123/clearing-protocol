@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Account, Keypair, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { API_NEXT, MONEY, Trouble, WALLET_NEXT, problemOf } from "../lib/problem.ts";
 import { ApiFailure, api } from "../lib/api.ts";
-import { WalletError } from "../lib/wallet.ts";
+import { WalletError, assertNamesThisSite } from "../lib/wallet.ts";
 import { moneyIfUnanswered, obligationIdFor, prepare, readObligation, refusal, sendAndWait } from "../lib/tx.ts";
 import { friendbot, loadBalances, quoteDex, submit } from "../lib/funding.ts";
 import * as store from "../features/private-round/lib/store.ts";
@@ -24,6 +24,11 @@ test("every API error code has a next step", () => {
   const source = read("../../api/src/errors.ts"); const union = source.slice(source.indexOf("ErrorCode"), source.indexOf(";", source.indexOf("ErrorCode")));
   const codes = [...union.matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]!); assert.ok(codes.length >= 20, `${codes.length} codes`);
   for (const code of codes) { assert.ok(API_NEXT[code], code); complete(problemOf(new ApiFailure(400, code, "it stopped", undefined, "GET", "/v1/x"))); }
+});
+test("the wallet is asked to sign in only to the site the person is on", () => {
+  const says = (host: string) => `${host} wants you to sign in with your Stellar account:\nG…`; const here = "the-clearing-protocol.vercel.app"; assertNamesThisSite(says(here), here); assertNamesThisSite(says("localhost:3000"), "localhost:3000");
+  for (const other of [says("clearing-web.vercel.app"), says(`${here}.evil.example`), says(`evil-${here}`), `${here} wants you to sign in to evil.example`, "", undefined]) assert.throws(() => assertNamesThisSite(other, here), (e: unknown) => { complete(problemOf(e)); return problemOf(e).code === "WRONG_SITE"; });
+  for (const path of ["/v1/session/challenge", "/v1/session/verify"]) { const p = problemOf(new ApiFailure(403, "FORBIDDEN", "cross-origin request refused", undefined, "POST", path)); complete(p); assert.match(p.next, /own address/); }
 });
 test("nobody is told that nothing moved unless the answer to the settle request proves it", () => {
   const at = (code: string, method: string, path: string) => problemOf(new ApiFailure(0, code, "no answer", undefined, method, path)).money;

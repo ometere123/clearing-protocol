@@ -14,6 +14,7 @@ const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
 const seed = (label: string) => Keypair.fromRawEd25519Seed(Buffer.from(enc(label.padEnd(32, "."))).subarray(0, 32));
 const id = (n: number) => n.toString(16).padStart(64, "0");
 
+const SITE = { origin: "https://the-clearing-protocol.vercel.app" };
 const caps: Record<string, any> = {};
 let sessions: Record<string, { cookie: string; csrf: string }> = {};
 async function call(who: string | null, opId: string, method: string, path: string, body?: unknown, hdr: Record<string, string> = {}, keep = true) {
@@ -37,9 +38,9 @@ describe("capture", () => {
     const [A, B, C] = [seed("clearing-docs-party-A"), seed("clearing-docs-party-B"), seed("clearing-docs-party-C")];
     const login = async (who: string, kp: Keypair, keep: boolean) => {
       sessions[who] = { cookie: "", csrf: "" };
-      const ch = await call(who, "createChallenge", "POST", "/v1/session/challenge", { address: kp.publicKey() }, {}, keep);
+      const ch = await call(who, "createChallenge", "POST", "/v1/session/challenge", { address: kp.publicKey() }, SITE, keep);
       const sig = kp.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + ch.json.message))));
-      const v = await call(who, "verifySession", "POST", "/v1/session/verify", { address: kp.publicKey(), nonce: ch.json.nonce, signature_b64: b64(sig) }, {}, keep);
+      const v = await call(who, "verifySession", "POST", "/v1/session/verify", { address: kp.publicKey(), nonce: ch.json.nonce, signature_b64: b64(sig) }, SITE, keep);
       sessions[who]!.csrf = v.json.csrf_token;
     };
     await call(null, "getHealth", "GET", "/v1/health");

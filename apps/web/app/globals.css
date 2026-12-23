@@ -42,8 +42,8 @@ a { color: var(--indigo); text-underline-offset: 3px; }
 .mobile-menu { border-top: 1px solid var(--divider); padding: 12px 0 18px; display: grid; gap: 4px; }
 .mobile-menu a { padding: 12px 8px; text-decoration: none; color: var(--ink); font-weight: 550; border-radius: 8px; }
 .mobile-menu a[aria-current="page"] { background: var(--indigo-100); }
-@media (min-width: 1024px) { .capsule { display: inline-flex; } .net-chip { display: inline-flex; } .btn.menu-btn, .mobile-menu { display: none; } }
-@media (max-width: 1023px) { .spacer { display: none; } .wallet-slot { display: none; } }
+@media (min-width: 1140px) { .capsule { display: inline-flex; } .net-chip { display: inline-flex; } .btn.menu-btn, .mobile-menu { display: none; } }
+@media (max-width: 1139px) { .spacer { display: none; } .wallet-slot { display: none; } }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; min-height: 44px; border-radius: var(--radius-s); border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .08s ease, box-shadow .08s ease; }

@@ -40,6 +40,7 @@ export function problemOf(error: unknown): Problem {
   const code = typeof e.code === "string" ? e.code : "FAILED"; const said = typeof e.message === "string" ? sentence(e.message) : "Something went wrong in this page.";
   if (typeof e.status === "number") {
     if (settles(e) && !NOT_SENT.has(code)) return { code, what: said, money: "unknown", next: API_NEXT.SUBMISSION_UNKNOWN! };
+    if (code === "FORBIDDEN" && /^\/v1\/session\/(challenge|verify)$/.test(e.path ?? "")) return { code, what: "This address is not one of the Clearing sites, so it cannot sign you in.", money: "none", next: "Open Clearing at its own address and sign in there." };
     return { code, what: said, money: e.method === "GET" ? "read" : "none", next: API_NEXT[code] ?? API_NEXT.UNKNOWN! };
   }
   if (typeof e.code === "string" && WALLET_NEXT[code]) return { code, what: said, money: "none", next: WALLET_NEXT[code]! };

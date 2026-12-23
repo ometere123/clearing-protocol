@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, setCsrf } from "@/lib/api";
 import { problemOf, type Problem } from "@/lib/problem";
-import { connectWallet, signChallenge } from "@/lib/wallet";
+import { assertNamesThisSite, connectWallet, signChallenge } from "@/lib/wallet";
 
 interface OrgRow { id: string; name: string; kind: string; role: string }
 interface S { address: string | null; orgs: OrgRow[]; activeOrg: OrgRow | null; selectOrg(id: string): void; busy: boolean; error: Problem | null; apiUp: boolean | null; config: any; signIn(): Promise<void>; signOut(): Promise<void>; refresh(): Promise<void> }
@@ -36,6 +36,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const cfg = config ?? (await api("GET", "/v1/config"));
       const addr = await connectWallet(cfg.passphrase);
       const ch = await api("POST", "/v1/session/challenge", { address: addr });
+      assertNamesThisSite(ch.message, window.location.host);
       const sig = await signChallenge(ch.message, addr);
       const v = await api("POST", "/v1/session/verify", { address: addr, nonce: ch.nonce, signature_b64: sig });
       setCsrf(v.csrf_token); setAddress(addr); setOrgs(v.orgs);

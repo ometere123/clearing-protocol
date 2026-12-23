@@ -15,44 +15,49 @@ Create the GitHub environment `npm-release` (Settings → Environments), optiona
 3. Re-run with `dry_run=false`. Published versions are immutable; never republish an existing version.
 4. Run Actions → `runtimes` with the new version to confirm registry installs on Node 20/22/24 × Ubuntu/Windows.
 
-## 3. Go live on `clearing-web.vercel.app`
+## 3. Go live on `the-clearing-protocol.vercel.app`
 
-The API accepts sign-in only from this address, so the same Vercel project is used. Checked on 23 December 2026: the live site is commit `2c1202f`, deployment `dpl_58FThKesYFSaNAVpViY9htsbCkNQ`, Hobby plan.
+The new site is its own Vercel project, `the-clearing-protocol`. The old project, `clearing-web`, is the backup: do not disconnect it, change its settings, deploy it or roll it back. Both sites use the same API, `clearing-api`.
 
-**On this plan you can go back one production deployment only.** So there is one production deployment, made once. A second one would push today's site out of reach of Instant Rollback.
+### Step 1: the API
+The API signs people in only from the exact addresses in `APP_ORIGINS` (`apps/api/wrangler.jsonc`): `https://clearing-web.vercel.app` and `https://the-clearing-protocol.vercel.app`. The message in the wallet names the site the person is on, and a request from one site fails on the other. Preview addresses cannot sign in.
 
-### Connect the new repository (owner)
-1. Open https://vercel.com/delealufejoel-4184s-projects/clearing-web/settings/git
-2. Under **Connected Git Repository** it says `ometere123/clearing`. Press **Disconnect** and confirm. The live site keeps running.
-3. Press **GitHub** and choose `ometere123/clearing-protocol`. If it is not in the list, press **Adjust GitHub App Permissions**, add that repository, and come back.
-4. Open **Settings → Build and Deployment**. **Root Directory** must be `apps/web`, with "Include files outside the root directory" on.
-5. Open **Settings → Environments → Production**. **Branch Tracking** must be `main`.
-6. Open **Settings → Environment Variables**. `CLEARING_API_ORIGIN` must still be there for Production and Preview. Do not change it.
+No migration and no new secret is needed. Keep the existing Workers: every free scheduled slot is taken. Run from `apps/api`, on a commit whose CI is green.
 
-Connecting does not deploy. A push deploys only when its last commit message contains the deploy marker described in `apps/web/vercel.json`.
+Sandbox first. `--env sandbox` is required; without it the command deploys the main API:
+```bash
+npx wrangler deploy --env sandbox --var RELEASE_SHA:$(git rev-parse HEAD) --var SOLVER_WASM_SHA256:439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630
+```
+Then the main API, only after the owner says yes:
+```bash
+npx wrangler deploy --env="" --var RELEASE_SHA:$(git rev-parse HEAD) --var SOLVER_WASM_SHA256:439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630
+```
+After each one: `/v1/health` says `ok`, `/v1/config` shows the new commit, `npx wrangler secret list` still shows `AUTH_ENC_KEY` and `RELAYER_SECRET`, and `pnpm exec tsx scripts/check-sign-in.mts <api address>` passes.
 
-### Deploy (only after the owner says yes)
-1. All CI jobs are green on the commit.
-2. Push one commit with the deploy marker in its message to `main`. Do not also press Redeploy.
-3. `curl https://clearing-web.vercel.app/release` must show that commit.
-4. Test the live site: Standard demo, wallet sign-in, one Standard settlement, one private round, every "Try to cheat" button, docs, and old proof links.
+### Undo an API deploy
+Going back changes the code and its settings, not the database. It takes seconds. Run from `apps/api`:
 
-### Go back to the site from before
-1. Open https://vercel.com/delealufejoel-4184s-projects/clearing-web
-2. On the **Production Deployment** card press **Instant Rollback**, choose commit `2c1202f`, and confirm. It takes seconds and builds nothing.
-3. `curl https://clearing-web.vercel.app/release` must show `2c1202f381ab196742b9817a4e1bc5842666e686`.
-4. After a rollback Vercel stops giving the address to new deployments. To go forward again, open the wanted deployment, press **⋯ → Promote to Production**.
+| API | Command | Version from before |
+| --- | --- | --- |
+| Sandbox | `npx wrangler rollback 76bca938-b287-4b02-97aa-28172f636611 --name clearing-api-sandbox` | commit `2509c4a` |
+| Main | `npx wrangler rollback 305d331c-4bea-4360-8c55-cf7843139b92 --name clearing-api` | commit `2509c4a` |
 
-### Reconnect the old repository
-1. Do the rollback above first.
-2. In **Settings → Git**, disconnect `clearing-protocol` and connect `ometere123/clearing`.
-3. Check Root Directory (`apps/web`) and Branch Tracking (`main`) again. Reconnecting deploys nothing.
+After it, `/v1/config` must show `2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c`. That version knows only the old site: the old site works, and nobody can use their session on the new one.
 
-### The API (optional, separate decision)
-The new site works with the API that is live now. The API in this repository also stops the resource failures described in `docs/PERFORMANCE.md`, refuses a settlement that is too big before anyone signs, and explains refusals in plain words. Deploy the sandbox first, then the main one: from `apps/api`, `wrangler deploy --var RELEASE_SHA:<sha> --var SOLVER_WASM_SHA256:439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630`. No migration is needed. `GET /v1/config` must report the new sha. To go back: `wrangler rollback 76bca938-b287-4b02-97aa-28172f636611` (sandbox) or `305d331c-4bea-4360-8c55-cf7843139b92` (main).
+### Step 2: the Vercel project (once)
+Name `the-clearing-protocol`, repository `ometere123/clearing-protocol`, production branch `main`, root directory `apps/web` with files outside it included, Next.js, Node 26. `CLEARING_API_ORIGIN` is `https://clearing-api.delealufejoel.workers.dev` for Production and Preview. Vercel Authentication is off, as on the old project, so that anyone can open the site.
+
+### Step 3: deploy the site (once, only after the owner says yes)
+1. The API step works and every CI job is green on the commit.
+2. Push one commit with the deploy marker in its message to `main`. Vercel ignores every other push (`apps/web/vercel.json`).
+3. `curl https://the-clearing-protocol.vercel.app/release` must show that commit.
+4. Test the live site: Standard demo, wallet sign-in, one Standard settlement, one private round, every "Try to cheat" button, Savings, docs, and old proof links.
+
+### If the new site does not work
+Use the old site, https://clearing-web.vercel.app. It is not changed by any of these steps. If a later deployment of the new site is bad, open the project in Vercel and press **Instant Rollback**; the free plan goes back one production deployment only.
 
 ## 4. Final production acceptance run
-Against `https://clearing-web.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `docs/ACCEPTANCE_MATRIX.md`. Invite beta participants only after this passes.
+Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `docs/ACCEPTANCE_MATRIX.md`. Invite beta participants only after this passes.
 
 ## 5. Last
 Revoke the temporary Cloudflare token. Authorize (or not) the DoraHacks submission from `docs/submission/`.

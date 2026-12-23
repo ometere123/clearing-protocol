@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Wordmark } from "./Wordmark";
 import { WalletButton } from "./WalletButton";
 
-const LINKS = [["/demo", "Standard"], ["/private", "Private"], ["/lab", "Lab"], ["/app", "App"], ["/developers", "Developers"], ["/docs", "Docs"]] as const;
+const LINKS = [["/demo", "Standard"], ["/private", "Private"], ["/savings", "Savings"], ["/lab", "Lab"], ["/app", "App"], ["/developers", "Developers"], ["/docs", "Docs"]] as const;
 const active = (p: string, h: string) => (h === "/" ? p === "/" : p === h || p.startsWith(h + "/"));
 
 export function SiteNav() {
