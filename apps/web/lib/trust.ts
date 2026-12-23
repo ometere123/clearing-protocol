@@ -27,7 +27,7 @@ async function sim(contractId: string, method: string, args: xdr.ScVal[]): Promi
   if (rpc.Api.isSimulationError(r)) throw new Error(`${method}: ${r.error}`);
   return { value: scValToNative(r.result.retval), ledger: r.latestLedger };
 }
-export const trustedLatestLedger = async (): Promise<number> => (await server().getLatestLedger()).sequence;
+export const trustedLatestLedger = async (): Promise<number> => (await server().getHealth()).latestLedger; // getLatestLedger would download the whole ledger
 
 /** The code actually deployed at the pinned contract id must be the code this application was built for. */
 export async function assertDeployedCodeIsPinned(): Promise<void> {
@@ -40,12 +40,13 @@ const STATE = ["Proposed", "Accepted", "Disputed", "Rejected", "Cancelled", "Set
 const stateName = (s: unknown) => (Array.isArray(s) ? String(s[0]) : typeof s === "number" ? STATE[s] : String(s));
 
 /** Re-read every obligation, policy and balance the snapshot depends on from Soroban itself and require agreement. */
-export async function verifySnapshotAgainstChain(snapshot: Snapshot, plan: Plan): Promise<{ ledger: number }> {
+export async function verifySnapshotAgainstChain(snapshot: Snapshot, plan: Plan): Promise<{ ledger: number; priorities: Record<string, number> }> {
   const p = parseSnapshot(snapshot);
-  let ledger = 0;
+  let ledger = 0; const priorities: Record<string, number> = {};
   for (const e of snapshot.edges) {
     const { value: o, ledger: l } = await sim(PINNED.contractId, "get_obligation", [bytes32(e.id)]); ledger = Math.max(ledger, l);
     assertObligationMatches(e, { state: stateName(o.state) ?? "", debtor: String(o.debtor), creditor: String(o.creditor), original_amount: o.original_amount, remaining: o.remaining, version: o.version, partial_allowed: o.partial_allowed });
+    priorities[e.id] = Number(o.priority);
     // priority weights are derived inputs: on-chain priority × deadline urgency ("deadline-v1"); accept the reference day ±1 for clock skew
     const nowS = Math.floor(Date.now() / 1000);
     if (![-86400, 0, 86400].some((dx) => deadlineWeight(Number(o.priority), o.due, referenceDay(nowS + dx)) === e.weight))
@@ -67,10 +68,10 @@ export async function verifySnapshotAgainstChain(snapshot: Snapshot, plan: Plan)
     if (BigInt(bal) - net < BigInt(party.reserve)) throw new AuthRejection("SNAPSHOT_MISMATCH", `${party.address.slice(0, 6)}… no longer has enough balance above its protected reserve`);
     void p; void i;
   }
-  return { ledger };
+  return { ledger, priorities };
 }
 
-export interface SigningDossier { review: PlanReview; plan: Plan; chainLedger: number; localSolveMs: number; verifiedAuth: ReturnType<typeof verifyAuthorizationRequest> }
+export interface SigningDossier { review: PlanReview; plan: Plan; chainLedger: number; /** Each creditor's priority, read from the chain. */ priorities: Record<string, number>; localSolveMs: number; verifiedAuth: ReturnType<typeof verifyAuthorizationRequest> }
 
 /**
  * The whole pre-signature pipeline. Throws AuthRejection (or Error) on ANY discrepancy; a wallet prompt may only be opened
@@ -94,7 +95,7 @@ export async function prepareForSigning(i: { apiConfig: { passphrase: string; co
   const chain = await verifySnapshotAgainstChain(i.snapshot, local);
   // 3. the exact authorization entry and preimage
   const verifiedAuth = verifyAuthorizationRequest({ req: i.req, plan: local, trusted: PINNED, latestLedger: latest, signer: i.signer });
-  return { review: buildReview(i.snapshot, local), plan: local, chainLedger: chain.ledger, localSolveMs: performance.now() - t0, verifiedAuth };
+  return { review: buildReview(i.snapshot, local), plan: local, chainLedger: chain.ledger, priorities: chain.priorities, localSolveMs: performance.now() - t0, verifiedAuth };
 }
 export { AuthRejection };
 

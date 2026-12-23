@@ -43,7 +43,8 @@ export function SolveView({ snapshot, decimals = 0, unit = "sample units" }: { s
           {r.status === "FEASIBLE_ONLY" && <span className="chip warn">Feasible only, optimality not proven</span>}
           {r.status === "FEASIBLE_ONLY" ? (s.verdict.verified ? <span className="chip warn">limits independently checked · optimality not certified</span> : <span className="chip err">independent check failed</span>)
             : r.status === "UNKNOWN" ? <span className="chip warn">Not decided within resource limits</span>
-            : s.verdict.verified ? <span className="chip ok"><span className="dot" />{r.status === "INFEASIBLE" ? "infeasibility witness independently verified" : "optimality certificate independently verified"}</span> : <span className="chip err">independent check failed</span>}
+            : s.verdict.verified ? r.status === "INFEASIBLE" ? <span className="chip ok"><span className="dot" />infeasibility witness independently verified</span>
+            : <><span className="chip ok"><span className="dot" />optimal for the selected invoices</span> <span className="chip ok">certificate independently verified</span></> : <span className="chip err">independent check failed</span>}
         </div>
         <span className="label">{s.ms.toFixed(0)} ms in your browser</span>
       </div>

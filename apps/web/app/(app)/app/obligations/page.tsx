@@ -7,6 +7,7 @@ import { useSession } from "@/components/Session";
 import { Amount, Dialog, DataTable, Empty, Notice, PageHeader, Panel, Pill, Stat, useAsset, type Col } from "@/components/app/ui";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 import { acceptObligation, cancelObligation, disputeObligation, obligationIdFor, parseUnits, payDirect, registerObligation, rejectObligation, readObligation, hashFile } from "@/lib/tx";
+import { PRIORITY_RULE, priorityToday } from "@/lib/priority";
 import { JOINT_LABEL, jointFor, signJoint, startJoint, type JointKind } from "@/lib/joint";
 
 type Row = any;
@@ -92,7 +93,7 @@ function RegisterDialog({ open, onClose, me, onDone }: { open: boolean; onClose:
         <div className="ws-form two">
           <label className="field">Reference<input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} maxLength={200} required /><span className="hint">Invoice number; unique per creditor.</span></label>
           <label className="field">Amount ({code})<input inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} aria-invalid={!!bad.amount} required />{bad.amount ? <span className="bad">{bad.amount}</span> : <span className="hint">Up to 7 decimals.</span>}</label>
-          <label className="field">Priority weight<input type="number" min={0} max={1000000} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} required /><span className="hint">Higher discharges first when liquidity is short.</span></label>
+          <label className="field">Priority weight<input type="number" min={0} max={1000000} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} required /><span className="hint">Higher clears first when money is short. The debtor sees this before accepting.</span></label>
           <label className="field">Due date (optional)<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /><span className="hint">Overdue invoices are weighted up.</span></label>
         </div>
         <label className="field">Invoice document (optional)<input type="file" onChange={(e) => { const file = e.target.files?.[0]; if (!file) { setF({ ...f, doc: "" }); return; } hashFile(file).then((h) => setF((x) => ({ ...x, doc: h })), () => setF((x) => ({ ...x, doc: "" }))); }} /><span className="hint">{f.doc ? `Hashed in this browser: ${f.doc.slice(0, 16)}… The file never leaves your device.` : "Hashed in this browser; only the SHA-256 goes on-chain."}</span></label>
@@ -142,7 +143,11 @@ function CsvDialog({ open, onClose, me, onDone }: { open: boolean; onClose: () =
 
 function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; me: string; v: { state: string; version: number; remaining: string } | null; code: string; onClose: () => void; onChanged: (id: string, text: string) => void }) {
   const [hist, setHist] = useState<any[] | null>(null); const [joint, setJoint] = useState<any[] | null>(null); const [busy, setBusy] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null); const [pay, setPay] = useState("");
+  // The debtor agrees to what the chain says, so that is what this dialog shows.
+  const [chain, setChain] = useState<any>(null); const [chainErr, setChainErr] = useState(false);
   const id = o?.id;
+  const readChain = useCallback(() => { if (!id) return; setChainErr(false); readObligation(id).then((x) => setChain({ id, ...x }), () => setChainErr(true)); }, [id]);
+  useEffect(() => { setChain(null); readChain(); }, [readChain]);
   const reload = useCallback(() => { if (!id) return; api("GET", `/v1/obligations/${id}/history`).then((r) => setHist(r.events), () => { setHist([]); setErr("History could not be loaded. Try again shortly."); }); jointFor(id).then(setJoint, () => setJoint([])); }, [id]);
   useEffect(() => { setHist(null); setJoint(null); setErr(null); setPay(""); reload(); }, [id, reload]);
   useEffect(() => { if (!joint?.some((j) => ["COLLECTING", "SUBMITTED"].includes(j.status))) return; const t = setInterval(reload, 6000); return () => clearInterval(t); }, [joint, reload]);
@@ -151,6 +156,8 @@ function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; m
   const act = async (key: string, fn: () => Promise<{ hash: string }>, done: string) => { setBusy(key); setErr(null); try { const r = await fn(); onChanged(o.id, `${done} Transaction ${shortHash(r.hash)}.`); reload(); } catch (e: any) { setErr(e.message); } finally { setBusy(null); } };
   const startJ = (kind: JointKind) => act("j" + kind, async () => { const a = await startJoint(kind, o.id); if (a.my_request) await signJoint(a, me); return { hash: a.id }; }, `${JOINT_LABEL[kind]} started: your authorisation is signed; the counterparty must now sign theirs.`);
   const open = joint?.find((j) => j.status === "COLLECTING");
+  const read = chain?.id === o.id ? chain : null; const today = read ? priorityToday({ priority: Number(read.priority), due: read.due }) : null;
+  const differs = read && (String(read.debtor) !== o.debtor || String(read.creditor) !== o.creditor || BigInt(read.original_amount) !== BigInt(o.original_amount) || Number(read.due) !== Number(o.due));
   return (
     <Dialog open onClose={onClose} title={`Obligation ${shortHash(o.id)}`} footer={<button className="btn" onClick={onClose}>Close</button>}>
       <div className="row"><Pill tone={TONE[v.state] ?? ""}>{v.state}</Pill><Pill tone={isC ? "ok" : ""}>{isC ? "Receivable" : "Payable"}</Pill><span className="muted">version {v.version}</span></div>
@@ -158,13 +165,17 @@ function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; m
         <dt>Original amount</dt><dd><Amount v={o.original_amount} /></dd><dt>Discharged so far</dt><dd><Amount v={discharged} /></dd><dt>Outstanding</dt><dd><b><Amount v={v.remaining} /></b></dd>
         <dt>Debtor</dt><dd className="mono">{o.debtor}{isD && " (you)"}</dd><dt>Creditor</dt><dd className="mono">{o.creditor}{isC && " (you)"}</dd>
         <dt>Due</dt><dd>{o.due ? new Date(o.due * 1000).toISOString().slice(0, 10) : "No due date"}</dd><dt>Partial discharge</dt><dd>{o.partial_allowed ? "Allowed" : "Not allowed (all or nothing)"}</dd>
+        <dt>Creditor&apos;s priority</dt><dd>{read && today ? <><b>{String(read.priority)}</b> <span className="label">{today.why}{today.times > 1 ? ` Weight today: ${today.weight}.` : ""}</span></> : chainErr ? "Not available" : "Reading from Stellar…"}</dd>
         <dt>Obligation id</dt><dd className="mono">{o.id}</dd>
       </dl>
+      <p className="label">The creditor set the priority when registering this invoice, and it cannot change. {PRIORITY_RULE}</p>
       <Notice n={err} />
+      {chainErr && <div className="banner warn" role="alert">This invoice could not be read from Stellar, so you cannot accept it yet. Nothing was signed. <button className="link-btn" onClick={readChain}>Try again</button></div>}
+      {differs && <div className="banner err" role="alert">The invoice on Stellar is different from the one in this list. Do not accept it. Nothing was signed. Reload the page and check again.</div>}
       {open && <div className="banner warn" role="status"><b>{JOINT_LABEL[open.kind as JointKind]}</b> is waiting for {open.signed.length === 0 ? "both parties" : open.signed.includes(me) ? "your counterparty's signature" : "your signature"}.
         {open.my_request && <div style={{ marginTop: 8 }}><button className="btn btn-primary sm" disabled={!!busy} onClick={() => void act("sign", async () => { const r = await signJoint(open, me); return { hash: r.tx_hash ?? r.id }; }, "Your authorisation was submitted.")}>{busy === "sign" ? "Waiting for wallet…" : "Review & sign"}</button></div>}</div>}
       <div className="row">
-        {v.state === "Proposed" && isD && <><button className="btn btn-primary" disabled={!!busy} onClick={() => void act("a", () => acceptObligation(me, o.id, v.version), "Accepted.")}>Accept</button><button className="btn btn-danger" disabled={!!busy} onClick={() => void act("r", () => rejectObligation(me, o.id, v.version), "Rejected.")}>Reject</button></>}
+        {v.state === "Proposed" && isD && <><button className="btn btn-primary" disabled={!!busy || !read || !!differs} onClick={() => void act("a", () => acceptObligation(me, o.id, Number(read.version)), "Accepted.")}>Accept</button><button className="btn btn-danger" disabled={!!busy} onClick={() => void act("r", () => rejectObligation(me, o.id, v.version), "Rejected.")}>Reject</button></>}
         {v.state === "Proposed" && isC && <button className="btn" disabled={!!busy} onClick={() => void act("c", () => cancelObligation(me, o.id, v.version), "Cancelled.")}>Cancel registration</button>}
         {v.state === "Accepted" && (isD || isC) && <button className="btn" disabled={!!busy} onClick={() => void act("d", () => disputeObligation(me, o.id, v.version), "Disputed; excluded from clearing until both parties resolve it.")}>Dispute</button>}
         {["Accepted", "Disputed"].includes(v.state) && !open && <button className="btn" disabled={!!busy} onClick={() => void startJ("cancel")}>{JOINT_LABEL.cancel}</button>}

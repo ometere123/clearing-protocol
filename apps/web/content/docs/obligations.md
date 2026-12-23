@@ -30,4 +30,6 @@ Amounts are 128-bit integers in the token's smallest unit (7 decimals for Stella
 
 > **Limitation:** In the browser, registration, acceptance and dispute are implemented. **Bilateral dispute resolution and mutual cancellation need two signatures on one transaction and are not available in the browser**; use the SDK/contract directly.
 
+The creditor sets the priority when registering an obligation, and it cannot change later. The app reads it from Stellar and shows it to the debtor before accepting, and to every company before approving. A higher priority makes that debt count for more in the plan.
+
 The browser CSV importer accepts `ref,debtor,creditor,amount` with optional `weight`, `partial`, and `due` columns. Amounts are integer token base units. `due` is a strict `YYYY-MM-DD` UTC date; it is stored as the obligation's due timestamp and contributes to deadline-aware priority in a later settlement snapshot. The importer preserves quoted references and validates the full file before asking the creditor's wallet to register rows. Registration is one transaction per row and can resume after interruption.

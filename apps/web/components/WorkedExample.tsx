@@ -19,7 +19,7 @@ export function WorkedExample() {
   const total = snap.edges.reduce((a, e) => a + BigInt(e.amount), 0n);
   return (
     <div className="card" style={{ background: "#fff", color: "var(--ink)" }} aria-live="polite">
-      <div className="row between"><span className="eyebrow">Worked example · sample data</span>{s ? (s.verdict.verified ? <span className="chip ok"><span className="dot" />certificate independently verified</span> : <span className="chip err">verification failed</span>) : <span className="chip mute">solving…</span>}</div>
+      <div className="row between"><span className="eyebrow">Worked example · sample data</span>{s ? (s.verdict.verified ? <span className="chip ok"><span className="dot" />optimal for these invoices · independently verified</span> : <span className="chip err">verification failed</span>) : <span className="chip mute">solving…</span>}</div>
       <div style={{ margin: "14px 0" }}><Network parties={snap.parties.map((p) => p.address)} edges={edges} transfers={transfers} unit="sample units" /></div>
       <div className="grid g3" style={{ gap: 10 }}>
         <div><div className="label">Owed in total</div><div className="big-num" style={{ fontSize: 32 }}>{String(total)}</div></div>
