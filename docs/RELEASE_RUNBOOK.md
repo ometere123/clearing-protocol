@@ -37,7 +37,7 @@ After each one, check:
 - `npx wrangler secret list --env sandbox` (sandbox) or `npx wrangler secret list --env=""` (main) still shows `AUTH_ENC_KEY` and `RELAYER_SECRET`.
 - From the root of the repository, `pnpm exec tsx scripts/check-sign-in.mts <api address>` passes.
 
-**The sandbox says `degraded`, and that is expected.** On 23 December at 14:57 UTC, before the update, the old version wrongly recorded a gap: a Testnet server was one ledger behind. The flag is never cleared by itself. To clear it, first compare the position in `reconcile_discrepancies` with `oldest` in the same row. If the position was not older, nothing was lost, and this clears it (sandbox shown):
+**If it says `degraded` with `gap_detected`,** the reader may have missed events. The flag is never cleared by itself. On 23 December the old version set it wrongly on the sandbox, because a Testnet server was one ledger behind; it was cleared the same day. To clear it, first compare the position in `reconcile_discrepancies` with `oldest` in the same row. If the position was not older, nothing was lost, and this clears it (sandbox shown):
 ```bash
 npx wrangler d1 execute clearing --env sandbox --remote --command "UPDATE indexer_cursor SET gap_detected = 0 WHERE contract_id = 'CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA'"
 ```

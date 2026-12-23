@@ -1,5 +1,5 @@
 {
-  "note": "Hosting state as of 2026-12-20. Testnet only. Primary asset: Circle Testnet USDC; CLRUSD kept as a labelled sandbox.",
+  "note": "Hosting state as of 2026-12-23. Testnet only. Primary asset: Circle Testnet USDC; CLRUSD kept as a labelled sandbox.",
   "cloudflare_d1": {
     "name": "clearing-usdc",
     "database_id": "22acb1a9-b65a-4b5d-a184-daede64f2db9",
@@ -14,63 +14,15 @@
     "name": "clearing-api",
     "deployed": true,
     "url": "https://clearing-api.delealufejoel.workers.dev",
-    "version_id": "305d331c-4bea-4360-8c55-cf7843139b92",
-    "bindings": "D1 clearing-usdc; Durable Object ProposalCoordinator; vars point at the Clearing USDC contract CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW and the Circle USDC SAC CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA (deployments/testnet-usdc.json); APP_ORIGIN=https://clearing-web.vercel.app",
+    "version_id": "d967c71b-91fc-40e9-b50c-9892aaae6a51",
+    "bindings": "D1 clearing-usdc; Durable Object ProposalCoordinator; vars point at the Clearing USDC contract CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW and the Circle USDC SAC CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA (deployments/testnet-usdc.json); APP_ORIGINS=https://clearing-web.vercel.app,https://the-clearing-protocol.vercel.app",
     "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
     "cron": "One * * * * * trigger. Indexing and pending resolution each minute; bounded reconciliation at UTC minutes divisible by 10; expiry housekeeping at minute 17. Uses controller.scheduledTime. Account cron quota left no slot for separate triggers.",
-    "verified": "2026-12-20 12:34:36 UTC: /v1/health and /v1/config report Testnet, release 2509c4a, RPC healthy, 7-ledger lag, no index gap. Phase logs verified; D1 at 12:35:57 had 51 projected obligations and all queues empty.",
-    "deployed_with": "wrangler deploy using an account-scoped API token supplied by the owner (should be deleted after use)",
-    "deployed_from": "main at 2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c; deployment 1fef8098-cd0f-4038-a6c8-195288b6c64a",
-    "deployment_id": "1fef8098-cd0f-4038-a6c8-195288b6c64a",
-    "phase_observability": "enabled; 100% console-log sampling, invocation logs and Logpush disabled; see evidence/operations/worker-phase-observation-2026-12-20T12-12-12-57Z.json"
-  },
-  "vercel": {
-    "project": "clearing-web",
-    "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
-    "root_directory": "apps/web",
-    "git": "connected to ometere123/clearing; Production Branch tracking to main was behaviorally verified by a qualifying Git push that automatically created a Production deployment",
-    "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
-    "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
-    "production_domain": "https://clearing-web.vercel.app",
-    "production_deployment": {
-      "id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
-      "git_sha": "2c1202f381ab196742b9817a4e1bc5842666e686",
-      "state": "READY",
-      "aliases": [
-        "clearing-web.vercel.app",
-        "clearing-web-delealufejoel-4184s-projects.vercel.app",
-        "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
-      ],
-      "commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
-      "target": "production",
-      "source": "git",
-      "manual_promotion": false
-    },
-    "verified": "2026-12-20 13:59 UTC: qualifying main commit 2c1202f automatically deployed READY as Production; /release returned the exact SHA and nine live page/API routes returned HTTP 200. No Preview promotion.",
-    "deployed_commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
-    "note": "Automatic Production from main verified on 2c1202f. Frontend source is 2c1202f; unchanged Testnet Worker source is 2509c4a. Evidence: evidence/deployments/2026-12-20-production-verification-2c1202f.json.",
-    "previous_marker_qualified_preview_build": {
-      "id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
-      "git_sha": "2e5611acc95b4fbb5ebd5223096d52600704a287",
-      "state": "READY",
-      "target": null,
-      "aliases": [
-        "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
-      ],
-      "branch_release_verified": true,
-      "production_alias_advanced": false
-    },
-    "automatic_production_branch": {
-      "configured_value": "main",
-      "verified": true,
-      "owner_reported_at_utc": "2026-12-20T07:02:41Z",
-      "behavioral_verification_commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
-      "deployment_target": "production",
-      "production_alias_assigned": true,
-      "release_sha_matched": true,
-      "manual_promotion": false,
-      "evidence": "evidence/deployments/2026-12-20-production-branch-check.json"
-    }
+    "verified": "2026-12-23 16:00 UTC: /v1/health ok at release 8aad2c3, no gap; both secret names present; scripts/check-sign-in.mts passed 24 of 24; the old site signed in with a real Varial wallet and loaded every page.",
+    "deployed_with": "wrangler deploy, commands in docs/RELEASE_RUNBOOK.md section 3",
+    "deployed_from": "ometere123/clearing-protocol main at 8aad2c331c56085b6a97aa63731ea6d9c8d63467, 2026-12-23 15:58 UTC",
+    "phase_observability": "enabled; 100% console-log sampling, invocation logs and Logpush disabled; see evidence/operations/worker-phase-observation-2026-12-20T12-12-12-57Z.json",
+    "previous_version_id": "305d331c-4bea-4360-8c55-cf7843139b92"
   },
   "cloudflare_worker_sandbox": {
     "name": "clearing-api-sandbox",
@@ -81,102 +33,29 @@
     "sac": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
     "relayer_public_key": "GDNUGX77ZTIX3DSDFVCCZHF4ENLJ7C2AK4BPFKXLLQ7MWCPKRHLQ4SPP",
     "relayer_note": "fresh disposable Testnet key; secret binding restored without recording its value",
-    "cron": "One * * * * * trigger. Indexing/resolution each minute, reconciliation at UTC minutes divisible by 10, housekeeping at minute 17. First new-cron event observed 2026-12-20 01:00:33 UTC after the propagation window; 12 one-minute records through 01:11:33 all succeeded.",
-    "deployed_from": "main at 2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c; deployment 6083f9eb-7558-4814-83de-e57312caf6f6",
+    "cron": "*/5 * * * *",
+    "deployed_from": "ometere123/clearing-protocol main at cf70e6b87c375fae1932a0041d8341ddc9d1c6b4, 2026-12-23 15:25 UTC (the same API code as 8aad2c3)",
     "isolation": "separate D1 database, separate relayer, separate contract; does not touch the USDC environment",
-    "version_id": "76bca938-b287-4b02-97aa-28172f636611",
-    "verified": "2026-12-20 12:34\u201312:35 UTC: release 2509c4a, RPC healthy, 12-ledger lag, no gap; both secret binding names present; phase logs complete; read-only D1 has four projected obligations and no pending work.",
-    "deployment_id": "6083f9eb-7558-4814-83de-e57312caf6f6",
+    "version_id": "e7c45374-9c2f-403a-8661-2c11a2faee16",
+    "verified": "2026-12-23 15:58 UTC: /v1/health ok, 24 of 24 sign-in checks passed. The false gap flag of 14:57 UTC was cleared at 15:26 UTC with the owner's permission.",
     "secret_binding_names": [
       "AUTH_ENC_KEY",
       "RELAYER_SECRET"
     ],
-    "phase_observability": "enabled; verified one scheduled invocation"
+    "phase_observability": "enabled; verified one scheduled invocation",
+    "previous_version_id": "76bca938-b287-4b02-97aa-28172f636611"
   },
-  "final_release": {
-    "source_commit": "frontend 2c1202f; primary and sandbox Worker source 2509c4a (Worker code unchanged in 2c1202f)",
-    "ci_green_code_revision": "2c1202f (run 50634023786; success 7/7)",
-    "authorized": "2026-12-15 by the owner",
-    "frontend_deploy_commit": "2c1202f381ab196742b9817a4e1bc5842666e686; Vercel deployment dpl_58FThKesYFSaNAVpViY9htsbCkNQ; automatic Production; nine route/API checks returned 200",
-    "worker_revision": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
-    "worker_versions": {
-      "primary": "305d331c-4bea-4360-8c55-cf7843139b92",
-      "sandbox": "76bca938-b287-4b02-97aa-28172f636611"
-    },
-    "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
-    "production_flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
-    "defect_found_and_fixed": "indexer stalled after a quiet period longer than the RPC getEvents scan window; fixed in apps/api/src/reconcile.ts (follows the returned end-of-scan cursor), regression test added, Workers redeployed at 9bea07c",
-    "media": "docs/submission/media/",
-    "worker_deployments": {
-      "primary": "1fef8098-cd0f-4038-a6c8-195288b6c64a",
-      "sandbox": "6083f9eb-7558-4814-83de-e57312caf6f6"
-    },
-    "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
-    "post_release_note": "Frontend 2c1202f is the automatic Vercel Production deployment. Both Workers remain on Testnet source 2509c4a; phase logging is live. Historical resource-exceeded root cause remains unknown. SDK/CLI .2 packages are published and registry-verified.",
-    "ci_run": "50634023786; success 7/7 on 2c1202f381ab196742b9817a4e1bc5842666e686"
-  },
-  "historical_frontend_check_2026_12_19": {
-    "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
+  "vercel_backup": {
+    "project": "clearing-web",
+    "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
+    "root_directory": "apps/web",
+    "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
+    "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
-    "production_release_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
-    "production_alias_deployment": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
-    "preview_deployment": "dpl_2N4PxtwgQR34MMHX3xyPwPzZoQFc",
-    "preview_sha": "55af2873e2be989932370f6cf16aec72fb754af1",
-    "production_promoted": false,
-    "status_note": "Historical record only. This preview is not a current product route or judge link; current production release is recorded in current_frontend_check_2026_12_20."
+    "git": "connected to ometere123/clearing",
+    "note": "The earlier site, kept unchanged as a backup.",
+    "deployed_commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
+    "production_deployment_id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ"
   },
-  "current_backend_check_2026_12_20": {
-    "source": "evidence/operations/worker-phase-observation-2026-12-20T12-12-12-57Z.json",
-    "primary_release_sha": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
-    "sandbox_release_sha": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
-    "verified_utc": "2026-12-20T12:35:57Z",
-    "primary_version": "305d331c-4bea-4360-8c55-cf7843139b92",
-    "sandbox_version": "76bca938-b287-4b02-97aa-28172f636611",
-    "phase_logs": "15 primary invocation cycles/98 events all finish-success; one sandbox invocation/6 events all finish-success",
-    "primary_lag_ledgers": 7,
-    "sandbox_lag_ledgers": 12,
-    "indexer_gaps": false,
-    "d1_queues": {
-      "primary": {
-        "pending_projection": 0,
-        "unresolved_attempts": 0,
-        "ready_proposals": 0,
-        "projected_obligations": 51
-      },
-      "sandbox": {
-        "pending_projection": 0,
-        "unresolved_attempts": 0,
-        "ready_proposals": 0,
-        "projected_obligations": 4
-      }
-    },
-    "historical_resource_errors": "16/2284 on Dec 19 plus 5 in Dec 20 10:00-10:30 remain unexplained; failures predate phase logs",
-    "monitor": "230 public health samples by 12:30:51 UTC; 0 failures/gaps; incomplete; intended end 2026-12-21T08:41:51.366Z"
-  },
-  "current_frontend_check_2026_12_20": {
-    "source": "git",
-    "production_domain": "https://clearing-web.vercel.app",
-    "production_release_sha": "2c1202f381ab196742b9817a4e1bc5842666e686",
-    "production_alias_deployment": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
-    "deployment_target": "production",
-    "route_statuses": {
-      "/": 200,
-      "/demo": 200,
-      "/lab": 200,
-      "/docs": 200,
-      "/developers/quickstart": 200,
-      "/proof/latest": 200,
-      "/release": 200,
-      "/v1/config": 200,
-      "/v1/health": 200
-    },
-    "github_actions_ci": {
-      "run_id": 50634023786,
-      "result": "success",
-      "jobs": 7,
-      "commit": "2c1202f381ab196742b9817a4e1bc5842666e686"
-    },
-    "manual_promotion": false,
-    "evidence": "evidence/deployments/2026-12-20-production-verification-2c1202f.json"
-  }
+  "older_records": "Deployments before 2026-12-23 are described in evidence/deployments/ and in the Git history of this file."
 }

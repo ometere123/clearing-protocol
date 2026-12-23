@@ -15,9 +15,10 @@ async function session(i, shots = "qa/varial") {
   const cb = p.getByRole("button", { name: /connect wallet/i });
   if (await cb.count()) {
     await cb.click();
-    const a = await v.approvePopup(V, ["Connect"], { timeout: 60000 });
-    if (!a?.action) throw new Error(`Varial profile ${i}: connection approval did not appear; route=${p.url().split("?")[0]}`);
-    const b = await v.approvePopup(V, ["Confirm", "Approve", "Sign"], { timeout: 60000 });
+    // A wallet that already allowed this site asks only for the signature.
+    let a = await v.approvePopup(V, ["Connect", "Confirm", "Approve", "Sign"], { timeout: 60000 });
+    if (!a?.action) throw new Error(`Varial profile ${i}: the wallet asked nothing; route=${p.url().split("?")[0]}`);
+    const b = a.action === "Connect" ? await v.approvePopup(V, ["Confirm", "Approve", "Sign"], { timeout: 60000 }) : a; if (b === a) a = { action: "already allowed" };
     if (!b?.action) throw new Error(`Varial profile ${i}: sign-in message approval did not appear after connection`);
     L(`  [${i}] connect:${a.action} sign:${b.action}`);
   }
