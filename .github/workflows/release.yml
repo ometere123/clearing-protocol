@@ -32,7 +32,7 @@ jobs:
           run_id=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=20" --jq '[.workflow_runs[]|select(.status=="completed")][0].id // empty')
           test -n "$run_id" || { echo "No completed CI run for $SHA"; exit 1; }
           gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=50" --jq '.jobs[]|[.name,.conclusion]|@tsv' | tee jobs.tsv
-          for j in actionlint rust contract ts guards browser localnet; do
+          for j in actionlint rust contract private-contracts circuit ts guards browser localnet private-round-testnet; do
             grep -qP "^$j\tsuccess$" jobs.tsv || { echo "CI job '$j' is not green for $SHA"; exit 1; }
           done
 

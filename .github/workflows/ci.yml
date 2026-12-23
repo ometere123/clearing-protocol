@@ -96,17 +96,68 @@ jobs:
         with:
           path: ~/.cargo/bin/stellar
           key: stellar-cli-30.0.1-${{ runner.os }}
-      - name: Contract WASM via stellar-cli
+      - name: Install stellar-cli 30.0.1
         run: |
           stellar --version 2>/dev/null | grep -q 30.0.1 || { sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev libudev-dev pkg-config && cargo install --locked stellar-cli --version 30.0.1; }
-          stellar contract build --package clearing
-          got=$(sha256sum target/wasm32v1-none/release/clearing.wasm | cut -d' ' -f1)
-          want=$(node -p "require('./deployments/testnet-usdc.json').wasm_sha256")
-          [ "$want" = "$(node -p "require('./deployments/testnet.json').wasm_sha256")" ] || { echo "USDC and CLRUSD deployments must pin the same audited WASM"; exit 1; }
-          echo "built $got deployed $want"
-          [ "$got" = "$want" ] || { echo "contract build does not reproduce the Testnet-deployed WASM hash"; exit 1; }
-          bundled=$(sha256sum apps/web/public/contract/clearing.wasm | cut -d' ' -f1)
-          [ "$bundled" = "$want" ] || { echo "apps/web/public/contract/clearing.wasm is not the pinned contract"; exit 1; }
+      - name: Standard contract (Rust 1.97.0) reproduces the WASM on Testnet and on the website
+        run: scripts/check-contract-hashes.sh standard
+      - name: Private contracts (Rust 1.100.1) reproduce the WASM on Testnet
+        run: scripts/check-contract-hashes.sh private
+
+  private-contracts:
+    # Rust 1.100.1 comes from contracts/rust-toolchain.toml, so every step runs inside contracts/.
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: contracts }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: contracts }
+      - run: cargo fmt --all -- --check
+      - name: Round, settlement, verifier and test token (every attack)
+        run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  circuit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: The committed keys and hashes belong to this circuit
+        run: pnpm circuit:check
+      - name: Circuit accepts right plans and refuses wrong ones
+        run: pnpm circuit:test
+
+  private-round-testnet:
+    # Settles real rounds on Stellar Testnet with throwaway keys, so it needs the public Testnet to be up.
+    runs-on: ubuntu-24.04
+    needs: [ts, circuit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @clearing/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @clearing/web build
+      - name: Settle a private round and send every attack
+        run: pnpm round --attacks
+      - name: Settle rounds through the page (390 and 1280 px, other debts, three wallets, errors)
+        env: { OUT: "${{ runner.temp }}/private-round" }
+        run: scripts/test-private-page.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: private-round-page
+          path: ${{ runner.temp }}/private-round
+          if-no-files-found: ignore
 
   ts:
     runs-on: ubuntu-24.04
@@ -126,7 +177,7 @@ jobs:
       - name: Typecheck
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests
-        run: pnpm -r --if-present test
+        run: pnpm -r --filter '!@clearing/circuits' --if-present test # the circuit job runs that package
       - name: Web production build
         run: pnpm --filter @clearing/web build
       - name: Production bundle contains no test signer
