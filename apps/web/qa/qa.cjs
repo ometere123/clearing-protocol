@@ -1,7 +1,7 @@
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const base = process.env.BASE || "http://localhost:3100";
 const widths = [390, 768, 1024, 1440];
-const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/app"];
+const pages = ["/", "/demo", "/lab", "/private", "/docs/private-rounds", "/proof/latest", "/developers", "/docs", "/app"];
 (async () => {
   const b = await chromium.launch();
   const problems = [];
@@ -20,7 +20,7 @@ const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/
       const real = errs.filter((e) => !/\/v1\/(config|session)/.test(e) && !/Failed to load resource/.test(e));
       if (real.length) problems.push(`${w} ${path}: console errors ${JSON.stringify(real).slice(0, 300)}`);
       const name = path === "/" ? "home" : path.slice(1).replace(/\//g, "-");
-      await p.screenshot({ path: `qa/${name}-${w}.png`, fullPage: false });
+      await p.screenshot({ path: require("path").join(__dirname, `${name}-${w}.png`), fullPage: false });
       await p.close();
     }
     await ctx.close();

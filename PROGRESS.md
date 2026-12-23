@@ -31,3 +31,7 @@ Acceptance tests, written before the work:
 | Type check, docs check, web build | passed | passed |
 | Lint, format, proof-page evidence | passed | not part of that repository's checks here |
 | Solver WASM equals the committed file | yes | built; not compared |
+
+## Needed from the owner later
+
+- Phase 6: Circle Testnet USDC for one live Standard settlement. The exact address and amount will be given then. Nothing to fund yet.
