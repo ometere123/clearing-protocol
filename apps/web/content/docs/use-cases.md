@@ -13,6 +13,10 @@ Multilateral clearing helps wherever obligations form cycles or chains among a s
 | Marketplace payouts | Platform, merchants and logistics providers owe each other | Cumulative per-period budgets |
 | Trade-finance consortia | Several firms settle periodic positions | Dispute handling before settlement |
 
+## Try it with your own debts
+
+The [savings report](/savings) reads a CSV file of past debts in your browser. It compares paying each debt, netting each pair of companies, and netting everybody together. The file is not uploaded.
+
 ## When it does not help
 
 A graph with no cycles still benefits from reduced settlement count only when intermediate nodes can be paid net; in a pure chain A→B→C with equal amounts, B nets to zero. A star where one party owes everyone has nothing to clear, every payment is genuine cash.

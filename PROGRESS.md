@@ -105,6 +105,15 @@ Acceptance tests:
 - One settlement holds 16 companies and 31 debts (130,324 of 132,096 bytes). 16 and 32 does not fit (132,684). The product said 32 before; it now says 31, and the API refuses a plan that is too big before anyone signs.
 - A week of public USDC payments (16 to 22 Dec 2026): 2,758 payments between 12 institutions, 221,150,904 USDC. Netted per day, Clearing saves 0.5% to 46.1%. Over the whole week 86.1%, but netting pairs alone gives 86.05%. These are payments, not confirmed debts.
 
+## Phase 5: savings report
+
+Acceptance tests, written before the page:
+
+1. `apps/web/test/savings.test.mts`: the totals equal the optimizer's on 60 random networks, and equal the public USDC week in `docs/SCALE.md`.
+2. The same file: every bad line is named with what to write instead. A file with one bad line gives no totals. Amounts that could mean two numbers are refused, not guessed.
+3. When Clearing saves no more than netting pairs, or nothing cancels, or the saving is under 5%, the page and the report say so.
+4. `apps/web/qa/savings.cjs`: after loading, the page works without any network, no request carries anything from the file, nothing is stored, and a leak made on purpose is noticed. At 390, 768 and 1280 px.
+
 ## Needed from the owner later
 
 - Phase 6: Circle Testnet USDC for one live Standard settlement. The exact address and amount will be given then. Nothing to fund yet.

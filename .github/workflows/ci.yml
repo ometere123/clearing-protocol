@@ -235,6 +235,8 @@ jobs:
       - name: The settlement page never claims that nothing moved without proof, and approval waits until everything is shown
         run: node --import tsx qa/settlement-truth.ts
         working-directory: apps/web
+      - name: The savings report is right, and nothing from the file leaves the page
+        run: node --no-warnings apps/web/qa/savings.cjs
 
   localnet:
     runs-on: ubuntu-24.04

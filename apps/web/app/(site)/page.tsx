@@ -69,7 +69,8 @@ export default function Home() {
       <section className="block" aria-labelledby="pr">
         <span className="eyebrow">Proof, not promises</span>
         <h2 id="pr" className="h2" style={{ marginTop: 12, maxWidth: "22ch" }}>Check the work yourself.</h2>
-        <div className="grid g3" style={{ marginTop: 32 }}>
+        <div className="grid g2" style={{ marginTop: 32 }}>
+          <Link href="/savings" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">Savings report →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Load your past debts as a CSV file. See what could have cancelled. The file stays in your browser.</p></Link>
           <Link href="/lab" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">Lab →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Compare against fair baselines, sweep a spend cap, and paste any certificate into the checker.</p></Link>
           <Link href="/proof/latest" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">A real Testnet settlement →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Transaction, receipt and the commands to re-verify it independently.</p></Link>
           <Link href="/developers" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">API, SDK and CLI →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Solve and verify from your own code, offline, with the same engine.</p></Link>
