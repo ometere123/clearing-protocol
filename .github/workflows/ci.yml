@@ -204,6 +204,7 @@ jobs:
           pnpm bench:scale 50 500
           pnpm bench:flow --check
           pnpm exec tsx scripts/scale-doc.ts --check
+          pnpm bench:same --check
 
   browser:
     runs-on: ubuntu-24.04

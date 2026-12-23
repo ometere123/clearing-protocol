@@ -4,7 +4,7 @@
 
 A owes B, B owes C, and C owes A. Nobody has the cash to go first, so everybody waits. Clearing finds the plan that cancels the most debt within every company's own limits. Each company that takes part signs that exact plan. Then everything settles at once, or nothing does.
 
-It is made for groups that pay each other again and again. The first ones we want to reach are payment companies and Stellar anchors.
+Clearing helps payment companies settle more of what they owe with little cash, without giving up control and, in Private mode, without publishing their amounts.
 
 > **Stellar Testnet only. Not audited. No real money, and no customers yet.** Built for Stellar Hacks: Full Orbit.
 
@@ -26,7 +26,7 @@ With more time: [/proof/latest](https://the-clearing-protocol.vercel.app/proof/l
 | Who can take part | Up to 16 companies and 27 debts in one settlement, in any pattern | Exactly 3 companies in a circle |
 | Limits each company sets | Most it will spend, balance it keeps, least it must receive, budget per period | Most it will spend, balance it keeps, least it must receive |
 | What makes the plan trustworthy | A certificate that a separate checker verifies. The contract checks every limit again | A zero-knowledge proof that the contract verifies |
-| Token | Circle's Testnet USDC | A test token, `CLRTEST` |
+| Token | Circle's Testnet USDC | A test token, `CLRTEST`, in the demo. One round was settled in USDC by a script |
 
 The same example in Private mode:
 
@@ -40,6 +40,20 @@ The same example in Private mode:
 A pays at most 20. B and C must each receive at least 10. So A pays B 10 and C 10, and those two payments are all the public sees. In a circle of three they also show the differences between the cleared amounts.
 
 **Why Stellar.** Every company signs its own part of one transaction, and Stellar runs all of it or none of it. No company holds the others' money, and there is no moment when one has paid and another has not.
+
+## Who it is for
+
+| | |
+| --- | --- |
+| First users | Payment companies and Stellar anchors that pay each other in both directions |
+| Who decides, who uses it | The head of treasury decides. The settlement team uses it |
+| How they do it today | They keep money ready with each partner and pay each debt in full, or net one partner at a time. The BIS calls such prefunding a [cost for participants](https://www.bis.org/publ/qtrpdf/r_qt2003h.pdf), "eg in the form of idle buffer balances" |
+| Why that falls short | One company's shortage stops the others. A pair cannot see a circle |
+| Why join | Less cash has to be ready at once, and each company keeps its own limits and its veto |
+| How to start | Load past debts in [/savings](https://the-clearing-protocol.vercel.app/savings), then try one round with two partners |
+| How it could earn | A fee per settled round, or a subscription for the group that runs it. **Untested: no price has been shown to anyone** |
+
+**When it does not help:** when every company has enough cash and no limits, or when money flows only one way. In more than half of 718 made-up networks it cleared no more than simple netting. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Who decides and why they join is our assumption until we have [asked them](docs/PILOT.md).
 
 ## Proof
 
@@ -76,13 +90,13 @@ Clearing is not the first netting project on Stellar. This is what each project'
 | --- | --- | --- | --- | --- | --- |
 | **Clearing** (Testnet) | 16 companies, 27 debts, settled on Testnet | No | Spending, reserve, minimum receipt, budget | Public, or hidden for 3 | Yes, with a certificate anyone can check |
 | [Nodus](https://github.com/mansep12/nodus) (Testnet) | Circles of 8 in the app; **20 businesses settled on Testnet** by script | No | Not stated | Public | Not claimed |
-| [NetCircle](https://github.com/Fatihmaull/bridgehack) (Testnet) | 64 invoices in a cycle; demos with 6 and 8 companies | Yes, companies that owe deposit first | Maximum exposure | Public | Not claimed |
+| [NetCircle](https://github.com/Fatihmaull/bridgehack) (Testnet) | 64 invoices in a cycle; 2 invoices settled on Testnet, demos with 6 and 8 companies | Yes, companies that owe deposit first | Maximum exposure | Public | Not claimed |
 | [SetOff](https://github.com/SetOff-Org/setoff-contracts) (Testnet) | 64 positions, 32 debts in a batch | Yes, collateral | Collateral | Public | Aims at the fewest transfers |
 | [Tobin](https://tobinprotocol.xyz) (Testnet) | Not stated | No | Planned | Public; privacy is planned | Not claimed |
 | [FlowNet](https://github.com/longbds0108/FlowNet) (Testnet) | 4 companies, 6 debts in a plan | Yes, in a vault | Not stated | Public | States that it is not |
 | [Cycles](https://cycles.money) (not only Stellar) | Not stated | Not stated | Not stated | Private, by its papers | Researched in its papers |
 
-Where others are ahead: Nodus has settled a larger group on Testnet and signs in with passkeys. SetOff's collateral means a company cannot fail to pay on the day. Cycles has published research, funding and a team.
+Where others are ahead: Nodus has settled a larger group on Testnet and signs in with passkeys. SetOff's collateral means a company cannot fail to pay on the day. FlowNet has import presets for QuickBooks and Xero files. Cycles has published research on private netting of many companies, and describes using loans as a source of cash.
 
 What we have not seen in another Stellar project: each company's own money limits solved exactly, a certificate that the plan is the best one, and hidden amounts settled with a proof.
 
@@ -127,11 +141,21 @@ The submission period opened on 14 December 2026 at 16:00 UTC. The last commit b
 - The whole Private mode: circuit, proof checker, three contracts, the page, and ten attacks refused on Testnet.
 - Settlements signed with real wallet extensions, due dates and priorities for debts, CSV import that continues after an error, and refusal of expired approvals.
 - Checks of a finished settlement, on a page and on the command line, that trust only known contracts.
-- Measured limits of one settlement, networks of 5,000 companies, a replayed week of public USDC payments, and the savings report.
+- Measured limits of one settlement, networks of 5,000 companies, a replayed week of public USDC payments, the savings report, and a statement for each company.
 - One product with both modes, and error messages that say what happened, whether money moved and what to do next.
 
 ## Documents
 
-[EVIDENCE.md](EVIDENCE.md) · [LIMITS.md](LIMITS.md) · [SECURITY.md](SECURITY.md) · [docs/SCALE.md](docs/SCALE.md) · [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md) · [certificate format](docs/spec/CERTIFICATE_FORMAT.md) · [private round interface](spec/INTERFACE.md). Older plans and logs are in [docs/archive](docs/archive/README.md) and are not kept up to date.
+| Read | For |
+| --- | --- |
+| [EVIDENCE.md](EVIDENCE.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) | Every claim with its proof; what was tested and what was not |
+| [LIMITS.md](LIMITS.md), [SECURITY.md](SECURITY.md) | What it cannot do; threats |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/SCALE.md](docs/SCALE.md) | Against simpler methods; measured sizes |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md) | How it is built; how it is deployed |
+| [docs/PILOT.md](docs/PILOT.md) | The plan for the first test with people |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/SUBMISSION.md](docs/SUBMISSION.md) | The film and the submission text |
+| [Certificate format](docs/spec/CERTIFICATE_FORMAT.md), [private round](spec/INTERFACE.md) | For developers |
+
+Older plans and logs are in [docs/archive](docs/archive/README.md) and are not kept up to date.
 
 MIT licence. Dependencies: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -47,7 +47,8 @@ One page for every claim, how to check it, and every attack we tried. Everything
 | Fully private, or private from the coordinator | NOT PROVEN, and not claimed | The coordinator sees every amount |
 | Safe key setup | NOT PROVEN | One contributor. Demo only |
 | Works with Freighter or other wallets | NOT PROVEN | Only the Varial extension was tested |
-| Settles in USDC | NOT PROVEN | Rounds used the test token `CLRTEST` |
+| A private round settles in Circle's Testnet USDC | PROVEN, from a script | [`b8ffd567…`](https://stellar.expert/explorer/testnet/tx/b8ffd567c81e7442bb1e95504944747573970ca4d1064a07e7c4014707e55b1f), through the same deployed contracts: 240 owed, 210 cleared, A paid 20 USDC, B and C received 10 each. `scripts/private-usdc.mts`, `evidence/private-round/usdc.json`. The demo on the site uses the test token `CLRTEST`, and USDC with wallet extensions was not tested |
+| Each company confirms 5 things in a private round, 15 in total | PROVEN | Join, propose one debt, accept one debt, set limits, approve the settlement. Counted on the ledger by the same script |
 | Works on Mainnet, or with more than three parties | NOT PROVEN | Neither was built |
 | Independent security review | NOT PROVEN | None has taken place |
 

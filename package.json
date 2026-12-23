@@ -12,6 +12,7 @@
     "bench:scale": "tsx scripts/scale-benchmark.mts",
     "bench:chain": "tsx scripts/measure-settlement-size.ts",
     "bench:flow": "tsx scripts/usdc-flow.ts",
+    "bench:same": "tsx scripts/same-input.ts",
     "docs:gen": "tsx scripts/gen-docs.ts",
     "docs:check": "tsx scripts/docs-check.ts",
     "build:solver": "bash scripts/build-solver-wasm.sh",

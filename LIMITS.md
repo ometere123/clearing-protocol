@@ -17,6 +17,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 
 ## Standard
 
+- **It often gives no extra benefit.** Simple netting clears as much when nobody is short of cash and nobody sets limits.
 - **Size.** One settlement holds 16 companies and 27 debts for certain, and up to 32 debts when fewer companies pay. Stellar's limit on event data comes first, then the size of the transaction. That size has settled on Testnet itself. Larger networks have to be split, and each part is a separate settlement. Measurements: [docs/SCALE.md](docs/SCALE.md).
 - For USDC the size check is up to 128 bytes too careful, so a few plans that would just fit are refused.
 - **All-or-nothing debts.** The best plan is proven with up to eight of them. With more, Clearing never settles the plan.
@@ -31,7 +32,8 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - **Exactly three companies in a circle**, one debt each.
 - **The coordinator sees every amount.** Its browser makes the proof. Only the public sees nothing but the payments.
 - The payments are public. In a circle of three they also show the differences between the cleared amounts.
-- It uses a test token, `CLRTEST`, not USDC.
+- The demo uses a test token, `CLRTEST`. One round was settled in Circle's Testnet USDC by a script with test keys, not with wallet extensions.
+- **It takes many confirmations.** Each company confirms five things, so a round takes 15.
 - A company that never signs can stall a round until it expires. No money moves.
 - What stays open after a round cannot be carried into the next round in a provable way yet.
 

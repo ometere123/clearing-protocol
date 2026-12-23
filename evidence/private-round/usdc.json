@@ -1,0 +1,31 @@
+{
+ "ran_at": "2026-12-23T21:53:24.916Z",
+ "what": "One private round in Circle's Testnet USDC, through the deployed contracts. Test keys, not wallet extensions. The example's amounts are published here on purpose.",
+ "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+ "contracts": {
+  "inventory": "CB6T6X55FA6S7XX3HYVJLQ62UOSGCUKXBSAK77KSBM66773HFGSR56X5",
+  "gate": "CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT",
+  "verifier": "CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D",
+  "testToken": "CCBFCTKJJBSSGDA4MEKVGA4X7LFYLAIEEIZDX5PPCDF5WG5EOVGGLOW6",
+  "testTokenSymbol": "CLRTEST",
+  "provingKeySha256": "d30e03df5a873801102aeb2b14f4d65b703ab2c63e444547a60c52b4cde1beca",
+  "witnessWasmSha256": "0e6adc67059b4aa2f44a11d79b8e2a79aa47c4a641dbd13a59d8dcd76515278a",
+  "exampleTransaction": "f128379b60d996eb8f7c321e953f4ca7d37ee93b3e386cba1d6228125e8909c5"
+ },
+ "round": "2174529bfeb7fb1b7d1572bf5b6ea391e8e294404913c2e63f12d6d77b5224e8",
+ "transaction": "b8ffd567c81e7442bb1e95504944747573970ca4d1064a07e7c4014707e55b1f",
+ "ledger": 6407829,
+ "owed": 240,
+ "cleared": 210,
+ "usdc_moved": {
+  "A": -20,
+  "B": 10,
+  "C": 10
+ },
+ "signatures_per_company": [
+  5,
+  5,
+  5
+ ],
+ "second_settlement": "HostError: Error(Contract, #2)"
+}
