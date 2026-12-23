@@ -78,6 +78,12 @@ export function useRound() {
   // Decided while drawing, not when an event fires: the page can read the settled round just before the action reports that it could not.
   const answered = settled && error !== null && ["SETTLEMENT_UNCONFIRMED", "SETTLED_UNREAD"].includes(error.code);
   useEffect(() => { if (saved?.sentAt && view && (view.settlement || Date.now() - saved.sentAt > SETTLE_WINDOW)) { try { const old = saved.sentAt; keep((s) => { if (s.sentAt === old) delete s.sentAt; }); } catch { /* kept in this tab */ } } }, [view, saved?.sentAt, keep]);
+  // After a reload the page knows which transaction it sent, but not whether that one settled the round. Only Stellar can say.
+  useEffect(() => {
+    const hash = saved?.sentHash; if (!settled || !hash || saved?.transaction) return; let live = true;
+    const ask = () => void chain.succeeded(hash).then((yes) => { if (live && yes) keep((s) => { s.transaction ??= hash; }); }).catch(() => { /* asked again */ });
+    ask(); const t = setInterval(ask, 8000); return () => { live = false; clearInterval(t); };
+  }, [settled, saved?.sentHash, saved?.transaction, keep]);
 
   /** Runs one action, shows progress, and turns any failure into one plain sentence. */
   const run = useCallback(async (label: string, action: () => Promise<void>) => {
@@ -199,7 +205,8 @@ export function useRound() {
   const settle = () => run("Settling on Stellar Testnet", async () => {
     const source = await fundedRelay(); const s = current.current!; const before = s.sentAt;
     const at = Date.now(); update((x) => { x.sentAt = at; }); // stored before sending, so a reload also knows that money may have moved
-    const done = await round!.settle(source, s.proposal!, s.signed).catch((e) => {
+    const note = (hash: string) => { try { keep((x) => { x.sentHash = hash; }); } catch { /* kept in this tab */ } };
+    const done = await round!.settle(source, s.proposal!, s.signed, note).catch((e) => {
       // Only this step moves money, so only here an unanswered transaction leaves that open.
       const known = explain(e, deployment); if (known.code === "UNCONFIRMED") { try { keep((x) => { if (!x.transaction) x.sentAt = Date.now(); }); } catch { /* kept in this tab */ } throw new RoundError("SETTLEMENT_UNCONFIRMED", known.message); }
       try { keep((x) => { if (x.sentAt === at) x.sentAt = before; }); } catch { /* kept in this tab */ } throw known;

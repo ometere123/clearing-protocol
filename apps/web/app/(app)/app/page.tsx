@@ -8,6 +8,7 @@ import { StatusChip } from "@/components/StatusChip";
 import { Amount, DataTable, Empty, PageHeader, Panel, Stat, useAsset, type Col, Notice } from "@/components/app/ui";
 import { readTokenBalance } from "@/lib/tx";
 import { shortHash } from "@/lib/format";
+import { FirstSettlement } from "@/components/app/FirstSettlement";
 
 /** Overview: every figure is derived from indexed obligation state, the live token balance or stored proposals. Nothing is estimated. */
 export default function Overview() {
@@ -47,6 +48,7 @@ export default function Overview() {
       <Stat k="Payable outstanding" v={f ? <Amount v={f.pay} /> : "…"} n={f ? `${f.payN} accepted obligation${f.payN === 1 ? "" : "s"} you owe` : undefined} />
       <Stat k="Needs your action" v={f ? String(todo.length) : "…"} n={todo.length ? "See the list below" : "Nothing is waiting"} tone={todo.length ? "warn" : "ok"} />
     </div>
+    <FirstSettlement me={me} obligations={obs} proposals={props} toApprove={inbox?.length ?? 0} />
     <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))" }}>
       <Panel title="Action required" sub="Derived from your obligations and approval inbox.">
         {!f || !inbox ? <div className="ws-skel"><i /><i /></div> : todo.length === 0 ? <Empty title="You are up to date" body="No obligations await acceptance or resolution and no settlements need your signature." /> :

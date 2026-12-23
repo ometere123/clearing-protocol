@@ -147,7 +147,7 @@ export class Chain {
   }
 
   /** Submits with the given signed entries. A call that would fail is refused by simulation before any fee is paid. */
-  async submit(source: Keypair, p: Prepared, signedEntries: string[]): Promise<Submitted> {
+  async submit(source: Keypair, p: Prepared, signedEntries: string[], sending?: (hash: string) => void): Promise<Submitted> {
     const until = await this.validUntil(); // before anything slow
     const { raw, sim } = await this.simulate(source, p, signedEntries, until);
     // Another party may grow the shared round record between simulation and
@@ -157,13 +157,14 @@ export class Chain {
     const tx = rpc.assembleTransaction(raw, sim).build();
     tx.sign(source);
     const data = need;
-    const done = await this.send(tx);
+    const done = await this.send(tx, sending);
     return { hash: done.txHash, ledger: done.ledger, value: done.returnValue ? scValToNative(done.returnValue) : undefined, envelopeBytes: fromBase64(tx.toXDR()).length,
       resources: { instructions: data.instructions, readBytes: data.diskReadBytes, writeBytes: data.writeBytes, minResourceFee: sim.minResourceFee } };
   }
 
-  async send(tx: ReturnType<TransactionBuilder["build"]>) {
-    const hash = Buffer.from(tx.hash()).toString("hex");
+  /** `sending` hears the transaction's hash before anything leaves the browser, so that a reload can still find it. */
+  async send(tx: ReturnType<TransactionBuilder["build"]>, sending?: (hash: string) => void) {
+    const hash = Buffer.from(tx.hash()).toString("hex"); sending?.(hash);
     // Once sent, the transaction may land even if no answer comes back, so say that instead of "nothing was sent".
     const unconfirmed = () => new ChainError(`Stellar has not confirmed transaction ${hash.slice(0, 10)}… yet. It may still go through.`, "unconfirmed");
     const post = () => this.server.sendTransaction(tx).catch(() => { throw unconfirmed(); });
@@ -178,6 +179,9 @@ export class Chain {
     }
     throw unconfirmed();
   }
+
+  /** True only when Stellar says that this transaction succeeded. */
+  async succeeded(hash: string) { return (await this.server.getTransaction(hash)).status === rpc.Api.GetTransactionStatus.SUCCESS; }
 
   /** Prepare, sign with every available signer and submit. */
   async invoke(source: Keypair, contractId: string, method: string, args: xdr.ScVal[], signers: EntrySigner[] = []): Promise<Submitted> {

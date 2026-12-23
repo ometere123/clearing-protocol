@@ -234,6 +234,8 @@ jobs:
         run: node --no-warnings apps/web/qa/two-modes.cjs
       - name: Demo input, proof wording, phone menu, titles and headings stay fixed
         run: node --no-warnings apps/web/qa/small-things.cjs
+      - name: The six-step guide follows real state, and a company's statement is right
+        run: node --no-warnings apps/web/qa/first-settlement.cjs
       - name: The settlement page never claims that nothing moved without proof, and approval waits until everything is shown
         run: node --import tsx qa/settlement-truth.ts
         working-directory: apps/web

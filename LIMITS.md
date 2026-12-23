@@ -45,7 +45,6 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - The site and the API run on free plans of Vercel and Cloudflare. The solver was tested with bursts of 60 requests, not with many users for a long time.
 - Everyone who comes through the website shares the same request limits, such as 30 sign-ins and 60 plans a minute, because the API sees the address of the web host and not of the visitor.
 - The site does not send a Content-Security-Policy header yet. A session made on one of our two sites is not refused when a request names the other one; browsers do not send the cookie across, and any other site is refused.
-- If you reload the page in the seconds between sending a Private settlement and its answer, the round finishes, but the page no longer shows the link to the transaction.
 - The API stops some scheduled jobs when the free plan's limits are reached. On 21 to 22 December this happened to 1 of 1,440 jobs on the main API and to 50 of 1,440 on the sandbox. The cause was one call that downloaded a whole ledger. The fix is in this repository.
 - `/v1/health` on the main API reports one recorded difference. It is from 14 December, is resolved, and is kept on purpose.
 - Stellar's RPC servers forget a transaction after about a week. Our checks then use Horizon, which keeps all of them, but the published npm packages cannot do that yet. Testnet itself is reset from time to time. That is why the raw results are saved in `evidence/`.

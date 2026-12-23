@@ -9,14 +9,27 @@ import { useSession } from "@/components/Session";
 import { DataTable, Empty, Notice, PageHeader, Panel, Stat, useAsset, type Col, type Note } from "@/components/app/ui";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
 import { planFromApi } from "@/lib/plan";
-
-const cell = (v: unknown) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+import { cell, statement, units, type Settled } from "@/lib/statement";
 
 /** Reconciliation: what was actually settled on-chain. Rows exist only for proposals confirmed against the on-chain receipt. */
 export default function Reconciliation() {
-  const s = useSession(); const org = s.activeOrg!; const { code } = useAsset();
+  const s = useSession(); const org = s.activeOrg!; const { code } = useAsset(); const me = s.address!;
   const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState<Note | null>(null);
   useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals.filter((x: any) => x.status === "CONFIRMED")), (e) => setErr(problemOf(e))); }, [org.id]);
+  const mine = async () => {
+    setBusy(true); setNote(null);
+    try {
+      const all: Settled[] = [];
+      for (const x of p ?? []) {
+        const d = await api("GET", `/v1/orgs/${org.id}/proposals/${x.id}`); if (!d.plan || !d.snapshot) throw new Error("incomplete");
+        const plan = planFromApi(d.plan); const rev = buildReview(d.snapshot, plan);
+        all.push({ id: x.id, batch_id: x.batch_id, tx_hash: x.tx_hash, ledger: x.evidence_ledger, verified_at: x.verified_at, invoices: rev.invoices.map((i) => ({ id: i.id, debtor: i.debtor, creditor: i.creditor, original: BigInt(i.original), discharged: BigInt(i.discharged), residual: BigInt(i.residual) })), transfers: transferPlan(plan.participants.map((q) => q.address), plan.expected_net).map((t) => ({ from: t.from, to: t.to, amount: BigInt(t.amount) })) });
+      }
+      const r = statement(me, all, { code, contract: s.config?.settlement_token_id ?? "" }); if (!r.rows.length) { setNote({ ok: true, text: "Your address took part in none of these settlements, so there is no statement." }); return; }
+      const url = URL.createObjectURL(new Blob([r.csv], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = `clearing-statement-${code}.csv`; a.click(); URL.revokeObjectURL(url);
+      setNote({ ok: true, text: `Your statement covers ${r.total.settlements} settlement(s). Cleared: ${units(r.total.clearedOwedByMe)} that you owed and ${units(r.total.clearedOwedToMe)} that was owed to you. Cash: ${units(r.total.paid)} paid and ${units(r.total.received)} received. Every settlement adds up.` });
+    } catch (e: any) { setNote(problemOf(e)); } finally { setBusy(false); }
+  };
   const exportLedger = async () => {
     setBusy(true); setNote(null);
     try {
@@ -40,7 +53,7 @@ export default function Reconciliation() {
     { key: "pf", label: "Proof", render: (x) => <Link className="btn sm" href={`/proof/${x.batch_id}`}>Proof page</Link> },
   ];
   return (<>
-    <PageHeader title="Reconciliation" sub={<>Settlements confirmed against the on-chain receipt. Exports list, per invoice, what was discharged, what stays outstanding and which cash actually moved.</>} actions={<button className="btn btn-primary" disabled={busy || !p?.length} onClick={() => void exportLedger()}>{busy ? "Preparing…" : "Export accounting CSV"}</button>} />
+    <PageHeader title="Reconciliation" sub={<>Settlements confirmed against the on-chain receipt. Exports list, per invoice, what was discharged, what stays outstanding and which cash actually moved.</>} actions={<><button className="btn" disabled={busy || !p?.length} onClick={() => void exportLedger()}>{busy ? "Preparing…" : "Export accounting CSV"}</button><button className="btn btn-primary" disabled={busy || !p?.length} onClick={() => void mine()}>{busy ? "Preparing…" : "Download my statement"}</button></>} />
     <Notice n={err} /><Notice n={note} />
     <div className="ws-stats"><Stat k="Confirmed settlements" v={p ? String(p.length) : "…"} n="Verified against Soroban receipts" /><Stat k="Asset" v={code} n="All amounts in 7-decimal base units, displayed as decimals" /><Stat k="Source of truth" v={<span style={{ fontSize: 15 }}>Soroban</span>} n="The database never declares a settlement confirmed" /><Stat k="Verification" v={<span style={{ fontSize: 15 }}>Independent</span>} n="Open a proof page to re-check in your browser" /></div>
     <Panel title="Confirmed settlements"><DataTable caption="Confirmed settlements" rows={p} cols={cols} rowKey={(x) => x.id} searchLabel="Search by id or hash" empty={<Empty title="No confirmed settlements yet" body="Settled batches appear here once the chain receipt is verified." />} /></Panel>

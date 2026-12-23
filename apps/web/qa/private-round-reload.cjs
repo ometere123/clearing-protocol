@@ -7,5 +7,9 @@ const { chromium, BASE, say, check, LONG, title, button, press, settledOrError }
   await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts")); await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); await press(page, "Set limits");
   await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement"));
   for (const p of ["A", "B", "C"]) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: `Party ${p}` }).getByText("Approved").waitFor(LONG)); }
-  await press(page, "Settle on Testnet"); await settledOrError(page, title(page, "Settled")); check(true, "an interrupted demo round still settles"); await browser.close(); say("PASS");
+  const sent = page.waitForResponse((r) => (r.request().postData() ?? "").includes('"sendTransaction"') && r.ok(), { timeout: 90_000 }); await press(page, "Settle on Testnet");
+  const page_hash = () => page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith("clearing.private-round.")).map(([, v]) => (v.match(/"sentHash":"([0-9a-f]{64})"/) ?? [])[1]).find(Boolean)); for (let i = 0; i < 900 && !(await page_hash()); i++) await page.waitForTimeout(100);
+  await sent; await page.reload(); say("reloaded just after the settlement was sent"); // the network has it, but the page had no answer yet
+  await settledOrError(page, title(page, "Settled")); check(true, "an interrupted demo round still settles"); const link = page.getByRole("link", { name: "See the transaction" }); await link.waitFor(LONG); const hash = (await link.getAttribute("href")).match(/[0-9a-f]{64}$/)[0];
+  const tx = await (await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`)).json(); check(tx.successful === true, `the page still links its transaction ${hash}`); await browser.close(); say("PASS");
 })().catch((e) => { console.error(e.message); process.exit(1); });

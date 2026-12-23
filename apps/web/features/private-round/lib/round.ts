@@ -264,13 +264,13 @@ export class PrivateRound {
     return this.chain.signEntry(entry, p.prepared.validUntil, signer);
   }
   /** `signed` maps each party's address to its signed entry. */
-  settle(source: Keypair, p: Proposal, signed: Record<string, string>): Promise<Submitted> {
+  settle(source: Keypair, p: Proposal, signed: Record<string, string>, sending?: (hash: string) => void): Promise<Submitted> {
     const entries = p.prepared.entries.map((e) => {
       const who = Chain.entryAddress(e); if (who === null) return e;
       if (!signed[who]) throw new RoundError("MISSING_SIGNATURE", "A required signature is missing.");
       return signed[who]!;
     });
-    return this.chain.submit(source, p.prepared, entries);
+    return this.chain.submit(source, p.prepared, entries, sending);
   }
 }
 /** The no-wallet demo gives every party this many tokens before anyone enters a limit. It is the most a round can move, so it is always enough and says nothing about a declared balance. */

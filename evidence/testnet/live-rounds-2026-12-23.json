@@ -1,0 +1,61 @@
+{
+  "what": "Standard rounds on https://the-clearing-protocol.vercel.app, 23 December 2026, with Circle's Testnet USDC. Made-up companies, test wallets of our own.",
+  "asset": "USDC (Testnet)",
+  "rounds": [
+    {
+      "round": 1,
+      "site": "local build of the later fix, real API",
+      "companies": 3,
+      "wallets": "test signer, 390 px",
+      "cap_of_A": 20,
+      "owed": 240,
+      "cleared": 210,
+      "cash": 20,
+      "open": 30,
+      "ledger": 6406974,
+      "tx": "d2659bc9d03fdffbe11b8858c1056562981d24d8075017d4f20b780912cb11e5"
+    },
+    {
+      "round": 2,
+      "site": "live, c2e7825",
+      "wallets": "test signer, 390 px",
+      "note": "Three new debts were added. The plan cleared those and left the older two as they were.",
+      "cleared": 210,
+      "cash": 20,
+      "open_after_both": 60,
+      "ledger": 6407597,
+      "tx": "688c919cb3a74713ed60ddfc844960612007f13d30b421c6a58283501748b301"
+    },
+    {
+      "round": 3,
+      "site": "live, c2e7825",
+      "wallets": "test signer, 1280 px",
+      "note": "Only what was left over. No new debts.",
+      "open_before": 60,
+      "cleared": 30,
+      "cash": 20,
+      "open_after": 30,
+      "tx": "99a8e0a9c4b7dee72dada69bd6519e47e59a6bc5da3af57579e5a504ee200f48"
+    },
+    {
+      "separate_companies": true,
+      "site": "live, c2e7825",
+      "wallets": "three real Varial extensions",
+      "cleared": 210,
+      "cash": 20,
+      "open": 30,
+      "ledger": 6407610,
+      "tx": "b3b5c26d8a8b8403b4bc15dc276326cba0d8765e39076f57176888975e8d8a9d"
+    }
+  ],
+  "private_rounds_live": [
+    {
+      "width": 1280,
+      "tx": "2164a4afbd226b23aa303a05385d637875d7f32aef6d2efb3390e5a89e628be8"
+    },
+    {
+      "width": 390,
+      "tx": "2792f6fd2de0d4380e49d3f78b3451f3a6ddcc58e74a1deb77f7ff1042f0bea4"
+    }
+  ]
+}
