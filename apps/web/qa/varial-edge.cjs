@@ -21,8 +21,8 @@ async function policy(p, cap, minr) { await go(p, "/liquidity"); await p.getByRo
     await register(P[0], 0, 2, "RV2-C-A-15", "15"); await P[0].getByText(/Registered \w+-/).waitFor({ timeout: 90000 }); await accept(P[2], 0); L("RV2 obligation C owes A 15 registered and accepted");
   }
   if (phase === "plan") {
-    const p = P[0]; await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
-    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
+    const p = P[0]; await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
+    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
     await p.getByRole("button", { name: "Select all" }).click(); await p.getByRole("button", { name: /Build plan from/ }).click(); await p.waitForURL(/settlements\/.+/, { timeout: 90000 }); es.url = p.url(); saveE(); await p.waitForTimeout(3000); L("plan " + es.url);
     await p.getByRole("button", { name: "Share", exact: true }).click(); await p.waitForTimeout(3000);
     // participant 0: prepare, verify, then DECLINE in the wallet, then approve
@@ -55,8 +55,8 @@ async function policy(p, cap, minr) { await go(p, "/liquidity"); await p.getByRo
         const j = await r.json().catch(() => ({})); out[name] = { http: r.status, code: j.error?.code ?? j.code ?? null, message: String(j.error?.message ?? j.message ?? "").slice(0, 160) };
       } return out; }, { api: base, org: orgB, id: oldId });
     es.results.stale_attempts = stale; saveE(); L("stale attempts " + JSON.stringify(stale));
-    const p = P[0]; await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
-    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
+    const p = P[0]; await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
+    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
     es.results.replacement_rows = await p.locator("tbody tr").count();
     await p.getByRole("button", { name: "Select all" }).click(); await p.getByRole("button", { name: /Build plan from/ }).click(); await p.waitForURL(/settlements\/.+/, { timeout: 90000 }); es.new_url = p.url(); saveE(); L("replacement plan " + es.new_url);
     await p.getByRole("button", { name: "Share", exact: true }).click(); await p.waitForTimeout(3000);

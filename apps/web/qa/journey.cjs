@@ -52,10 +52,10 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   // 6-7 discovery and optimisation (network scope)
   let settleUrl = process.env.SETTLE_URL;
   if (START <= 7) {
-    const p = P[0]; await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
-    for (let k = 0; k < 8 && !(await p.getByRole("button", { name: "Select all" }).isEnabled()); k++) { await p.waitForTimeout(8000); await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
+    const p = P[0]; await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
+    for (let k = 0; k < 8 && !(await p.getByRole("button", { name: "Select all" }).isEnabled()); k++) { await p.waitForTimeout(8000); await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
     // wait until the indexer has listed all three obligations (Select all enables as soon as the first appears)
-    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
+    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine?mode=standard"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
     if ((await p.locator("tbody tr").count()) < 3) throw new Error("engine lists fewer than 3 obligations");
     await p.getByRole("button", { name: "Select all" }).click(); await shot(p, "06-engine-network-selected"); L("6 network-wide discovery: engine lists network obligations");
     await p.getByRole("button", { name: /Build plan from/ }).click(); await p.waitForURL(/settlements\/.+/, { timeout: 90000 }); settleUrl = p.url(); await p.waitForTimeout(3000); await shot(p, "07-settlement-plan"); L("7 optimisation: " + settleUrl);

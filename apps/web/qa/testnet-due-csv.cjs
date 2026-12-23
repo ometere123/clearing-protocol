@@ -337,7 +337,7 @@ async function main() {
     const networkIds = new Set(networkObligations.map((o) => o.id));
     if (![urgentChain.id, laterChain.id].every((id) => networkIds.has(id))) throw new Error(`network discovery omitted one or both accepted invoices: ${JSON.stringify(networkObligations.map((o) => ({ ...o, id: `${o.id.slice(0, 8)}…${o.id.slice(-6)}` })))}`);
     if (networkObligations.some((o) => [urgentChain.id, laterChain.id].includes(o.id) && (o.state !== "Accepted" || o.remaining !== amount))) throw new Error("network discovery returned a non-accepted invoice or an unexpected remaining balance");
-    await go(A.p, "/engine"); await A.p.getByLabel("Scope").selectOption({ value: networkId });
+    await go(A.p, "/engine?mode=standard"); await A.p.getByLabel("Scope").selectOption({ value: networkId });
     const urgentCheckbox = A.p.getByRole("checkbox", { name: `Include obligation ${urgentChain.id.slice(0, 8)}…${urgentChain.id.slice(-6)}`, exact: true });
     const laterCheckbox = A.p.getByRole("checkbox", { name: `Include obligation ${laterChain.id.slice(0, 8)}…${laterChain.id.slice(-6)}`, exact: true });
     await urgentCheckbox.waitFor({ state: "visible", timeout: 60000 });
