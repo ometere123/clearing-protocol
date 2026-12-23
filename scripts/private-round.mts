@@ -7,7 +7,7 @@ import { Account, Address, Contract, Keypair, Operation, TransactionBuilder, rpc
 import * as snarkjs from "snarkjs";
 import * as core from "@clearing-stellar/privacy-core/private-round";
 import { Chain, TESTNET, keypairSigner, simulationError, type Prepared } from "../apps/web/features/private-round/lib/chain.ts";
-import { PrivateRound, explain, mintTestToken, tokenBalance, creditorOf, type Deployment, type RoundView } from "../apps/web/features/private-round/lib/round.ts";
+import { PrivateRound, explain, mintTestToken, tokenBalance, creditorOf, type Deployment } from "../apps/web/features/private-round/lib/round.ts";
 import { DEMO } from "../apps/web/features/private-round/lib/fixture.ts";
 
 const root = new URL("..", import.meta.url).pathname;
