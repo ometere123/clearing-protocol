@@ -5,7 +5,7 @@
 import { Account, type FeeBumpTransaction, Keypair, Contract, type Transaction, TransactionBuilder, rpc, scValToNative, xdr, nativeToScVal, Address } from "@stellar/stellar-sdk";
 import { signTransaction } from "@stellar/varial-sdk";
 import { sha256Hex } from "@clearing-stellar/schema";
-import { PINNED, accountOf, ask, server } from "./trust";
+import { PINNED, accountOf, ask, server, stellarTime } from "./trust";
 import { assertNoneOpen, noted } from "./pending";
 import { Trouble, type Money } from "./problem";
 import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
@@ -48,7 +48,7 @@ export function refusal(e: unknown): Error {
 /** pay_direct is the only call here that moves tokens. */
 export const moneyIfUnanswered = (method: string): Money => (method === "pay_direct" ? "unknown" : "none");
 /** A signed transaction can still land for this long, so nobody is told to repeat it sooner. */
-const VALID_SECONDS = 120;
+export const VALID_SECONDS = 120;
 /** A thrown error means no usable answer; what the contract says always comes back as an answer. */
 export async function prepare(s: rpc.Server, raw: Transaction) {
   const sim = await ask(s.simulateTransaction(raw)); if (rpc.Api.isSimulationError(sim)) throw refusal(new Error(sim.error));
@@ -74,7 +74,7 @@ export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]
   if (wp !== PINNED.passphrase) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet, or its network could not be read.");
   const s = server();
   const account = await accountOf(s, signer); if (!account) throw new Trouble("NO_ACCOUNT", "This account does not exist on Testnet yet.", "Open Wallet & funding, fund it, then try again.");
-  const raw = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call(method, ...args)).setTimeout(VALID_SECONDS).build();
+  const raw = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call(method, ...args)).setTimebounds(0, (await stellarTime(s)) + VALID_SECONDS).build();
   const prepared = await prepare(s, raw);
   await assertActiveAccount(signer);
   const r = await signTransaction(prepared.toXDR(), { networkPassphrase: PINNED.passphrase, address: signer });

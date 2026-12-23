@@ -25,7 +25,15 @@ export interface Saved {
   /** A party here approved a settlement, so whoever holds that approval may send it. Stays true when a newer request replaces the signatures. */
   approved?: boolean;
 }
-const key = (roundId: string) => `clearing.private-round.${roundId}`;
+export const key = (roundId: string) => `clearing.private-round.${roundId}`;
+/** Adds what another tab with the same round has stored since: whether money may have moved, and the secrets behind amounts it entered. Never takes anything away. */
+export function withOtherTabs(s: Saved): Saved {
+  const o = load(s.roundId); if (!o) return s;
+  s.transaction ??= o.transaction; s.remaining ??= o.remaining; if (o.approved) s.approved = true;
+  if (o.sentAt && !s.transaction && o.sentAt > (s.sentAt ?? 0)) s.sentAt = o.sentAt;
+  for (const [i, p] of Object.entries(o.parties)) { const mine = s.parties[Number(i)]; if (mine) { mine.debts = { ...p.debts, ...mine.debts }; mine.limits = { ...p.limits, ...mine.limits }; } }
+  return s;
+}
 const LAST = "clearing.private-round.last";
 export const load = (roundId: string): Saved | null => { try { return JSON.parse(localStorage.getItem(key(roundId)) ?? "null"); } catch { return null; } };
 export const lastRound = (): string | null => { try { return localStorage.getItem(LAST); } catch { return null; } };

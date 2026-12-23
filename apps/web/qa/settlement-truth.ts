@@ -33,7 +33,7 @@ async function main() {
 
   // The world the page sees. Each scene changes it.
   type Answer = { status: number; json: unknown } | "lost";
-  let status = "READY"; let attempts: { id: string; tx_hash: string; status: string; error?: string | null }[] = []; let read: Answer | null = null; let execute: () => Answer = () => ({ status: 202, json: {} }); let list: "up" | "lost" = "up"; let chain: "up" | "lost" = "up"; let policy: Answer = { status: 404, json: { error: { code: "NOT_FOUND", message: "no policy" } } }; const approvals: any[] = []; let asks = 0; let payments = 0; let buys = 0;
+  let status = "READY"; let attempts: { id: string; tx_hash: string; status: string; error?: string | null }[] = []; let read: Answer | null = null; let execute: () => Answer = () => ({ status: 202, json: {} }); let list: "up" | "lost" = "up"; let chain: "up" | "lost" = "up"; let policy: Answer = { status: 404, json: { error: { code: "NOT_FOUND", message: "no policy" } } }; const approvals: any[] = []; let asks = 0; let payments = 0; let buys = 0; let approveLost = false; let have: string[] = []; let ends = 0; let silent = false;
   const api = (u: URL, method: string, body: any): Answer => {
     const ok = (json: unknown): Answer => ({ status: 200, json }); const p = u.pathname;
     if (p === "/v1/config") return ok({ network: "testnet", passphrase: PASS, contract_id: contract, settlement_token_id: token, settlement_asset: { code: "USDC", issuer: C } });
@@ -41,10 +41,10 @@ async function main() {
     if (p === "/v1/obligations") { const who = u.searchParams.get("party"); return list === "lost" ? "lost" : ok({ obligations: rows.filter((r) => r.debtor === who || r.creditor === who) }); }
     if (p.endsWith("/execute")) { asks++; return execute(); }
     if (p.endsWith("/prepare-auth")) return ok({ requests: [A, B, C].map(request) });
-    if (p.endsWith("/approvals")) { approvals.push(body); return ok({}); }
+    if (p.endsWith("/approvals")) { approvals.push(body); have = [A]; return approveLost ? "lost" : ok({}); }
     if (p.startsWith("/v1/policies/")) return policy;
     if (p.startsWith("/v1/receipts/")) return read ?? { status: 404, json: { error: { code: "NOT_FOUND", message: "no such receipt" } } };
-    if (p.endsWith("/proposals/prop_1") && method === "GET") return read ?? ok({ proposal: { id: "prop_1", status, solve_status: "OPTIMAL", batch_id: plan.batch_id, evidence_ledger: 5, tx_hash: "ef".repeat(32) }, plan: plain, snapshot, result: { result: {}, verdict: { verified: true } }, approvals: { required: [A, B, C], have: status === "COLLECTING_APPROVALS" ? [] : [A, B, C] }, attempts });
+    if (p.endsWith("/proposals/prop_1") && method === "GET") return read ?? ok({ proposal: { id: "prop_1", status, solve_status: "OPTIMAL", batch_id: plan.batch_id, evidence_ledger: 5, tx_hash: "ef".repeat(32) }, plan: plain, snapshot, result: { result: {}, verdict: { verified: true } }, approvals: { required: [A, B, C], have: status === "COLLECTING_APPROVALS" ? have : [A, B, C] }, attempts });
     return ok({ networks: [], invitations: [], events: [], inbox: [], proposals: [], actions: [], joint_actions: [], members: [] });
   };
   const map = (o: Record<string, xdr.ScVal>) => xdr.ScVal.scvMap(Object.keys(o).sort().map((k) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val: o[k]! }))); const i128 = (v: string | bigint) => nativeToScVal(BigInt(v), { type: "i128" }); const u32 = (n: number) => nativeToScVal(n, { type: "u32" }); const u64 = (n: number) => nativeToScVal(BigInt(n), { type: "u64" }); const addr = (a: string) => nativeToScVal(a, { type: "address" });
@@ -57,21 +57,21 @@ async function main() {
     return { transactionData: new SorobanDataBuilder().build().toXDR("base64"), minResourceFee: "1", events: [], results: [{ auth: [], xdr: v.toXDR("base64") }], latestLedger: ledger };
   };
   const accountEntry = xdr.LedgerEntryData.account(new xdr.AccountEntry({ accountId: keys[0]!.xdrPublicKey(), balance: 10n ** 10n as any, seqNum: 5n as any, numSubEntries: 1, inflationDest: null, flags: 0, homeDomain: "", thresholds: Buffer.from([1, 0, 0, 0]), signers: [], ext: xdr.AccountEntryExt.v0() })).toXDR("base64");
-  const horizon = (u: URL, method: string): Answer => {
-    if (method === "POST") { buys++; return { status: 504, json: { title: "Timeout", status: 504 } }; }
+  const horizon = (u: URL, method: string, body: string | null): Answer => {
+    if (method === "POST") { buys++; ends = Number((TransactionBuilder.fromXDR(new URLSearchParams(body!).get("tx")!, PASS) as any).timeBounds.maxTime); return { status: 504, json: { title: "Timeout", status: 504 } }; }
     if (u.pathname.startsWith("/accounts/")) return { status: 200, json: { id: A, account_id: A, sequence: "5", data: {}, balances: [{ asset_type: "native", balance: "9000.0" }, { asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: C, balance: "0.0" }], _links: { data: { href: "https://horizon-testnet.stellar.org/accounts/a/data/{key}", templated: true } } } };
     return { status: 200, json: { _embedded: { records: [{ source_amount: "10.0", destination_amount: "100", path: [] }] }, _links: {} } };
   };
   const browser = await playwright.chromium.launch(); const errors: string[] = [];
-  const reset = () => { status = "READY"; attempts = []; read = null; execute = () => ({ status: 202, json: {} }); list = "up"; chain = "up"; policy = { status: 404, json: { error: { code: "NOT_FOUND", message: "no policy" } } }; approvals.length = 0; asks = payments = buys = 0; rows.forEach((r) => { r.version = 1; r.remaining = r.original_amount; }); };
+  const reset = () => { status = "READY"; attempts = []; read = null; execute = () => ({ status: 202, json: {} }); list = "up"; chain = "up"; policy = { status: 404, json: { error: { code: "NOT_FOUND", message: "no policy" } } }; approvals.length = 0; approveLost = silent = false; have = []; ends = 0; asks = payments = buys = 0; rows.forEach((r) => { r.version = 1; r.remaining = r.original_amount; }); };
   const scene = async (name: string, path: string, play: (page: Page) => Promise<void>) => {
     reset(); const context = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const page: Page = await context.newPage(); page.setDefaultTimeout(20_000); page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`)); await install(page, keys[0]);
     await page.route("**/v1/**", (r) => { const a = api(new URL(r.request().url()), r.request().method(), r.request().postDataJSON()); return a === "lost" ? r.abort() : r.fulfill(a); });
     await page.route(`${RPC}/**`, (r) => { const b = r.request().postDataJSON(); if (chain === "lost") return r.abort();
-      if (b.method === "sendTransaction") { payments++; return r.abort(); } // the payment is sent, and its answer is lost
+      if (b.method === "sendTransaction") { payments++; ends = Number((TransactionBuilder.fromXDR(b.params.transaction, PASS) as any).timeBounds.maxTime); return r.abort(); } // the payment is sent, and its answer is lost
       if (b.method === "getLedgerEntries" && b.params.keys.length === 1 && xdr.LedgerKey.fromXDR(b.params.keys[0], "base64").type === "account") return r.fulfill({ json: { jsonrpc: "2.0", id: b.id, result: { latestLedger: ledger, entries: [{ key: b.params.keys[0], xdr: accountEntry, lastModifiedLedgerSeq: 1 }] } } });
       if (b.method !== "simulateTransaction") return r.continue(); return r.fulfill({ json: { jsonrpc: "2.0", id: b.id, result: simulated(b.params.transaction) } }); });
-    await page.route("https://horizon-testnet.stellar.org/**", (r) => { const a = horizon(new URL(r.request().url()), r.request().method()); return a === "lost" ? r.abort() : r.fulfill(a); });
+    await page.route("https://horizon-testnet.stellar.org/**", (r) => { if (silent) return; const a = horizon(new URL(r.request().url()), r.request().method(), r.request().postData()); return a === "lost" ? r.abort() : r.fulfill(a); });
     console.log(`-- ${name}`); await page.goto(`${BASE}${path}`); await play(page); await context.close();
   };
   const SETTLEMENT = "/app/settlements/prop_1"; const submit = (p: Page) => p.getByRole("button", { name: "Submit settlement to Stellar Testnet" }); const said = async (p: Page) => (await p.locator("main").first().innerText()).replace(/\s+/g, " "); const confirmed = (p: Page) => p.getByText("Confirmed on chain.").waitFor();
@@ -115,6 +115,30 @@ async function main() {
     await buy.click(); await dialog.getByRole("button", { name: "Get quote" }).click(); await sign.click(); await dialog.locator("[data-code=TX_UNKNOWN]").waitFor(); check(UNKNOWN.test(await dialog.innerText()) && await sign.isDisabled(), "the warning is inside the window, and the sign button is off");
     await p.reload(); await buy.click(); await dialog.getByRole("button", { name: "Get quote" }).click(); await dialog.getByText("An earlier purchase has no answer yet").waitFor(); check(await sign.isDisabled() && buys === 1, "a reload does not switch it on again. One purchase was sent");
     await p.evaluate((k) => localStorage.setItem(k, JSON.stringify({ at: Date.now() - 181_000 })), `clearing.sent.buy.${A}`); await p.reload(); await p.getByText("It can no longer arrive later.").waitFor(); check(!NONE.test(await said(p)), "after three minutes it points to the balances and claims nothing");
+  });
+  await scene("a slow old answer arrives after the result", SETTLEMENT, async (p) => {
+    execute = () => "lost"; await submit(p).click(); await p.locator("[data-code=NETWORK]").waitFor(); let release = () => {}; const old = JSON.stringify((api(new URL(`${BASE}/v1/orgs/org_1/proposals/prop_1`), "GET", null) as any).json); let held = 0;
+    await p.route("**/proposals/prop_1", async (r) => { if (held++) return r.fallback(); await new Promise<void>((go) => { release = go; }); await r.fulfill({ status: 200, contentType: "application/json", body: old }); });
+    while (!held) await p.waitForTimeout(100); status = "CONFIRMED"; await confirmed(p); release(); await p.waitForTimeout(1500);
+    check(held > 1 && !/Not executed on-chain/.test(await said(p)) && !(await submit(p).count()), "the page keeps showing the result, and does not go back to “Ready to submit”"); await confirmed(p);
+  });
+  await scene("somebody else settles while the page is open", SETTLEMENT, async (p) => { await submit(p).waitFor(); status = "CONFIRMED"; await confirmed(p); check(asks === 0 && !NONE.test(await said(p)) && !/Not executed on-chain/.test(await said(p)), "the page notices by itself"); });
+  for (const later of ["COLLECTING_APPROVALS", "CONFIRMED"]) await scene(`the answer to an approval is lost, then the plan is ${later}`, SETTLEMENT, async (p) => {
+    status = "COLLECTING_APPROVALS"; approveLost = true; await p.reload(); await p.getByRole("button", { name: "Load my approval request" }).click(); await p.getByRole("button", { name: "Verify independently in this browser" }).click(); await p.getByText("Independently verified in this browser").waitFor();
+    await p.getByRole("checkbox", { name: /I reviewed the invoices/ }).check(); if (later === "CONFIRMED") read = "lost"; await p.getByRole("button", { name: "Approve in wallet" }).click(); while (!approvals.length) await p.waitForTimeout(100);
+    if (later === "CONFIRMED") { await p.locator("[data-code=NETWORK]").first().waitFor(); status = later; read = null; await confirmed(p); check(!NONE.test(await said(p)), "after the settlement it no longer says that nothing moved"); }
+    else { await p.waitForTimeout(1500); check(!(await p.locator("[data-code=NETWORK]").count()) && !(await p.getByRole("button", { name: "Approve in wallet" }).count()), "the page sees that the approval arrived, and shows no error"); }
+  });
+  for (const [what, minutes] of [["fast", 10], ["slow", -10]] as const) await scene(`a computer clock that is ten minutes ${what}`, "/app/obligations", async (p) => {
+    await p.clock.install({ time: Date.now() + minutes * 60_000 }); await p.reload(); await p.getByRole("button", { name: `Open obligation ${id(1).slice(0, 8)}…${id(1).slice(-6)}` }).click(); const dialog = p.getByRole("dialog");
+    await dialog.getByPlaceholder("Amount ≤ outstanding").fill("5"); await dialog.getByRole("button", { name: "Pay directly" }).click(); await dialog.locator("[data-code=TX_UNKNOWN]").waitFor({ timeout: 60_000 });
+    const left = ends - Date.now() / 1000; check(left > 60 && left <= 121, `the payment is valid for two minutes of real time (${Math.round(left)} s left)`);
+    await p.goto(`${BASE}/app/wallet`); await p.getByRole("button", { name: "Buy on Testnet DEX…" }).click(); await dialog.getByRole("button", { name: "Get quote" }).click(); await dialog.getByRole("button", { name: /^Sign: spend/ }).click(); await dialog.locator("[data-code=TX_UNKNOWN]").waitFor();
+    const more = ends - Date.now() / 1000; check(buys === 1 && more > 60 && more <= 121, `so is a purchase (${Math.round(more)} s left)`);
+  });
+  await scene("Stellar's services accept a request and never answer", "/app/wallet", async (p) => {
+    silent = true; await p.route("https://friendbot.stellar.org/**", () => {}); await p.clock.install(); await p.reload(); await p.getByText("XLM balance").waitFor(); await p.clock.runFor(31_000); await p.getByText("Your balances could not be read from Stellar.").waitFor(); check(true, "after half a minute it says that the balances could not be read");
+    await p.getByRole("button", { name: "Fund with Friendbot" }).click(); await p.clock.runFor(61_000); await p.locator("[data-code=FAUCET_UNKNOWN]").waitFor(); check(UNKNOWN.test(await said(p)) && await p.getByRole("button", { name: "Fund with Friendbot" }).isEnabled(), "after a minute the faucet button works again, and the page says that it cannot tell");
   });
   await scene("somebody else already settled it", SETTLEMENT, async (p) => { execute = () => { status = "CONFIRMED"; return refuse("CONFLICT", 409); }; await submit(p).click(); await confirmed(p); check(!NONE.test(await said(p)), "a conflict shows the settlement, not “no money moved”"); });
   await scene("a conflict, and the state cannot be read", SETTLEMENT, async (p) => { execute = () => { read = "lost"; return refuse("CONFLICT", 409); }; await submit(p).click(); await p.locator("[data-code=CONFLICT]").waitFor(); check(UNKNOWN.test(await said(p)) && !NONE.test(await said(p)) && await submit(p).isDisabled(), "it cannot tell"); });

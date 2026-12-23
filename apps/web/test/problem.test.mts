@@ -8,7 +8,8 @@ import { ApiFailure, api } from "../lib/api.ts";
 import { WalletError } from "../lib/wallet.ts";
 import { moneyIfUnanswered, obligationIdFor, prepare, readObligation, refusal, sendAndWait } from "../lib/tx.ts";
 import { friendbot, loadBalances, quoteDex, submit } from "../lib/funding.ts";
-import { LANDS_WITHIN, assertNoneOpen, mayStillLand, noted, pending, remember } from "../lib/pending.ts";
+import * as store from "../features/private-round/lib/store.ts";
+import { LANDS_WITHIN, assertNoneOpen, forget, mayStillLand, noted, pending, remember } from "../lib/pending.ts";
 import { accountOf, server, trustedLatestLedger } from "../lib/trust.ts";
 import { ChainError } from "../features/private-round/lib/chain.ts";
 import { RoundError, explain, moneyIn, type Deployment } from "../features/private-round/lib/round.ts";
@@ -92,3 +93,22 @@ test("a faucet that does not answer may have funded the account", async () => {
   for (const f of [async () => { throw new TypeError("Failed to fetch"); }, async () => new Response("", { status: 504 })] as (typeof fetch)[]) { const p = (await said(f))!; assert.equal(p.money, "unknown"); complete(p); }
   assert.equal((await said((async () => new Response("", { status: 429 })) as typeof fetch))!.money, "none"); assert.equal(await said((async () => new Response("already funded", { status: 400 })) as typeof fetch), null);
 });
+
+/** Two browser tabs share this. */
+function withStorage<T>(play: (disk: Map<string, string>) => T): T {
+  const disk = new Map<string, string>(); const g = globalThis as any; const before = Object.getOwnPropertyDescriptor(g, "localStorage");
+  Object.defineProperty(g, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
+  try { return play(disk); } finally { if (before) Object.defineProperty(g, "localStorage", before); else delete g.localStorage; }
+}
+test("a tab never removes the note of a later sending from another tab", () => withStorage((disk) => {
+  const first = remember("buy.x", undefined, Date.now() - LANDS_WITHIN - 1); assert.equal(mayStillLand("buy.x"), false);
+  const later = Date.now(); disk.set("clearing.sent.buy.x", JSON.stringify({ at: later })); // the other tab bought again
+  assert.equal(pending("buy.x")?.at, later); assert.equal(mayStillLand("buy.x"), true); forget("buy.x", first); assert.equal(pending("buy.x")?.at, later); assert.throws(() => assertNoneOpen("buy.x"));
+  forget("buy.x", later); assert.equal(pending("buy.x"), null);
+}));
+test("a private round tab keeps what another tab stored about the settlement and about its amounts", () => withStorage(() => {
+  const a = store.newSaved("ab".repeat(32), "wallet"); a.parties[0] = { encryptionSecret: "1", encryptionPublic: "2", debts: { c1: "100" }, limits: {} }; store.save(a); const stale = structuredClone(a);
+  const other = store.withOtherTabs(structuredClone(a)); other.sentAt = 50; other.approved = true; other.parties[0]!.debts.c2 = "80"; store.save(other);
+  const merged = store.withOtherTabs(structuredClone(stale)); assert.equal(merged.sentAt, 50); assert.equal(merged.approved, true); assert.deepEqual(merged.parties[0]!.debts, { c1: "100", c2: "80" });
+  assert.equal(store.withOtherTabs({ ...structuredClone(stale), sentAt: 70 }).sentAt, 70); store.save({ ...other, transaction: "ef", sentAt: undefined }); const done = store.withOtherTabs(structuredClone(stale)); assert.equal(done.transaction, "ef"); assert.equal(done.sentAt, undefined);
+}));

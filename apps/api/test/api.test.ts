@@ -302,6 +302,14 @@ describe("full settlement flow against a deterministic chain", () => {
     const fits = await propose(ids.slice(0, 27)); expect(fits.status, JSON.stringify(fits.json)).toBe(201); expect(fits.json.planned).toBe(true); expect(fits.json.participants).toHaveLength(16);
     const more = Array.from({ length: 40 }, (_, i) => id(700 + i)); more.forEach((x, i) => chain.addObligation({ id: x, debtor: people[i % 6]!.publicKey(), creditor: people[(i + 1 + (i % 5)) % 6]!.publicKey(), amount: String(100 + i) }));
     const deployed = await propose(more); expect(deployed.status).toBe(422); expect(deployed.json.error.details.limit).toBe("debts");
+    // 32 debts of which eleven companies pay: measured to fit, and measured to be refused by Stellar when those companies have spending budgets.
+    const pairs: [number, number, number][] = []; for (let i = 0; i < 11; i++) pairs.push([i, 11, 10 + i], [i, (i + 1) % 11, 50]);
+    for (const [a, b, c] of [[0, 2, 4], [1, 3, 5]] as const) pairs.push([a, b, 30], [b, c, 30], [c, a, 30]); for (let i = 0; i < 4; i++) pairs.push([12 + i, 12 + ((i + 1) % 4), 20]);
+    const eleven = pairs.map((_, i) => id(800 + i)); pairs.forEach(([d, c, amount], i) => chain.addObligation({ id: eleven[i]!, debtor: people[d]!.publicKey(), creditor: people[c]!.publicKey(), amount: String(amount) }));
+    const plain = await propose(eleven); expect(plain.status, JSON.stringify(plain.json)).toBe(201);
+    const budget = (i: number) => { const a = people[i]!.publicKey(); chain.policies.set(a, { ...chain.policies.get(a)!, period_budget: "5000", budget_remaining: "5000", period_ledgers: 1000 }); };
+    budget(12); budget(13); expect((await propose(eleven)).status).toBe(201); // these two pay nothing, so nothing is written down for them
+    for (let i = 0; i < 11; i++) budget(i); const spent = await propose(eleven); expect(spent.status).toBe(422); expect(spent.json.error.details).toMatchObject({ companies: 16, debts: 32, payments: 11, limit: "transaction" });
   });
 
   it("a submit request that is refused says in plain words why, and whether the settlement was already sent", async () => {

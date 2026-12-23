@@ -3566,8 +3566,8 @@
       "fullPath": "/v1/orgs/:org/proposals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 420,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L420"
+        "line": 426,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L426"
       },
       "capture": {
         "id": "listProposals",
@@ -3678,8 +3678,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 434,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L434"
+        "line": 440,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L440"
       },
       "capture": {
         "id": "getProposal",
@@ -4097,8 +4097,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/bundle",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 441,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L441"
+        "line": 447,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L447"
       },
       "capture": {
         "id": "getBundle",
@@ -4457,8 +4457,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/prepare-auth",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 456,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L456"
+        "line": 462,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L462"
       },
       "capture": {
         "id": "prepareAuth",
@@ -4627,8 +4627,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/approvals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 496,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L496"
+        "line": 502,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L502"
       },
       "capture": {
         "id": "submitApproval",
@@ -4763,8 +4763,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/execute",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 627,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L627"
+        "line": 633,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L633"
       },
       "capture": {
         "id": "executeProposal",
@@ -4863,8 +4863,8 @@
       "fullPath": "/v1/orgs/:org/networks",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 511,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L511"
+        "line": 517,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L517"
       },
       "capture": {
         "id": "createNetwork",
@@ -4926,8 +4926,8 @@
       "fullPath": "/v1/orgs/:org/networks",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 524,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L524"
+        "line": 530,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L530"
       },
       "capture": {
         "id": "listNetworks",
@@ -5049,8 +5049,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/invite",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 530,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L530"
+        "line": 536,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L536"
       },
       "capture": {
         "id": "inviteOrg",
@@ -5124,8 +5124,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/join",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 544,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L544"
+        "line": 550,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L550"
       },
       "capture": {
         "id": "joinNetwork",
@@ -5196,8 +5196,8 @@
       "fullPath": "/v1/networks/:net/obligations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 552,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L552"
+        "line": 558,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L558"
       },
       "capture": {
         "id": "listNetworkObligations",
@@ -5304,8 +5304,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/share",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 562,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L562"
+        "line": 568,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L568"
       },
       "capture": {
         "id": "shareProposal",
@@ -5400,8 +5400,8 @@
       "fullPath": "/v1/rooms/:net/:org/proposals/:id",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 581,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L581"
+        "line": 587,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L587"
       },
       "capture": {
         "id": "getRoomProposal",
@@ -5807,8 +5807,8 @@
       "fullPath": "/v1/rooms/:net/:org/proposals/:id/prepare-auth",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 586,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L586"
+        "line": 592,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L592"
       },
       "capture": {
         "id": "roomPrepareAuth",
@@ -5952,8 +5952,8 @@
       "fullPath": "/v1/rooms/:net/:org/proposals/:id/approvals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 598,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L598"
+        "line": 604,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L604"
       },
       "capture": {
         "id": "roomSubmitApproval",
@@ -6008,8 +6008,8 @@
       "fullPath": "/v1/me/inbox",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 605,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L605"
+        "line": 611,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L611"
       },
       "capture": {
         "id": "getInbox",
@@ -6123,8 +6123,8 @@
       "fullPath": "/v1/joint-actions",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 669,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L669"
+        "line": 675,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L675"
       },
       "capture": null
     },
@@ -6165,8 +6165,8 @@
       "fullPath": "/v1/me/joint-actions",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 689,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L689"
+        "line": 695,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L695"
       },
       "capture": null
     },
@@ -6210,8 +6210,8 @@
       "fullPath": "/v1/obligations/:id/joint-actions",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 695,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L695"
+        "line": 701,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L701"
       },
       "capture": null
     },
@@ -6314,8 +6314,8 @@
       "fullPath": "/v1/joint-actions/:id/signatures",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 701,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L701"
+        "line": 707,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L707"
       },
       "capture": null
     },
@@ -6366,8 +6366,8 @@
       "fullPath": "/v1/obligations/:id/history",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 734,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L734"
+        "line": 740,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L740"
       },
       "capture": null
     },
@@ -6416,8 +6416,8 @@
       "fullPath": "/v1/orgs/:org/entities",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 743,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L743"
+        "line": 749,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L749"
       },
       "capture": null
     },
@@ -6512,8 +6512,8 @@
       "fullPath": "/v1/orgs/:org/entities",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 747,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L747"
+        "line": 753,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L753"
       },
       "capture": null
     },
@@ -6554,8 +6554,8 @@
       "fullPath": "/v1/me/entity-requests",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 757,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L757"
+        "line": 763,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L763"
       },
       "capture": null
     },
@@ -6707,8 +6707,8 @@
       "fullPath": "/v1/orgs/:org/entities/:address",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 770,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L770"
+        "line": 776,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L776"
       },
       "capture": null
     },
@@ -6762,8 +6762,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/leave",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 779,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L779"
+        "line": 785,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L785"
       },
       "capture": null
     },
@@ -6839,8 +6839,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/remove",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 787,
-        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L787"
+        "line": 793,
+        "url": "https://github.com/ometere123/clearing-protocol/blob/main/apps/api/src/app.ts#L793"
       },
       "capture": null
     }

@@ -34,7 +34,7 @@ function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }
 
 export default function Settlement({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const s = useSession(); const org = s.activeOrg!;
+  const s = useSession(); const org = s.activeOrg!; const me = s.address;
   const sp = useSearchParams(); const roomNet = sp.get("room"), roomOrg = sp.get("org");
   // In a shared room the proposal belongs to the coordinating organisation; participants only read it and approve for their own address.
   const base = roomNet && roomOrg ? `/v1/rooms/${roomNet}/${roomOrg}/proposals/${id}` : `/v1/orgs/${org.id}/proposals/${id}`;
@@ -42,17 +42,21 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   const [d, setD] = useState<any>(null); const [readErr, setReadErr] = useState<Problem | null>(null); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState<string | null>(null);
   const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false); const [scopeReady, setScopeReady] = useState(false); const [dossier, setDossier] = useState<SigningDossier | null>(null); const [rejection, setRejection] = useState<string | null>(null);
   // When this page last asked for the settlement without learning how it ended. Until then it must not say that nothing moved, or offer to submit again.
-  const last = useRef<{ status: string; failed: number } | null>(null); // what the previous read said
+  const last = useRef<{ status: string; failed: number; mine: boolean } | null>(null); // what the newest read said
+  const asked = useRef(0), newest = useRef(0); // reads can overlap, and a slow old answer must not replace a newer one
   // It is stored, so a reload does not forget it.
-  const key = `settle.${id}`; const [sentAt, setSentAt] = useState<number | null>(null); const sent = useRef<number | null>(null); const mark = useCallback((at: number | null) => { sent.current = at; setSentAt(at); if (at) remember(key, String(last.current?.failed ?? 0), at); else forget(key); }, [key]);
+  const key = `settle.${id}`; const [sentAt, setSentAt] = useState<number | null>(null); const sent = useRef<number | null>(null); const mark = useCallback((at: number | null) => { const was = sent.current; sent.current = at; setSentAt(at); if (at) remember(key, String(last.current?.failed ?? 0), at); else if (was) forget(key, was); }, [key]);
   // After an unanswered request the page keeps looking until the plan is finished, so a late result still replaces what it said before.
   const [watch, setWatch] = useState(false); const asking = useRef(false);
   useEffect(() => { const x = pending(key); if (x) { sent.current = x.at; setSentAt(x.at); setWatch(true); } }, [key]);
   /** Returns the status, or null if it could not be read. */
   const load = useCallback(async (): Promise<string | null> => {
+    const n = ++asked.current; const since = Date.now();
     try {
-      const x = await api("GET", base); setD(x); setReadErr(null); const status: string = x.proposal.status;
-      const failed = (x.attempts ?? []).filter((a: any) => a.status === "FAILED").length; const before = last.current; const known = before?.failed ?? (sent.current ? Number(pending(key)?.note ?? 0) : failed); last.current = { status, failed }; // failed attempts we knew of, also from before a reload
+      const x = await api("GET", base); if (n < newest.current) return last.current?.status ?? null; newest.current = n;
+      setD((old: any) => (JSON.stringify(old) === JSON.stringify(x) ? old : x)); setReadErr(null); const status: string = x.proposal.status;
+      const failed = (x.attempts ?? []).filter((a: any) => a.status === "FAILED").length; const before = last.current; const known = before?.failed ?? (sent.current ? Number(pending(key)?.note ?? 0) : failed); last.current = { status, failed, mine: !!me && x.approvals.have.includes(me) }; // failed attempts we knew of, also from before a reload
+      if (["SUBMITTING", "UNKNOWN", "CONFIRMED"].includes(status)) setErr((e) => (e?.money === "none" ? null : e)); // money may have moved since that was written
       if (status !== "READY" && before?.status !== status) setErr((e) => (e && ["NOT_SUBMITTED", "NOT_RUN", "SETTLE_FAILED"].includes(e.code) ? null : e)); // out of date
       if (["CONFIRMED", "EXPIRED", "STALE"].includes(status)) setWatch(false);
       if (status === "READY" && failed > known) {
@@ -60,13 +64,15 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
         setErr((e) => (e && e.money === "none" ? e : (ran ? new Trouble("SETTLE_FAILED", "Stellar ran the settlement, but it failed and changed nothing.", "Look at the attempt below. Submit again, or build a new plan.") : new Trouble("NOT_RUN", "The settlement was sent, but Stellar did not run it, and it no longer can.", "Submit it again, or build a new plan.")).problem));
       }
       else if (sent.current && status !== "READY") { mark(null); setErr(null); } // the page now shows the outcome, or that it is still open
-      else if (sent.current && !asking.current && Date.now() - sent.current > SETTLES_WITHIN) { mark(null); setErr(new Trouble("NOT_SUBMITTED", "Clearing has no record that this settlement was sent.", "Submit it again when you are ready. A settlement can go through only once.").problem); }
+      else if (sent.current && !asking.current && since - sent.current > SETTLES_WITHIN) { mark(null); setErr(new Trouble("NOT_SUBMITTED", "Clearing has no record that this settlement was sent.", "Submit it again when you are ready. A settlement can go through only once.").problem); }
       return status;
-    } catch (e: any) { setReadErr(problemOf(e)); return null; }
-  }, [base, mark, key]);
+    } catch (e: any) { if (n >= newest.current) setReadErr(problemOf(e)); return null; }
+  }, [base, mark, key, me]);
   useEffect(() => { void load(); }, [load]);
   const open = sentAt !== null || watch || ["SUBMITTING", "UNKNOWN"].includes(d?.proposal.status);
   useEffect(() => { if (open) { const t = setInterval(() => void load(), 4000); return () => clearInterval(t); } }, [open, load]); // also after a failed read
+  // Somebody else can approve or settle while this page is open.
+  const over = ["CONFIRMED", "EXPIRED", "STALE"].includes(d?.proposal.status); useEffect(() => { if (open || over) return; const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 10_000); return () => clearInterval(t); }, [open, over, load]);
 
   const plan = d?.plan; const { code } = useAsset();
   const outstanding = d?.snapshot ? (d.snapshot.edges as any[]).reduce((a: bigint, e: any) => a + BigInt(e.amount), 0n) : 0n;
@@ -78,7 +84,12 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   }, [plan]);
   const mine = view && s.address ? view.addrs.indexOf(s.address) : -1;
   const haveMine = d && s.address ? d.approvals.have.includes(s.address) : false;
-  const act = async (name: string, f: () => Promise<void>) => { setBusy(name); setErr(null); try { await f(); await load(); } catch (e: any) { setErr(problemOf(e)); } finally { setBusy(null); } };
+  const act = async (name: string, f: () => Promise<void>) => {
+    setBusy(name); setErr(null);
+    try { await f(); await load(); }
+    catch (e: any) { setErr(problemOf(e)); if ((await load()) && name === "approve" && last.current?.mine) setErr(null); } // the approval arrived, only its answer was lost
+    finally { setBusy(null); }
+  };
 
   const prepare = () => act("prepare", async () => { const r = await api("POST", `${base}/prepare-auth`, {}); setReqs(r.requests); });
   /** Independent verification: nothing is shown to the wallet until the browser has re-derived everything itself. */

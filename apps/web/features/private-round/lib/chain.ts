@@ -102,11 +102,13 @@ export class Chain {
     throw new ChainError("The Testnet faucet answered, but the new account did not appear in time.", "faucet");
   }
 
-  private build(account: Account, contractId: string, method: string, args: xdr.ScVal[], auth?: xdr.SorobanAuthorizationEntry[]) {
+  private build(account: Account, contractId: string, method: string, args: xdr.ScVal[], auth?: xdr.SorobanAuthorizationEntry[], until?: number) {
     let op = new Contract(contractId).call(method, ...args);
     if (auth) op = Operation.invokeHostFunction({ func: (op.body as any).invokeHostFunctionOp.hostFunction, auth });
-    return new TransactionBuilder(new Account(account.accountId(), account.sequenceNumber()), { fee: "1000000", networkPassphrase: this.passphrase }).addOperation(op).setTimeout(120).build();
+    return new TransactionBuilder(new Account(account.accountId(), account.sequenceNumber()), { fee: "1000000", networkPassphrase: this.passphrase }).addOperation(op).setTimebounds(0, until ?? 0).build();
   }
+  /** Two minutes from now by Stellar's clock. A computer's clock that runs ahead would keep a settlement valid after the page said that it no longer is. */
+  private async validUntil() { const t = Number((await this.server.getTransaction("0".repeat(64))).latestLedgerCloseTime); if (!(t > 0)) throw new ChainError("Testnet could not be reached.", "network"); return t + 120; }
 
   /** Read-only call; no signature and no fee. */
   async read(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<any> {
@@ -136,9 +138,9 @@ export class Chain {
   }
 
   /** Asks the contract what it would do with these signed entries. Nothing is sent. Throws the contract's refusal. */
-  async simulate(source: Keypair, p: Prepared, signedEntries: string[]) {
+  async simulate(source: Keypair, p: Prepared, signedEntries: string[], until?: number) {
     const auth = signedEntries.map((e) => xdr.SorobanAuthorizationEntry.fromXDR(e, "base64"));
-    const raw = this.build(await this.server.getAccount(source.publicKey()), p.contractId, p.method, p.args.map((a) => xdr.ScVal.fromXDR(a, "base64")), auth);
+    const raw = this.build(await this.server.getAccount(source.publicKey()), p.contractId, p.method, p.args.map((a) => xdr.ScVal.fromXDR(a, "base64")), auth, until);
     const sim = await this.server.simulateTransaction(raw);
     if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
     return { raw, sim };
@@ -146,7 +148,8 @@ export class Chain {
 
   /** Submits with the given signed entries. A call that would fail is refused by simulation before any fee is paid. */
   async submit(source: Keypair, p: Prepared, signedEntries: string[]): Promise<Submitted> {
-    const { raw, sim } = await this.simulate(source, p, signedEntries);
+    const until = await this.validUntil(); // before anything slow
+    const { raw, sim } = await this.simulate(source, p, signedEntries, until);
     // Another party may grow the shared round record between simulation and
     // execution, so leave headroom. Unused refundable fees come back.
     const need = sim.transactionData.build().resources;
@@ -192,7 +195,7 @@ export class Chain {
 
   async deploy(source: Keypair, wasm: Uint8Array, args: xdr.ScVal[] = []): Promise<{ contractId: string; wasmHash: string; uploadTx: string; createTx: string }> {
     const run = async (op: xdr.Operation) => {
-      const raw = new TransactionBuilder(await this.server.getAccount(source.publicKey()), { fee: "10000000", networkPassphrase: this.passphrase }).addOperation(op).setTimeout(120).build();
+      const raw = new TransactionBuilder(await this.server.getAccount(source.publicKey()), { fee: "10000000", networkPassphrase: this.passphrase }).addOperation(op).setTimebounds(0, await this.validUntil()).build();
       const sim = await this.server.simulateTransaction(raw);
       if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
       const tx = rpc.assembleTransaction(raw, sim).build(); tx.sign(source);

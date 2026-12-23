@@ -16,7 +16,7 @@ export default function WalletPage() {
   const [waiting, setWaiting] = useState(false);
   const look = useCallback(() => {
     const sent = pending(buyKey(me)); const open = mayStillLand(buyKey(me)); setWaiting(open);
-    if (sent && !open) { forget(buyKey(me)); load(); setQ(undefined); setNote({ ok: true, text: "The earlier purchase had no answer from Stellar. It can no longer arrive later. Your balances below show whether it went through." }); }
+    if (sent && !open) { forget(buyKey(me), sent.at); load(); setQ(undefined); setNote({ ok: true, text: "The earlier purchase had no answer from Stellar. It can no longer arrive later. Your balances below show whether it went through." }); }
   }, [me, load]);
   useEffect(() => { look(); const t = setInterval(look, 5000); return () => clearInterval(t); }, [look]);
   const run = async (key: string, fn: () => Promise<string | void>, done: string) => {

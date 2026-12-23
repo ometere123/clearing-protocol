@@ -1335,7 +1335,7 @@
         {
           "name": "debtsThatFit",
           "kind": "function",
-          "doc": "How many debts always fit with this many companies, however many of them have to pay.",
+          "doc": "How many debts always fit with this many companies, however many of them have to pay or have a spending budget.",
           "signature": "(companies: number): number"
         },
         {
@@ -1879,8 +1879,8 @@
         {
           "name": "settlementBytes",
           "kind": "function",
-          "doc": "The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the\nsize grows with companies times debts. `payments` defaults to the most there can be. Equal to the byte to the settlements measured in\n`benchmarks/settlement-size.json`. A token code of up to four letters, such as USDC, takes 8 bytes less per company. A smart account's own signature can add to it.",
-          "signature": "(companies: number, debts: number, payments?: number): number"
+          "doc": "The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the\nsize grows with companies times debts. `payments` defaults to the most there can be. `budgets` is how many of the companies that pay have set a spending\nbudget (`set_policy_v2`): the contract writes down what each of them spent. It defaults to all of them. Equal to the byte to the settlements measured in\n`benchmarks/settlement-size.json`. A token code of up to four letters, such as USDC, takes 8 bytes less per company, so for USDC this is a little too\ncareful: 128 bytes at 16 companies. A smart account's own signature can add to it.",
+          "signature": "(companies: number, debts: number, payments?: number, budgets?: number): number"
         },
         {
           "name": "settlementEventBytes",
@@ -1891,8 +1891,8 @@
         {
           "name": "settlementTooBig",
           "kind": "function",
-          "doc": "Why a settlement cannot fit one Testnet transaction, or null when it can. `payments` defaults to the most there can be.",
-          "signature": "(companies: number, debts: number, payments?: number): \"companies\" | \"debts\" | \"transaction\" | \"events\" | null"
+          "doc": "Why a settlement cannot fit one Testnet transaction, or null when it can. `payments` and `budgets` default to the most there can be.",
+          "signature": "(companies: number, debts: number, payments?: number, budgets?: number | undefined): \"companies\" | \"debts\" | \"transaction\" | \"events\" | null"
         },
         {
           "name": "struct",

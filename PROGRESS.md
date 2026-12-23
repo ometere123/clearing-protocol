@@ -121,6 +121,14 @@ Acceptance tests, written before the page:
 
 - All four pass. A reviewer planted 27 faults and the first tests missed 15 of them, mostly in the report. One network worked out by hand now covers them: 17 of 17 planted faults are caught.
 
+- Hosted CI: all ten jobs passed on `9e4d3a5` ([run 51355013534](https://github.com/ometere123/clearing-protocol/actions/runs/51355013534)), including `private-round-testnet`.
+- A fifth fresh reviewer tried to break phases 4 and 5 and found 15 problems. 14 are fixed, each with a test. The serious ones:
+  - Savings: `12.500` in a European file was read as twelve and a half, without an error. Amounts that could mean two numbers are now refused, unless another amount in the file shows how decimals are written.
+  - The size check ignored spending budgets. A plan with 32 debts could pass it and then be refused by Stellar after everyone had signed. Budgets are now counted and measured (`other_runs` in `benchmarks/settlement-size.json`). 27 debts still always fit.
+  - A slow, old answer could put "Ready to submit" back on the screen after the settlement was confirmed.
+- Also fixed: messages and "three minutes" no longer depend on the computer's clock, two tabs no longer erase each other's notes, and the wallet page no longer waits for ever.
+- Left as it is: for USDC the size check is up to 128 bytes too careful, so a few plans that would just fit are refused. That is the safe side.
+
 ## Needed from the owner later
 
 - Nothing to fund. The live Standard settlement needs Testnet USDC, and our throwaway wallets can buy it with free Testnet XLM (100 USDC for about 48 XLM on 23 December).

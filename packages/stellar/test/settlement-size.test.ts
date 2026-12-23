@@ -11,19 +11,23 @@ describe("the size of a settlement is known before anyone signs", () => {
   });
   it("equals every settlement that was really made, to the byte", () => {
     expect(measured.runs.length).toBeGreaterThanOrEqual(10);
-    for (const r of measured.runs) { expect(settlementBytes(r.companies, r.debts, r.payments), `${r.companies} x ${r.debts}`).toBe(r.transaction_bytes); expect(settlementEventBytes(r.debts, r.payments), `events of ${r.companies} x ${r.debts}`).toBe(r.event_bytes); }
+    for (const r of [...measured.runs, ...measured.other_runs]) { expect(settlementBytes(r.companies, r.debts, r.payments, r.budgets), `${r.companies} x ${r.debts}, ${r.budgets} budgets`).toBe(r.transaction_bytes); expect(settlementEventBytes(r.debts, r.payments), `events of ${r.companies} x ${r.debts}`).toBe(r.event_bytes); }
   });
   it("equals the settlements that were made on Testnet, to the byte", () => {
     const onTestnet = JSON.parse(readFileSync(new URL("../../../evidence/testnet/scenarios-merged.json", import.meta.url), "utf8")).scenarios.filter((s: any) => /^R\d\d$/.test(s.id));
-    expect(onTestnet.length).toBe(3); for (const s of onTestnet) expect(settlementBytes(s.extra.participants, s.extra.clearings, 1), s.id).toBe(s.resources.envelopeBytes);
+    expect(onTestnet.length).toBe(3); for (const s of onTestnet) expect(settlementBytes(s.extra.participants, s.extra.clearings, 1, 0), s.id).toBe(s.resources.envelopeBytes);
   });
   it("says that a settlement fits exactly when Stellar settled it under Testnet's limits", () => {
-    for (const r of measured.runs) expect(settlementTooBig(r.companies, r.debts, r.payments) === null, `${r.companies} x ${r.debts}`).toBe(r.fits_testnet);
+    for (const r of [...measured.runs, ...measured.other_runs]) expect(settlementTooBig(r.companies, r.debts, r.payments, r.budgets) === null, `${r.companies} x ${r.debts}, ${r.budgets} budgets`).toBe(r.fits_testnet);
     expect(measured.runs.filter((r: any) => !r.fits_testnet).length).toBeGreaterThanOrEqual(4);
   });
   it("16 companies always hold 27 debts; one more is measured to fail", () => {
     expect(debtsThatFit(16)).toBe(27); const run = (d: number) => measured.runs.find((r: any) => r.companies === 16 && r.debts === d); expect([run(27).fits_testnet, run(28).fits_testnet]).toEqual([true, false]);
-    expect(settlementTooBig(16, 28)).toBe("events"); expect(settlementTooBig(16, 32, 12)).toBe("transaction"); expect(settlementTooBig(16, 32, 11)).toBeNull(); expect(settlementTooBig(17, 17)).toBe("companies"); expect(settlementTooBig(6, 40)).toBe("debts"); expect(settlementTooBig(13, 32)).toBeNull();
+    expect(settlementTooBig(16, 28)).toBe("events"); expect(settlementTooBig(16, 32, 12)).toBe("transaction"); expect(settlementTooBig(16, 32, 11, 0)).toBeNull(); expect(settlementTooBig(16, 32, 11)).toBe("transaction"); expect(settlementTooBig(17, 17)).toBe("companies"); expect(settlementTooBig(6, 40)).toBe("debts"); expect(settlementTooBig(13, 32)).toBeNull();
+  });
+  it("spending budgets were measured too: they do not lower the 27, but they decide the biggest plans", () => {
+    const other = measured.other_runs.map((r: any) => [r.companies, r.debts, r.payments, r.budgets, r.fits_testnet]);
+    expect(other).toEqual([[16, 27, 15, 14, true], [16, 32, 11, 0, true], [16, 32, 11, 11, false]]);
   });
   it("counts the plan itself correctly", () => {
     const h = "ab".repeat(32), n = 5, m = 9;

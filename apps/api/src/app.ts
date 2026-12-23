@@ -401,7 +401,13 @@ export function createApp() {
       const latest = ok ? await c.var.chain.latestLedger() : 0;
       const built = ok ? buildPlan({ snapshot, result, contractId: c.env.CLEARING_CONTRACT_ID, token: c.env.SETTLEMENT_TOKEN_ID, expiresLedger: latest + 720 }) : null;
       if (built) {
-        const companies = built.plan.participants.length, debts = built.plan.clearings.length, payments = built.transfers.length, why = settlementTooBig(companies, debts, payments);
+        const companies = built.plan.participants.length, debts = built.plan.clearings.length, payments = built.transfers.length; let why = settlementTooBig(companies, debts, payments);
+        // The careful answer counts a spending budget for every company that pays. Only when that decides it, ask the chain who has one.
+        if (why === "transaction" && settlementTooBig(companies, debts, payments, 0) === null) {
+          const payers = built.plan.participants.filter((_, i) => built.plan.expected_net[i]! > 0n);
+          const policies = await Promise.all(payers.map((x) => c.var.chain.getPolicy(c.env.CLEARING_CONTRACT_ID!, x.address)));
+          why = settlementTooBig(companies, debts, payments, policies.filter((x) => !x || x.period_budget !== "0").length);
+        }
         if (why) throw new ApiError("INFEASIBLE", `This plan is too big for one Stellar transaction: ${companies} companies and ${debts} debts. Choose fewer debts. ${debtsThatFit(16)} debts between 16 companies always fit.`, { companies, debts, payments, limit: why });
       }
       const id = await repo.createProposal({ snapshot_id: snap.id, solve_status: result.status, result_json: resultJson, created_by: address, status: "SOLVED", verified_ok: verdict.verified });

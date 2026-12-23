@@ -61,6 +61,16 @@ These are made-up networks, not real companies. This is the native program; the 
 
 The contract itself accepts at most 16 companies and 32 debts. When fewer companies have to pay, there are fewer events, and up to 32 debts can fit. The API works out both sizes and refuses a plan that is too big before anyone is asked to sign. Its formulas are in `packages/stellar/src/plan.ts` and equal every measurement above to the byte.
 
+**Spending budgets.** A company can set a budget for a period. The contract then writes down what each paying company with a budget has spent, which adds 116 bytes to the transaction. With 16 companies, 27 debts still fit. The very largest plan, with 32 debts, fits only without budgets. The API checks this too.
+
+<!-- budgets -->
+| Companies | Debts | Payments | Companies that pay and have a spending budget | Transaction size, bytes (limit 132,096) | Fits Testnet |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16 | 27 | 15 | 14 | 122,508 | yes |
+| 16 | 32 | 11 | 0 | 132,012 | yes |
+| 16 | 32 | 11 | 11 | 133,288 | **no** |
+<!-- end -->
+
 An earlier version of this document said 31 debts. That was wrong: we had not measured event data.
 
 A **Private** round is always exactly 3 companies in a circle. Its circuit is built for that shape.

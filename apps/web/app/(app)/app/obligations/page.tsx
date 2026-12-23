@@ -158,8 +158,8 @@ function DetailDialog({ o, me, v, code, onClose, onChanged, onSeen }: { onSeen: 
   const look = useCallback(async () => {
     if (!id) return; const key = payKey(id); const sent = pending(key); setUnpaid(sent !== null); if (!sent) return;
     const late = !mayStillLand(key); const now = await readObligation(id).catch(() => null); if (!now || shown.current !== id) return;
-    if (Number(now.version) !== Number(sent.note)) { forget(key); setErr(null); setPaid("This invoice changed on Stellar after your payment. Look at what is still owed before you pay again."); }
-    else if (late) { forget(key); setErr(null); setPaid("The earlier payment did not go through, and it no longer can. No money moved in it."); }
+    if (Number(now.version) !== Number(sent.note)) { forget(key, sent.at); setErr(null); setPaid("This invoice changed on Stellar after your payment. Look at what is still owed before you pay again."); }
+    else if (late) { forget(key, sent.at); setErr(null); setPaid("The earlier payment did not go through, and it no longer can. No money moved in it."); }
     else return;
     setUnpaid(false); setPay(""); onSeen(id);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps

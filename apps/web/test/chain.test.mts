@@ -44,6 +44,12 @@ test("a new account that one server has shown is not denied by a server that is 
   p.getLedgerEntries = async () => { const latestLedger = answers[asked++]!; return { latestLedger, entries: latestLedger < 100 ? [] : [{ val: { value: { seqNum: 5n } } }] }; };
   try { const chain = new Chain(); assert.equal((await chain.account(who))?.sequenceNumber(), "5"); assert.equal((await chain.server.getAccount(who)).sequenceNumber(), "5"); assert.equal(asked, 3); } finally { p.getLedgerEntries = real; }
 });
+test("a settlement is valid for two minutes by Stellar's clock, whatever this computer's clock says", async () => {
+  const p = rpc.Server.prototype as any; const real = { simulateTransaction: p.simulateTransaction, getTransaction: p.getTransaction, getLedgerEntries: p.getLedgerEntries }; const now = Date.now; const seen: number[] = [];
+  p.getTransaction = async () => ({ status: "NOT_FOUND", latestLedger: 100, latestLedgerCloseTime: 5000 }); p.getLedgerEntries = async () => ({ latestLedger: 100, entries: [{ val: { value: { seqNum: 5n } } }] });
+  p.simulateTransaction = async (tx: any) => { seen.push(Number(tx.timeBounds.maxTime)); return { latestLedger: 100, error: "HostError: Error(Contract, #2)", events: [] }; }; Date.now = () => 9e14;
+  try { await assert.rejects(new Chain().submit(Keypair.random(), { contractId: "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM", method: "x", args: [], entries: [], validUntil: 200 }, [])); assert.deepEqual(seen, [5120]); } finally { Date.now = now; Object.assign(p, real); }
+});
 const offline: [string, typeof fetch][] = [["offline", async () => { throw new TypeError("Failed to fetch"); }], ["502", async () => new Response("bad gateway", { status: 502 })], ["a web page instead of an answer", async () => new Response("<html></html>", { status: 200 })]];
 const aTransaction = () => new TransactionBuilder(new Account(Keypair.random().publicKey(), "0"), { fee: "100", networkPassphrase: Networks.TESTNET }).addOperation(Operation.bumpSequence({ bumpTo: "1" })).setTimeout(30).build();
 for (const [name, answer] of offline) test(`Testnet ${name}: a question is a network problem, and a sent transaction stays unconfirmed`, async () => {

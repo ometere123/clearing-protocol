@@ -49,25 +49,27 @@ export const MAX_EVENT_BYTES = 16_384;
 /** What the deployed contract was set up to accept in one settlement. */
 export const CONTRACT_LIMITS = { companies: 16, debts: 32 } as const;
 /** The size in bytes of the finished settle transaction when every company signs with an ordinary account. Every signature carries the whole plan, so the
- *  size grows with companies times debts. `payments` defaults to the most there can be. Equal to the byte to the settlements measured in
- *  `benchmarks/settlement-size.json`. A token code of up to four letters, such as USDC, takes 8 bytes less per company. A smart account's own signature can add to it. */
-export function settlementBytes(companies: number, debts: number, payments = companies - 1): number {
+ *  size grows with companies times debts. `payments` defaults to the most there can be. `budgets` is how many of the companies that pay have set a spending
+ *  budget (`set_policy_v2`): the contract writes down what each of them spent. It defaults to all of them. Equal to the byte to the settlements measured in
+ *  `benchmarks/settlement-size.json`. A token code of up to four letters, such as USDC, takes 8 bytes less per company, so for USDC this is a little too
+ *  careful: 128 bytes at 16 companies. A smart account's own signature can add to it. */
+export function settlementBytes(companies: number, debts: number, payments = companies - 1, budgets = Math.min(payments, companies - 1)): number {
   const plan = 132 * (companies + debts) + 508;
-  return (companies + 1) * plan + 116 * debts + 600 * companies + 168 * payments + 504;
+  return (companies + 1) * plan + 116 * debts + 600 * companies + 168 * payments + 116 * budgets + 504;
 }
 /** The event data a settlement produces, in bytes: one event for every debt, two for every payment, and one for the receipt. Equal to the byte to the
  *  same measurements. Stellar checks this only when the transaction runs, after everyone has signed, so it must be checked before. */
 export function settlementEventBytes(debts: number, payments: number): number {
   return 292 * debts + 536 * payments + 356;
 }
-/** Why a settlement cannot fit one Testnet transaction, or null when it can. `payments` defaults to the most there can be. */
-export function settlementTooBig(companies: number, debts: number, payments = companies - 1): "companies" | "debts" | "transaction" | "events" | null {
+/** Why a settlement cannot fit one Testnet transaction, or null when it can. `payments` and `budgets` default to the most there can be. */
+export function settlementTooBig(companies: number, debts: number, payments = companies - 1, budgets?: number): "companies" | "debts" | "transaction" | "events" | null {
   if (companies > CONTRACT_LIMITS.companies) return "companies";
   if (debts > CONTRACT_LIMITS.debts) return "debts";
   if (settlementEventBytes(debts, payments) > MAX_EVENT_BYTES) return "events";
-  return settlementBytes(companies, debts, payments) > MAX_TRANSACTION_BYTES ? "transaction" : null;
+  return settlementBytes(companies, debts, payments, budgets) > MAX_TRANSACTION_BYTES ? "transaction" : null;
 }
-/** How many debts always fit with this many companies, however many of them have to pay. */
+/** How many debts always fit with this many companies, however many of them have to pay or have a spending budget. */
 export function debtsThatFit(companies: number): number {
   let debts = 0; while (settlementTooBig(companies, debts + 1) === null) debts++;
   return debts;

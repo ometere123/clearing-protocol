@@ -83,3 +83,39 @@ test("a saving is called small below 5%, and debts of one month or without dates
   assert.equal(savings(ok("debtor,creditor,amount,date\nA,B,100,2026-01-05\nB,A,50,2026-01-31")).byMonth, null); assert.equal(savings(ok("debtor,creditor,amount,date\nA,B,100,2025-03-05\nB,A,50,2026-03-05")).byMonth?.months, 2);
   assert.equal(ok("debtor,creditor,amount\nA,B,1.50000000000")[0]!.amount, 15n * U / 10n);
 });
+
+const H = "debtor;creditor;amount\n";
+test("an amount that could mean two numbers is refused, and only another amount in the file can settle it", () => {
+  assert.deepEqual(bad(`${H}A;B;12.500\nB;A;8.250`), ["2: “12.500” could mean 12.500 or 12500. Write it as 12.50 or as 12500.00.", "3: “8.250” could mean 8.250 or 8250. Write it as 8.25 or as 8250.00."]);
+  assert.equal(bad("debtor\tcreditor\tamount\nA\tB\t1,500").length, 1); assert.equal(bad('debtor,creditor,amount\nA,B,"1,500"').length, 1); assert.equal(bad("debtor,creditor,amount\nA,B,1.234").length, 1);
+  assert.match(bad(`${H}A;B;1.234`)[0]!, /as 1\.2340 or as 1234\.00/); assert.equal(ok(`${H}A;B;1.2340`)[0]!.amount, 12_340_000n);
+  assert.deepEqual(ok(`${H}A;B;12.500\nB;A;8.25`).map((d) => d.amount), [125_000_000n, 82_500_000n]);
+  assert.deepEqual(ok('debtor,creditor,amount\nA,B,"1,500"\nB,A,"2,000.50"').map((d) => d.amount), [1500n * U, 20_005_000_000n]);
+  assert.equal(ok(`${H}A;B;0.125`)[0]!.amount, 1_250_000n); assert.equal(ok(`${H}A;B;1234.567`)[0]!.amount, 12_345_670_000n);
+});
+test("a broken quote never joins or drops a debt", () => {
+  const F = "debtor,creditor,amount,reference\n"; assert.deepEqual(bad(`${F}Acme,Beta,100,INV-1\n"Beta,Gamma,900000,INV-2\n"Gamma,Acme,50,INV-3`), ["3: There is text after a closing quote. Check the quotes on this line."]);
+  assert.equal(bad(`${F}A,B,"1"5,x`).length, 1); assert.deepEqual(bad(`${F}"A\nLtd",B,5,x`), ["2: The debtor runs over more than one line. Check the quotes."]);
+  assert.equal(ok(`${F}"A ""x"" Ltd" ,B, "5" ,"two\nlines"`)[0]!.debtor, 'A "x" Ltd');
+});
+test("thousands without quotes are not cut in two", () => {
+  const F = "debtor,creditor,amount,reference\n"; assert.deepEqual(bad(`${F}A,B,1,500`), ["2: This could be the amount 1,500 without quotes. Write it as 1500, or as 1.00 if that is the amount."]);
+  assert.equal(bad("debtor,creditor,amount,\nA,B,1,500").length, 1); assert.equal(ok(`${F}A,B,100,INV-500`).length, 1); assert.equal(ok(`${F}A,B,100,101\nB,A,1500,102`).length, 2); assert.equal(ok(`${F}A,B,1.00,500`)[0]!.amount, U);
+});
+test("a currency column is found under its other names, and an unused column is named", () => {
+  for (const h of ["currency code", "ccy", "Währung", "Currency"]) assert.match(bad(`debtor,creditor,amount,${h}\nA,B,5,EUR\nB,A,5,USD`)[0]!, /different currencies cannot cancel/i, h);
+  assert.deepEqual(parseDebts("debtor,creditor,amount,note,Region\nA,B,5,x,y").notes, ["These columns were not used: note, Region. If one of them holds a currency, name it “currency”."]); assert.deepEqual(parseDebts(SAMPLE).notes, []);
+});
+test("names that look the same are one company", () => {
+  for (const [a, b] of [["Caf\u00e9", "Cafe\u0301"], ["Acme", "Ac\u200bme"], ["Acme", "Ac\u00adme"], ["Acme", "\uff21cme"]]) { const s = savings(ok(`debtor,creditor,amount\n${a},B,5\nB,${b},5`)); assert.equal(s.companies, 2, `${a} ${b}`); assert.equal(s.cash, 0n); }
+  assert.match(bad("debtor,creditor,amount\n\u200b,B,5")[0]!, /debtor is missing/);
+});
+test("copies are pointed out, and a reference counts once however it is typed", () => {
+  const n = parseDebts("debtor,creditor,amount\nA,B,5\nB,C,5\nA,B,5\nA,B,5"); assert.equal(n.debts.length, 4); assert.match(n.notes[0]!, /^2 debts have the same companies, amount and date as an earlier one, first on line 4\. They were counted\./);
+  assert.equal(bad("debtor,creditor,amount,reference\nA,B,5,s1\nA,B,5,S1").length, 1); assert.deepEqual(parseDebts("debtor,creditor,amount,date\nA,B,5,2026-10-01\nA,B,5,2026-10-02").notes, []);
+});
+test("Excel's separator line is understood", () => { assert.equal(ok("sep=;\ndebtor;creditor;amount\nA;B;5").length, 1); assert.deepEqual(bad("sep=;\ndebtor;creditor;amount\nA;B;x").map((x) => x[0]), ["3"]); });
+test("a tiny gain over netting pairs is called small", () => {
+  const s = savings(ok("debtor,creditor,amount\nA,B,1000000.00\nB,A,500000.00\nA,C,0.01\nC,B,0.01\nB,A,0.01")); assert.ok(s.cash < s.pairs); assert.match(s.verdict, /only 0\.0\d less cash.*small difference/); assert.equal(s.clear, false);
+  assert.equal(savings(ok("debtor,creditor,amount\nA,B,100\nB,C,80\nC,A,60")).clear, true); assert.match(reportHtml(s, "f", ["note <b>"]), /<li>note &lt;b&gt;<\/li>/);
+});

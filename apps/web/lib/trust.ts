@@ -21,6 +21,10 @@ export const PINNED: TrustedDeployment & { rpcUrl: string; wasmSha256: string } 
 export const server = () => new rpc.Server(PINNED.rpcUrl, { timeout: 30_000 });
 /** Stellar's own answers, refusals included, come back as results. So a thrown error always means there was no usable answer. */
 export const ask = <T,>(question: Promise<T>): Promise<T> => question.then((r) => { if (r === undefined || r === null) throw unreachable(); return r; }, () => { throw unreachable(); }); // a web page in place of an answer reaches us as nothing
+/** Stellar's own time in seconds. A transaction must end by this clock: by a computer's clock that runs ahead, it would stay valid after we said it no longer is. */
+export async function stellarTime(s: Pick<rpc.Server, "getTransaction">): Promise<number> {
+  const t = Number((await ask(s.getTransaction("0".repeat(64)))).latestLedgerCloseTime); if (!(t > 0)) throw unreachable(); return t;
+}
 /** null when the account does not exist. The SDK's getAccount reports every failure, even a lost connection, as "Account not found". */
 export async function accountOf(s: Pick<rpc.Server, "getLedgerEntries">, address: string): Promise<Account | null> {
   const found = (await ask(s.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(address).xdrPublicKey() }))).then((r) => ({ entry: r.entries[0] })))).entry;

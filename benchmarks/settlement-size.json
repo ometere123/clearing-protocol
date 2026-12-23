@@ -14,6 +14,7 @@
     {
       "companies": 3,
       "debts": 6,
+      "budgets": 0,
       "transaction_bytes": 9952,
       "event_bytes": 2644,
       "instructions": 8394792,
@@ -31,6 +32,7 @@
     {
       "companies": 8,
       "debts": 16,
+      "budgets": 0,
       "transaction_bytes": 41420,
       "event_bytes": 8780,
       "instructions": 26687393,
@@ -48,6 +50,7 @@
     {
       "companies": 12,
       "debts": 24,
+      "budgets": 0,
       "transaction_bytes": 80548,
       "event_bytes": 12724,
       "instructions": 45229998,
@@ -65,6 +68,7 @@
     {
       "companies": 13,
       "debts": 26,
+      "budgets": 0,
       "transaction_bytes": 92520,
       "event_bytes": 14380,
       "instructions": 50814449,
@@ -82,6 +86,7 @@
     {
       "companies": 14,
       "debts": 28,
+      "budgets": 0,
       "transaction_bytes": 105116,
       "event_bytes": 15500,
       "instructions": 56362897,
@@ -99,6 +104,7 @@
     {
       "companies": 15,
       "debts": 29,
+      "budgets": 0,
       "transaction_bytes": 116276,
       "event_bytes": 16328,
       "instructions": 60964495,
@@ -116,6 +122,7 @@
     {
       "companies": 15,
       "debts": 30,
+      "budgets": 0,
       "transaction_bytes": 118336,
       "event_bytes": 16084,
       "instructions": 61901529,
@@ -133,6 +140,7 @@
     {
       "companies": 16,
       "debts": 16,
+      "budgets": 0,
       "transaction_bytes": 94924,
       "event_bytes": 13068,
       "instructions": 49861082,
@@ -150,6 +158,7 @@
     {
       "companies": 16,
       "debts": 27,
+      "budgets": 0,
       "transaction_bytes": 120884,
       "event_bytes": 16280,
       "instructions": 62132190,
@@ -167,6 +176,7 @@
     {
       "companies": 16,
       "debts": 28,
+      "budgets": 0,
       "transaction_bytes": 123244,
       "event_bytes": 16572,
       "instructions": 63389667,
@@ -186,6 +196,7 @@
     {
       "companies": 16,
       "debts": 31,
+      "budgets": 0,
       "transaction_bytes": 130324,
       "event_bytes": 17448,
       "instructions": 67024609,
@@ -205,6 +216,7 @@
     {
       "companies": 16,
       "debts": 32,
+      "budgets": 0,
       "transaction_bytes": 132684,
       "event_bytes": 17740,
       "instructions": 68217085,
@@ -225,6 +237,7 @@
     {
       "companies": 20,
       "debts": 40,
+      "budgets": 0,
       "transaction_bytes": 197324,
       "event_bytes": 22220,
       "instructions": 94717199,
@@ -241,6 +254,65 @@
       ],
       "refused": "send ERROR",
       "local_tx": "7da54a2988ff891bca85bcefc734c2751077c99b1515ebc6d085646a19493564"
+    }
+  ],
+  "other_measured_at": "2026-12-23T14:36:08.591Z",
+  "other_runs": [
+    {
+      "companies": 16,
+      "debts": 27,
+      "budgets": 14,
+      "transaction_bytes": 122508,
+      "event_bytes": 16280,
+      "instructions": 65438086,
+      "write_bytes": 30012,
+      "write_entries": 74,
+      "footprint_entries": 109,
+      "signatures": 16,
+      "payments": 15,
+      "percent_of_transaction_bytes": 92.7,
+      "fits_testnet": true,
+      "over": [],
+      "refused": null,
+      "local_tx": "cddeb8107c85a398a8a0ec19002a8123c17f0cc008523dcd7f969aa20f0074f1"
+    },
+    {
+      "companies": 16,
+      "debts": 32,
+      "budgets": 0,
+      "transaction_bytes": 132012,
+      "event_bytes": 15596,
+      "instructions": 66894898,
+      "write_bytes": 30856,
+      "write_entries": 61,
+      "footprint_entries": 100,
+      "signatures": 16,
+      "payments": 11,
+      "percent_of_transaction_bytes": 99.9,
+      "fits_testnet": true,
+      "over": [],
+      "refused": null,
+      "local_tx": "eb9c9f7b744de90122c7eac00b640632107238dd0f2a08ca9023413dc2c04fe1"
+    },
+    {
+      "companies": 16,
+      "debts": 32,
+      "budgets": 11,
+      "transaction_bytes": 133288,
+      "event_bytes": 15596,
+      "instructions": 69320134,
+      "write_bytes": 33056,
+      "write_entries": 72,
+      "footprint_entries": 111,
+      "signatures": 16,
+      "payments": 11,
+      "percent_of_transaction_bytes": 100.9,
+      "fits_testnet": false,
+      "over": [
+        "transaction_bytes"
+      ],
+      "refused": "send ERROR",
+      "local_tx": "d52ca4b465d61098c9c7a2fdca44cfd562116220ade840028881ac5a08f559be"
     }
   ]
 }

@@ -44,9 +44,13 @@ export function useRound() {
   const [loaded, setLoaded] = useState<Record<number, string> | null>(null);
   // Latest secrets for actions that run in parallel, which must not overwrite each other.
   const current = useRef<store.Saved | null>(null);
-  const update = useCallback((change: (s: store.Saved) => void) => { const s = structuredClone(current.current!); change(s); store.save(s); current.current = s; setSaved(s); return s; }, []);
+  const update = useCallback((change: (s: store.Saved) => void) => { const s = store.withOtherTabs(structuredClone(current.current!)); change(s); store.save(s); current.current = s; setSaved(s); return s; }, []);
   /** Like update, but keeps the change in this tab even if the browser refuses to store it. For facts that are already true on the chain. */
-  const keep = useCallback((change: (s: store.Saved) => void) => { const s = structuredClone(current.current!); change(s); current.current = s; setSaved(s); store.save(s); }, []);
+  const keep = useCallback((change: (s: store.Saved) => void) => { const s = store.withOtherTabs(structuredClone(current.current!)); change(s); current.current = s; setSaved(s); store.save(s); }, []);
+  useEffect(() => {
+    const heard = (e: StorageEvent) => { const s = current.current; if (!s || e.key !== store.key(s.roundId)) return; const x = store.withOtherTabs(structuredClone(s)); if (JSON.stringify(x) !== JSON.stringify(s)) { current.current = x; setSaved(x); } };
+    window.addEventListener("storage", heard); return () => window.removeEventListener("storage", heard);
+  }, []);
   const round = useMemo(() => (saved ? new PrivateRound(chain, deployment, saved.roundId) : null), [saved?.roundId]);
 
   const open = useCallback((s: store.Saved) => { store.save(s); current.current = s; setSaved(s); setView(null); setRefusals({}); setKnown({ reviews: {} }); setLoaded(null); window.history.replaceState(null, "", `?round=${s.roundId}`); }, []);
@@ -73,7 +77,7 @@ export function useRound() {
   useEffect(() => { if (settled) setError((e) => (e?.code === "NETWORK" ? null : e)); }, [settled]);
   // Decided while drawing, not when an event fires: the page can read the settled round just before the action reports that it could not.
   const answered = settled && error !== null && ["SETTLEMENT_UNCONFIRMED", "SETTLED_UNREAD"].includes(error.code);
-  useEffect(() => { if (saved?.sentAt && view && (view.settlement || Date.now() - saved.sentAt > SETTLE_WINDOW)) { try { keep((s) => { delete s.sentAt; }); } catch { /* kept in this tab */ } } }, [view, saved?.sentAt, keep]);
+  useEffect(() => { if (saved?.sentAt && view && (view.settlement || Date.now() - saved.sentAt > SETTLE_WINDOW)) { try { const old = saved.sentAt; keep((s) => { if (s.sentAt === old) delete s.sentAt; }); } catch { /* kept in this tab */ } } }, [view, saved?.sentAt, keep]);
 
   /** Runs one action, shows progress, and turns any failure into one plain sentence. */
   const run = useCallback(async (label: string, action: () => Promise<void>) => {
@@ -194,11 +198,11 @@ export function useRound() {
   });
   const settle = () => run("Settling on Stellar Testnet", async () => {
     const source = await fundedRelay(); const s = current.current!; const before = s.sentAt;
-    update((x) => { x.sentAt = Date.now(); }); // stored before sending, so a reload also knows that money may have moved
+    const at = Date.now(); update((x) => { x.sentAt = at; }); // stored before sending, so a reload also knows that money may have moved
     const done = await round!.settle(source, s.proposal!, s.signed).catch((e) => {
       // Only this step moves money, so only here an unanswered transaction leaves that open.
-      const known = explain(e, deployment); if (known.code === "UNCONFIRMED") throw new RoundError("SETTLEMENT_UNCONFIRMED", known.message);
-      try { keep((x) => { x.sentAt = before; }); } catch { /* kept in this tab */ } throw known;
+      const known = explain(e, deployment); if (known.code === "UNCONFIRMED") { try { keep((x) => { if (!x.transaction) x.sentAt = Date.now(); }); } catch { /* kept in this tab */ } throw new RoundError("SETTLEMENT_UNCONFIRMED", known.message); }
+      try { keep((x) => { if (x.sentAt === at) x.sentAt = before; }); } catch { /* kept in this tab */ } throw known;
     });
     // From here the money has moved. Nothing below may say otherwise.
     let stored = true; try { keep((x) => { x.transaction = done.hash; delete x.sentAt; }); } catch { stored = false; }
