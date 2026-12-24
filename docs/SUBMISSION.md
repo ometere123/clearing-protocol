@@ -29,7 +29,7 @@ In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. 
 
 The contract verifies a proof that the hidden plan clears the most debt possible within each company's limits. We have not seen this in another Stellar project. It uses Stellar's BN254 functions from Protocol 25 "X-Ray" and Protocol 26. Poseidon is used inside the circuit only.
 
-Clearing is not the first netting project on Stellar, and others are ahead in places: Nodus settled 20 businesses on Testnet and has passkeys, and Cycles has published research on private netting. The full comparison is in `docs/COMPARISON.md`.
+Clearing is not the first netting project on Stellar, and others are ahead in places: one has settled 20 businesses on Testnet, some have passkeys, and there is published research on private netting of many companies. The full comparison is in `docs/COMPARISON.md`.
 
 ## Market
 
