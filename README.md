@@ -166,7 +166,9 @@ It must print `EXECUTION_VERIFIED`. The published npm version (`0.1.0-testnet.2`
 - **It does not always help.** When cash is not short and nobody sets limits, simple netting clears as much: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 - **We have interviewed nobody yet**, and tested only the Varial wallet (formerly Freighter).
 
-All of them: [LIMITS.md](LIMITS.md). **Next, not built:** fewer confirmations, perhaps with the delegated authorization of Protocol 27 ([CAP-71](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071.md)).
+All of them: [LIMITS.md](LIMITS.md).
+
+**Next, not built:** fewer confirmations, passkeys, more wallets, accounting files, and an optional escrow. Why, and in what order: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 <details><summary><b>Documents and folders</b></summary>
 
@@ -177,6 +179,7 @@ All of them: [LIMITS.md](LIMITS.md). **Next, not built:** fewer confirmations, p
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/SCALE.md](docs/SCALE.md) | Against simpler methods; measured sizes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md) | How it is built; how it is deployed |
 | [docs/MARKET.md](docs/MARKET.md), [docs/COMPARISON.md](docs/COMPARISON.md) | Who it is for; how it compares with other ways to settle |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Future plans, and where escrow fits |
 | [docs/PILOT.md](docs/PILOT.md) | The plan for the first test with people |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/SUBMISSION.md](docs/SUBMISSION.md) | The film and the submission text |
 | [Certificate format](docs/spec/CERTIFICATE_FORMAT.md), [private round](spec/INTERFACE.md) | For developers |
