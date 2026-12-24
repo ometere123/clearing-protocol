@@ -2,7 +2,7 @@
 //   node scripts/check-transaction-links.mjs
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const files = execSync("git ls-files --cached --others --exclude-standard '*.md' ':!docs/archive'", { encoding: "utf8" }).trim().split("\n"); const where = new Map();
+const files = execSync("git ls-files --cached --others --exclude-standard '*.md'", { encoding: "utf8" }).trim().split("\n"); const where = new Map();
 for (const f of files) for (const [, hash] of readFileSync(f, "utf8").matchAll(/testnet\/tx\/([0-9a-f]+)/g)) where.set(hash, f);
 const todo = [...where]; const bad = []; let good = 0;
 await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length) { const [hash, file] = todo.pop(); let status = 0;

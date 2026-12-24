@@ -36,7 +36,7 @@ async function tabTo(p, re, max = 80) { for (let i = 1; i <= max; i++) { await p
     let stops = 0, missing = []; const seen = new Set(); for (let i = 0; i < 70; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (!a) continue; stops++; if (!a.indicator) missing.push(a.name); const k = a.name + i % 1; if (seen.size > 60) break; seen.add(k); }
     ok(`${path}: ${stops} Tab stops, all with a visible focus indicator`, stops > 3 && missing.length === 0, missing.slice(0, 4).join("; "));
   }
-  await p.screenshot({ path: "../../docs/screenshots/app/keyboard-focus-1280.png" });
+  await p.screenshot({ path: "qa-output/keyboard-focus-1280.png" });
   fs.writeFileSync("../../evidence/keyboard-walkthrough.json", JSON.stringify({ ...R, base, at: new Date().toISOString(), note: "Automated keyboard-only run (Playwright keyboard events) with a test-signer wallet against the deployed app. Not a screen-reader test." }, null, 1));
   await b.close(); process.exit(R.problems.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

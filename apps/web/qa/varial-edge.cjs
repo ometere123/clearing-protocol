@@ -41,7 +41,7 @@ async function policy(p, cap, minr) { await go(p, "/liquidity"); await p.getByRo
     const body0 = await q.locator("body").innerText(); const m = body0.match(/expiry ledger (\d+)/);
     const lr = await (await fetch("https://horizon-testnet.stellar.org/")).json(); es.results.expired = { expiry_ledger_in_ui: m?.[1] ?? null, current_ledger: lr.history_latest_ledger };
     for (let k = 0; k < 10 && !(await q.getByRole("button", { name: /Verify independently/ }).count()); k++) { const pb = q.getByRole("button", { name: "Prepare approvals" }); if (await pb.count()) await pb.click(); const lb = q.getByRole("button", { name: "Load my approval request" }); if (await lb.count()) await lb.click(); await q.waitForTimeout(6000); }
-    es.results.expired.text_after_load = (await q.locator("body").innerText()).replace(/\s+/g, " ").match(/(expired|expire)[^.]{0,160}/i)?.[0] ?? null; saveE(); L("expired: " + JSON.stringify(es.results.expired)); await q.screenshot({ path: "../../docs/screenshots/app/varial-expired-authorization.png", fullPage: true });
+    es.results.expired.text_after_load = (await q.locator("body").innerText()).replace(/\s+/g, " ").match(/(expired|expire)[^.]{0,160}/i)?.[0] ?? null; saveE(); L("expired: " + JSON.stringify(es.results.expired)); await q.screenshot({ path: "qa-output/varial-expired-authorization.png", fullPage: true });
   }
   if (phase === "replace") {
     // stale attempts against the expired proposal (B's authenticated session), then a replacement proposal approved by all three and settled
@@ -71,7 +71,7 @@ async function policy(p, cap, minr) { await go(p, "/liquidity"); await p.getByRo
     es.results.replacement_text = (await p.locator("body").innerText()).replace(/\s+/g, " ").match(/Confirmed on chain[^.]{0,120}/)?.[0] ?? null;
     es.results.replacement_tx = (await p.locator("body").innerText()).match(/[0-9a-f]{64}/)?.[0] ?? null; saveE(); L("replacement settled " + JSON.stringify([es.results.replacement_tx, es.results.replacement_text]));
     // the old entries must stay unusable now that the replacement settled
-    await q.goto(oldUrl, { waitUntil: "domcontentloaded" }).catch(() => {}); await p.screenshot({ path: "../../docs/screenshots/app/varial-replacement-settled.png", fullPage: true });
+    await q.goto(oldUrl, { waitUntil: "domcontentloaded" }).catch(() => {}); await p.screenshot({ path: "qa-output/varial-replacement-settled.png", fullPage: true });
   }
   es.counters = es.counters || {}; saveE(); L("PHASE DONE " + phase + " " + JSON.stringify(es.counters)); for (const V of VS) await V.ctx.close(); process.exit(0);
 })().catch(async (e) => { console.error("EDGE FAIL", e.message.split("\n").slice(0, 5).join("\n")); process.exit(1); });
