@@ -1,0 +1,39 @@
+{
+  "site": "https://the-clearing-protocol.vercel.app",
+  "recorded_at": "2026-12-24T04:36:01.740Z",
+  "transaction": "https://stellar.expert/explorer/testnet/tx/2da035a6a87d382da88200d634cdd9f2dd6d5096977552499e1d54f73dd1dcfe",
+  "first_frame": 0.05,
+  "marks": {
+    "Enter the debts": 19.97,
+    "Accept the debts": 27.55,
+    "Set limits": 32.5,
+    "press-proof": 39.45,
+    "proved": 42.49,
+    "approveA": 47.65,
+    "approveB": 48.96,
+    "approveC": 50.27,
+    "approved": 50.52,
+    "try": 54.68,
+    "refused": 55,
+    "settle": 62.55,
+    "settled": 65.4,
+    "views": 68.56,
+    "end": 77.56
+  },
+  "box": [
+    {
+      "text": "What the public sees",
+      "x": 292,
+      "y": 94.765625,
+      "w": 656,
+      "h": 711
+    },
+    {
+      "text": "What you know",
+      "x": 972,
+      "y": 94.765625,
+      "w": 656,
+      "h": 711
+    }
+  ]
+}

@@ -1,140 +1,182 @@
 {
  "voice": "onwK4e9ZLuTAKqWW03F9",
- "characters": 1210,
- "text": "Three businesses owe each other in a circle. A owes B 100, B owes C 80, and C owes A 60. Each one is waiting for the others to pay first. But every business has limits. A can spend at most 20. B and C only join if each of them receives at least 10. Plain netting ignores those limits, and would ask A for 40. Clearing finds the most that fits: 210 of the 240 cancelled, just 20 paid in cash, and 30 left open, on purpose. Every plan comes with a certificate, and a separately written checker confirms that no better plan exists. Here it is, live. Drop A's limit to 10, and the app proves that no plan can work. Raise it to 40, and everything clears. Now tamper with a certificate, by a single unit. The checker rejects it. That's the failure you want. On Stellar, the whole plan settles in one Soroban transaction, with real Testnet U S D C. Every party signs the same plan, and nothing moves unless all of them do. Approvals expire, too. A stale plan was refused, rebuilt, signed again, and settled. Across 718 synthetic networks with these limits, plain netting did worse in 307, and never did better. Clearing settles everything the limits allow, in one step. Try it at clearing dash web dot vercel dot app.",
+ "characters": 1083,
+ "text": "Two hundred and forty of debt. Down to thirty, with twenty in cash. And the public never saw what anyone owed. This is Maya. She runs treasury at a payment company. She owes a partner one hundred. That partner owes a second partner eighty. And the second partner owes Maya sixty. Nobody can pay first, so everybody waits. Most of it could simply cancel. But nobody wants to publish what they owe. With Clearing, each company sends its debts and limits encrypted. Then, one click. Maya's browser finds the plan that clears the most, and proves it. Maya opened the round, so she sees every number. The public sees this. Two payments of ten. And Stellar checked the proof: within those limits, no other plan clears more. Before it settled, we tried to cheat. We changed one payment. The contract refused. Three signatures. One Stellar transaction. Everything settles, or nothing does. Bigger groups can use Standard mode, with public amounts. Clearing is for payment companies and Stellar anchors. It is on Testnet today, and not audited. Settle your own round. You don't need a wallet.",
  "sentences": [
   {
-   "text": "Three businesses owe each other in a circle.",
-   "spoken": "Three businesses owe each other in a circle.",
+   "text": "Two hundred and forty of debt.",
+   "spoken": "Two hundred and forty of debt.",
    "start": 0,
-   "end": 2.508
+   "end": 1.834
   },
   {
-   "text": "A owes B 100, B owes C 80, and C owes A 60.",
-   "spoken": "A owes B 100, B owes C 80, and C owes A 60.",
-   "start": 3.019,
-   "end": 9.868
+   "text": "Down to thirty, with twenty in cash.",
+   "spoken": "Down to thirty, with twenty in cash.",
+   "start": 2.218,
+   "end": 5.143
   },
   {
-   "text": "Each one is waiting for the others to pay first.",
-   "spoken": "Each one is waiting for the others to pay first.",
-   "start": 10.472,
-   "end": 13.7
+   "text": "And the public never saw what anyone owed.",
+   "spoken": "And the public never saw what anyone owed.",
+   "start": 5.584,
+   "end": 8.754
   },
   {
-   "text": "But every business has limits.",
-   "spoken": "But every business has limits.",
-   "start": 14.303,
-   "end": 16.428
+   "text": "This is Maya.",
+   "spoken": "This is Maya.",
+   "start": 9.195,
+   "end": 10.704
   },
   {
-   "text": "A can spend at most 20.",
-   "spoken": "A can spend at most 20.",
-   "start": 16.753,
-   "end": 18.843
+   "text": "She runs treasury at a payment company.",
+   "spoken": "She runs treasury at a payment company.",
+   "start": 11.088,
+   "end": 14.222
   },
   {
-   "text": "B and C only join if each of them receives at least 10.",
-   "spoken": "B and C only join if each of them receives at least 10.",
-   "start": 19.226,
-   "end": 24.021
+   "text": "She owes a partner one hundred.",
+   "spoken": "She owes a partner one hundred.",
+   "start": 14.547,
+   "end": 16.567
   },
   {
-   "text": "Plain netting ignores those limits, and would ask A for 40.",
-   "spoken": "Plain netting ignores those limits, and would ask A for 40.",
-   "start": 24.625,
-   "end": 29.512
+   "text": "That partner owes a second partner eighty.",
+   "spoken": "That partner owes a second partner eighty.",
+   "start": 16.95,
+   "end": 19.911
   },
   {
-   "text": "Clearing finds the most that fits: 210 of the 240 cancelled, just 20 paid in cash, and 30 left open, on purpose.",
-   "spoken": "Clearing finds the most that fits: 210 of the 240 cancelled, just 20 paid in cash, and 30 left open, on purpose.",
-   "start": 29.954,
-   "end": 40.437
+   "text": "And the second partner owes Maya sixty.",
+   "spoken": "And the second partner owes Maya sixty.",
+   "start": 20.294,
+   "end": 23.347
   },
   {
-   "text": "Every plan comes with a certificate, and a separately written checker confirms that no better plan exists.",
-   "spoken": "Every plan comes with a certificate, and a separately written checker confirms that no better plan exists.",
-   "start": 41.134,
-   "end": 49.365
+   "text": "Nobody can pay first, so everybody waits.",
+   "spoken": "Nobody can pay first, so everybody waits.",
+   "start": 23.858,
+   "end": 27.26
   },
   {
-   "text": "Here it is, live.",
-   "spoken": "Here it is, live.",
-   "start": 49.748,
-   "end": 51.675
+   "text": "Most of it could simply cancel.",
+   "spoken": "Most of it could simply cancel.",
+   "start": 27.771,
+   "end": 29.617
   },
   {
-   "text": "Drop A's limit to 10, and the app proves that no plan can work.",
-   "spoken": "Drop A's limit to 10, and the app proves that no plan can work.",
-   "start": 52.186,
-   "end": 56.9
+   "text": "But nobody wants to publish what they owe.",
+   "spoken": "But nobody wants to publish what they owe.",
+   "start": 30.221,
+   "end": 32.763
   },
   {
-   "text": "Raise it to 40, and everything clears.",
-   "spoken": "Raise it to 40, and everything clears.",
-   "start": 57.504,
-   "end": 60.545
+   "text": "With Clearing, each company sends its debts and limits encrypted.",
+   "spoken": "With Clearing, each company sends its debts and limits encrypted.",
+   "start": 33.366,
+   "end": 38.08
   },
   {
-   "text": "Now tamper with a certificate, by a single unit.",
-   "spoken": "Now tamper with a certificate, by a single unit.",
-   "start": 60.987,
-   "end": 65.027
+   "text": "Then, one click.",
+   "spoken": "Then, one click.",
+   "start": 38.521,
+   "end": 40.193
   },
   {
-   "text": "The checker rejects it.",
-   "spoken": "The checker rejects it.",
-   "start": 65.352,
-   "end": 66.978
+   "text": "Maya's browser finds the plan that clears the most, and proves it.",
+   "spoken": "Maya's browser finds the plan that clears the most, and proves it.",
+   "start": 40.89,
+   "end": 45.835
   },
   {
-   "text": "That's the failure you want.",
-   "spoken": "That's the failure you want.",
-   "start": 67.361,
-   "end": 69.242
+   "text": "Maya opened the round, so she sees every number.",
+   "spoken": "Maya opened the round, so she sees every number.",
+   "start": 46.532,
+   "end": 50.514
   },
   {
-   "text": "On Stellar, the whole plan settles in one Soroban transaction, with real Testnet USDC.",
-   "spoken": "On Stellar, the whole plan settles in one Soroban transaction, with real Testnet U S D C.",
-   "start": 69.683,
-   "end": 76.869
+   "text": "The public sees this.",
+   "spoken": "The public sees this.",
+   "start": 50.897,
+   "end": 52.244
   },
   {
-   "text": "Every party signs the same plan, and nothing moves unless all of them do.",
-   "spoken": "Every party signs the same plan, and nothing moves unless all of them do.",
-   "start": 77.311,
-   "end": 82.35
+   "text": "Two payments of ten.",
+   "spoken": "Two payments of ten.",
+   "start": 52.685,
+   "end": 54.496
   },
   {
-   "text": "Approvals expire, too.",
-   "spoken": "Approvals expire, too.",
-   "start": 82.86,
-   "end": 84.59
+   "text": "And Stellar checked the proof: within those limits, no other plan clears more.",
+   "spoken": "And Stellar checked the proof: within those limits, no other plan clears more.",
+   "start": 55.193,
+   "end": 61.242
   },
   {
-   "text": "A stale plan was refused, rebuilt, signed again, and settled.",
-   "spoken": "A stale plan was refused, rebuilt, signed again, and settled.",
-   "start": 85.194,
-   "end": 90.604
+   "text": "Before it settled, we tried to cheat.",
+   "spoken": "Before it settled, we tried to cheat.",
+   "start": 61.846,
+   "end": 64.493
   },
   {
-   "text": "Across 718 synthetic networks with these limits, plain netting did worse in 307, and never did better.",
-   "spoken": "Across 718 synthetic networks with these limits, plain netting did worse in 307, and never did better.",
-   "start": 91.115,
-   "end": 99.939
+   "text": "We changed one payment.",
+   "spoken": "We changed one payment.",
+   "start": 65.004,
+   "end": 66.513
   },
   {
-   "text": "Clearing settles everything the limits allow, in one step.",
-   "spoken": "Clearing settles everything the limits allow, in one step.",
-   "start": 100.45,
-   "end": 104.444
+   "text": "The contract refused.",
+   "spoken": "The contract refused.",
+   "start": 66.838,
+   "end": 68.348
   },
   {
-   "text": "Try it at clearing-web.vercel.app.",
-   "spoken": "Try it at clearing dash web dot vercel dot app.",
-   "start": 104.885,
-   "end": 109.413
+   "text": "Three signatures.",
+   "spoken": "Three signatures.",
+   "start": 68.731,
+   "end": 69.822
+  },
+  {
+   "text": "One Stellar transaction.",
+   "spoken": "One Stellar transaction.",
+   "start": 70.147,
+   "end": 71.819
+  },
+  {
+   "text": "Everything settles, or nothing does.",
+   "spoken": "Everything settles, or nothing does.",
+   "start": 72.516,
+   "end": 75.105
+  },
+  {
+   "text": "Bigger groups can use Standard mode, with public amounts.",
+   "spoken": "Bigger groups can use Standard mode, with public amounts.",
+   "start": 75.615,
+   "end": 79.168
+  },
+  {
+   "text": "Clearing is for payment companies and Stellar anchors.",
+   "spoken": "Clearing is for payment companies and Stellar anchors.",
+   "start": 79.679,
+   "end": 82.802
+  },
+  {
+   "text": "It is on Testnet today, and not audited.",
+   "spoken": "It is on Testnet today, and not audited.",
+   "start": 83.185,
+   "end": 86.192
+  },
+  {
+   "text": "Settle your own round.",
+   "spoken": "Settle your own round.",
+   "start": 86.796,
+   "end": 88.108
+  },
+  {
+   "text": "You don't need a wallet.",
+   "spoken": "You don't need a wallet.",
+   "start": 88.491,
+   "end": 89.907
   }
  ],
- "duration": 109.413
+ "duration": 89.907
 }

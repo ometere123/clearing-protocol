@@ -1,10 +1,12 @@
 // Original sound design, synthesized from scratch (no samples, no third-party audio): soft ticks for discharges,
 // a low swell for settlement, a small two-tone chime for verification moments. Deterministic: same input, same bytes.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
-const ev = JSON.parse(readFileSync(join(here, "..", "src", "lib", "sound.json"), "utf8"));
+const vo = JSON.parse(readFileSync(join(here, "..", "src", "lib", "vo-timing.json"), "utf8")); const LEAD = 0.35, TEMPO = 1.035, DURATION = 90; // the same numbers as src/lib/timeline.ts
+const v = (n) => LEAD + vo.sentences[n].start / TEMPO; const ev = { duration: DURATION, ticks: [v(5), v(6), v(7), v(12) + 1.0, v(16), v(16) + 0.4, v(21) + 0.3, v(21) + 0.7, v(21) + 1.1], swells: [0.1, v(3), v(8), v(14), v(18), v(25)], chimes: [v(1) + 1.1, v(13) + 3, v(17) + 0.6, v(22) + 0.6, v(25)] };
 const SR = 48000;
 let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff) * 2 - 1; };
 function render({ ticks, swells, chimes, duration }) {
@@ -28,6 +30,7 @@ function render({ ticks, swells, chimes, duration }) {
   return buf;
 }
 const out = join(here, "..", "public", "audio"); mkdirSync(out, { recursive: true });
-writeFileSync(join(out, "sound-landscape.wav"), render(ev.landscape));
-writeFileSync(join(out, "sound-vertical.wav"), render(ev.vertical));
-console.log("wrote public/audio/sound-landscape.wav and sound-vertical.wav");
+writeFileSync(join(out, "bed.wav"), render(ev));
+// The voice, slightly faster at the same pitch, over the quiet sound; -16 LUFS, the usual level for the web.
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(out, "vo-take.mp3"), "-i", join(out, "bed.wav"), "-filter_complex", `[0:a]atempo=${TEMPO},adelay=${LEAD * 1000}:all=1,aresample=48000,aformat=channel_layouts=stereo[v];[1:a]volume=0.32[b];[v][b]amix=inputs=2:duration=longest:normalize=0,apad,atrim=0:${DURATION},loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000`, join(out, "mix.wav")]);
+console.log("wrote public/audio/bed.wav and mix.wav");

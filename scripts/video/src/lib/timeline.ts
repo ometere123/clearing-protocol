@@ -1,8 +1,8 @@
-// Scene timing and captions come from audio/build-cuts.py, which derives them from the single narration take
-// (src/lib/vo-timing.json). Nothing here is timed by hand.
-import cuts from "./cuts.json";
-export const FPS = 30;
-export type Cue = { start: number; end: number; text: string };
-export type Scene = { id: string; start: number; end: number };
-export const LANDSCAPE: { duration: number; scenes: Scene[]; cues: Cue[] } = cuts.landscape;
-export const VERTICAL: { duration: number; scenes: Scene[]; cues: Cue[] } = cuts.vertical;
+// Every picture change is tied to a spoken sentence: v(n) is the film time at which sentence n starts.
+// The sentence times come from the voice service (vo-timing.json). The voice plays TEMPO times faster, after LEAD seconds.
+import timing from "./vo-timing.json";
+export const FPS = 30, LEAD = 0.35, TEMPO = 1.035, DURATION = 90;
+const film = (t: number) => LEAD + t / TEMPO;
+export const v = (n: number) => film(timing.sentences[n].start);
+export const vEnd = (n: number) => film(timing.sentences[n].end);
+export const CUES = timing.sentences.map((s, i) => ({ start: v(i), end: Math.min(i + 1 < timing.sentences.length ? v(i + 1) : 99, vEnd(i) + 0.35), text: s.text }));

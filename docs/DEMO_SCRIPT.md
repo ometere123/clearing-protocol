@@ -1,35 +1,19 @@
 # Demo film: 90 seconds
 
-1920 × 1080, 30 frames a second, with captions and no voice. The quiet sound was made for the film from plain tones.
+One moment carries the film: the public view beside the private view. 1920 × 1080, 30 frames a second, with a voice and captions.
 
-Every product screen is a real recording of the live site. The film cuts waiting time and says so on the screen.
+| Time | Beat | Picture | Voice |
+| --- | --- | --- | --- |
+| 0:00–0:09 | **Hook** | The settled screen, straight away. 240 falls to 30 | Two hundred and forty of debt. Down to thirty, with twenty in cash. And the public never saw what anyone owed. |
+| 0:09–0:23 | **Problem** | Drawn: Maya, and three companies in a circle. Lines carry 100, 80 and 60 | This is Maya. She runs treasury at a payment company. She owes a partner one hundred. That partner owes a second partner eighty. And the second partner owes Maya sixty. |
+| 0:23–0:33 | **Before** | Drawn: the lines stop moving | Nobody can pay first, so everybody waits. Most of it could simply cancel. But nobody wants to publish what they owe. |
+| 0:33–0:45 | **Trigger** | Live site, `/private`: one click on *Make the proof* | With Clearing, each company sends its debts and limits encrypted. Then, one click. Maya's browser finds the plan that clears the most, and proves it. |
+| 0:45–1:07 | **Aha** | Live site: "What the public sees" beside "What you know", held long enough to read. Then *Try* next to *Change a payment*, and the refusal | Maya opened the round, so she sees every number. The public sees this. Two payments of ten. And Stellar checked the proof: within those limits, no other plan clears more. Before it settled, we tried to cheat. We changed one payment. The contract refused. |
+| 1:07–1:30 | **Close** | The transaction on Stellar's explorer. Then the name, the address and "Stellar Testnet only. Not audited." | Three signatures. One Stellar transaction. Everything settles, or nothing does. Bigger groups can use Standard mode, with public amounts. Clearing is for payment companies and Stellar anchors. It is on Testnet today, and not audited. Settle your own round. You don't need a wallet. |
 
-| Time | Picture | Caption |
-| --- | --- | --- |
-| 0:02–0:08 | Three made-up companies light up. Red lines carry 100, 80 and 60 | Three payment companies owe each other 240. |
-| 0:08–0:14 | The lines slow down and the windows go dark | Nobody has the cash to go first. So nobody pays. |
-| 0:17–0:22 | A ring joins A, B and C. The name: Clearing | Cancel what you can. Pay only the difference. |
-| 0:23–0:31 | REAL `/demo`, cap 20: 210 cleared, 20 in cash | With 20 in cash, 210 is gone. 30 stays open. |
-| 0:32–0:36 | REAL, cap 10: "No plan can satisfy every limit" | With 10, no plan works. Clearing proves that too. |
-| 0:36–0:39 | REAL, cap 40: 240 cleared, 40 in cash | With 40, everything clears. |
-| 0:40–0:45 | REAL `/private`: the debts, then the proof being made | Private mode hides the debts from the public. |
-| 0:46–0:48 | REAL: the companies approve | A proof shows that the plan is right. |
-| 0:49–0:53 | REAL: *Try* next to "Leave out a signature" | Leave out one signature: refused. |
-| 0:54–0:58 | REAL: *Try* next to "Change a payment" | Change a payment: refused. No money moves. |
-| 0:59–1:06 | REAL: *Settle on Testnet*, then "Settled" | Everyone signed the same plan. One Stellar transaction. All of it, or nothing. |
-| 1:07–1:14 | REAL: what the public sees, next to what the coordinator knows | The coordinator sees the amounts. The public sees only the payments. |
-| 1:15–1:21 | REAL `/proof/latest`: the recheck, and Horizon says SUCCESS | Anyone can check a settlement on Stellar. |
-| 1:23–1:30 | The buildings light up again, without red lines. "They were only waiting for each other." and the address | Stellar Testnet only. Not audited. No customers yet. |
+## The recording
 
-## What is new and what is recorded
-
-| Part | What it is |
-| --- | --- |
-| Buildings, ring, large numbers | Drawn. The companies are made up |
-| `/demo` | A plan worked out in the browser. No transaction. The film says so |
-| `/private` | A new round, settled on Testnet for the film on 23 December 2026 in the test token `CLRTEST`: [`3e13c73e…`](https://stellar.expert/explorer/testnet/tx/3e13c73e84e8c82c3b2097fc9cfb37b6b6e25836935714cf527b473ab953c9d6) |
-| `/proof/latest` | An older settlement, from 15 December 2026: [`4c6113a7…`](https://stellar.expert/explorer/testnet/tx/4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb) |
-
-The attacks in the film ask the live contract, which refuses. They are not sent as transactions.
-
-The film does not say that lower payments are money saved, and it does not claim customers, an audit or being first.
+- Every product screen is the live site, in one round, recorded on 24 December 2026: [`2da035a6…`](https://stellar.expert/explorer/testnet/tx/2da035a6a87d382da88200d634cdd9f2dd6d5096977552499e1d54f73dd1dcfe). Waiting time is cut. A second full take, [`47a965f4…`](https://stellar.expert/explorer/testnet/tx/47a965f46f326aa177b816eaccb0f610ea3876b305cd6e9cbed5aa3364ca1b31), is not used.
+- The film tells Maya's story. Maya's company is not a customer, and there are no customers yet: [README](../README.md).
+- Nothing says "first", nothing calls a lower payment a saving, and nothing suggests that Stellar stores no encrypted data.
+- What is recorded and what is drawn: [submission/media](submission/media/README.md).
