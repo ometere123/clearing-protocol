@@ -292,7 +292,7 @@ function Settled({ api }: P) {
     <div className="stack">
       <WalletBar api={api} />
       <p>The proof was checked and the payments moved in one transaction, at ledger {done.ledger.toLocaleString("en")}. {s.transaction && <a href={`${EXPLORER}/tx/${s.transaction}`} target="_blank" rel="noreferrer">See the transaction</a>}</p>
-      <Outcome v={v} own={mine.flatMap((i) => api.known.reviews[i]!.own)} totals={api.known.totals} publicNote="Read from the chain just now." knownNote={<>Decrypted in this browser{s.mode === "judge" ? ", which holds all three parties' keys" : ""}.</>} />
+      <Outcome v={v} own={mine.flatMap((i) => api.known.reviews[i]!.own)} totals={api.known.totals} coordinator={s.mode === "wallet" && api.isCoordinator} publicNote="Read from the chain just now." knownNote={<>Decrypted in this browser{s.mode === "judge" ? ", which holds all three parties' keys" : ""}.</>} />
       {mine.length > 0 && <div className="pr-note warn stack"><p><b>Keep your private record.</b> It holds what is still owed and the salt that proves it. If you lose it, the private record is gone. The chain cannot restore it.</p>
         <div className="row">{mine.map((i) => <button key={i} className="btn" onClick={() => save(i)}>Download {PARTY_NAMES[i]}'s record</button>)}</div></div>}
       {mine.length > 0 && <ShowOneDebt api={api} mine={mine} />}

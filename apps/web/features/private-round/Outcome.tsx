@@ -14,7 +14,7 @@ export function Payments({ v, payments }: { v: SettledView; payments: { from: st
   return payments.length ? <ul className="pr-pay">{payments.map((p) => <li key={p.from + p.to}><b>{nameOf(v, p.from)}</b> pays <b>{nameOf(v, p.to)}</b> <span>{units(v, p.amount)}</span></li>)}</ul> : <p><b>No payment is needed.</b> The debts cancel exactly.</p>;
 }
 
-export function Outcome({ v, own, totals, publicNote, knownNote }: { v: SettledView; own: Review["own"]; totals?: { owed: bigint; cleared: bigint; open: bigint }; publicNote: ReactNode; knownNote: ReactNode }) {
+export function Outcome({ v, own, totals, publicNote, knownNote, coordinator = false }: { v: SettledView; own: Review["own"]; totals?: { owed: bigint; cleared: bigint; open: bigint }; publicNote: ReactNode; knownNote: ReactNode; coordinator?: boolean }) {
   const done = v.settlement!;
   // The public can turn payments into differences between cleared amounts, so say it.
   const net = PARTIES.map((i) => done.payments.reduce((sum, p) => sum + (p.from === v.parties[i]!.address ? p.amount : 0n) - (p.to === v.parties[i]!.address ? p.amount : 0n), 0n));
@@ -31,7 +31,8 @@ export function Outcome({ v, own, totals, publicNote, knownNote }: { v: SettledV
         {totals && <dl className="pr-totals"><div><dt>Owed</dt><dd>{String(totals.owed)}</dd></div><div><dt>Cleared</dt><dd>{String(totals.cleared)}</dd></div><div><dt>Still open</dt><dd>{String(totals.open)}</dd></div></dl>}
         {own.length ? <div className="table-wrap" tabIndex={0} role="region" aria-label="Debts in this round"><table><thead><tr><th>Debt</th><th className="num">Owed</th><th className="num">Cleared</th><th className="num">Open</th></tr></thead><tbody>
           {PARTIES.map((slot) => { const o = own.find((x) => x.slot === slot); return o ? <tr key={slot}><td>{PARTY_NAMES[slot]}→{PARTY_NAMES[creditorOf(slot)]}</td><td className="num">{String(o.owed)}</td><td className="num">{String(o.owed - o.remaining.amount)}</td><td className="num">{String(o.remaining.amount)}</td></tr> : null; })}
-        </tbody></table></div> : <p>This browser holds no keys for this round, so it sees only what the public sees.</p>}
+        </tbody></table></div> : !coordinator && <p>This browser holds no keys for this round, so it sees only what the public sees.</p>}
+        {coordinator && <p><b>You are the coordinator.</b> This browser read every debt and limit to make the proof. It still holds the key that opens them, until you delete this round's secrets below.</p>}
       </section>
     </div>
   );
