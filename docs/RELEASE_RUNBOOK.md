@@ -50,9 +50,10 @@ Going back changes the code and its settings, not the database. It takes seconds
 | API | Command | Version from before |
 | --- | --- | --- |
 | Sandbox | `npx wrangler rollback 76bca938-b287-4b02-97aa-28172f636611 --name clearing-api-sandbox` | commit `2509c4a` |
-| Main | `npx wrangler rollback 305d331c-4bea-4360-8c55-cf7843139b92 --name clearing-api` | commit `2509c4a` |
+| Main, to the version before 24 December | `npx wrangler rollback d967c71b-91fc-40e9-b50c-9892aaae6a51 --name clearing-api` | commit `8aad2c3` |
+| Main, to the version that knows only the old site | `npx wrangler rollback 305d331c-4bea-4360-8c55-cf7843139b92 --name clearing-api` | commit `2509c4a` |
 
-After it, `/v1/config` must show `2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c`. That version knows only the old site: the old site works, and nobody can use their session on the new one.
+After it, `/v1/config` must show the commit in the table. At `8aad2c3` both sites work, but the first-settlement guide on the new site says that it could not be loaded. At `2509c4a` the old site works, and nobody can use their session on the new one.
 
 ### Step 2: the Vercel project (once)
 Name `the-clearing-protocol`, repository `ometere123/clearing-protocol`, production branch `main`, root directory `apps/web` with files outside it included, Next.js, Node 26. `CLEARING_API_ORIGIN` is `https://clearing-api.delealufejoel.workers.dev` for Production and Preview. Vercel Authentication is off, as on the old project, so that anyone can open the site.
