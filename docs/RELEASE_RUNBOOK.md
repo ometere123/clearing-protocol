@@ -76,7 +76,7 @@ When a new domain is ready, do these in order. Nobody can sign in on the new add
 4. What a judge reads: `README.md`, `EVIDENCE.md`, `docs/SUBMISSION.md`, `docs/MARKET.md`, `docs/ARCHITECTURE.md`, `apps/web/content/developers/overview.md`, `apps/web/content/developers/quickstart.md`, `apps/web/content/docs/quickstart.md`.
 5. Records and tools: `deployments/hosting.json`, this file, the `README.md` and `package.json` of each package in `packages/`, and the defaults in `apps/web/qa/`, `scripts/` and `external-acceptance/`. They keep working with the old address.
 
-This finds what is left: `git grep -n "the-clearing-protocol.vercel.app" -- ':!evidence' ':!docs/archive'`
+This finds what is left: `git grep -n "the-clearing-protocol.vercel.app" -- ':!evidence'`
 
 ## 4. Final production acceptance run
 Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `BASE=https://the-clearing-protocol.vercel.app node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `EVIDENCE.md`.

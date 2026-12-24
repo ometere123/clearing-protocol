@@ -113,7 +113,7 @@ The event opened on 14 December 2026 at 16:00 UTC. The last commit before it is 
 - **New in Standard:** settlements with real wallet extensions, the 16-company settlement, due dates, CSV import, independent checks of a finished settlement, measured limits, and the savings report.
 - **From before:** the Standard contract, the optimizer and its checker, the SDK, the API, a first website, and a first USDC settlement.
 
-## Run it
+## How to run
 
 You need Git, Node 22 and pnpm 10 (`npm install -g pnpm@10.28.0`). We ran these steps on Linux only.
 
@@ -211,7 +211,7 @@ Nothing here is built.
 | `apps/web`, `apps/api` | The site and its API. The API's database is a cache; only Stellar decides what is settled |
 | `evidence/`, `benchmarks/` | Raw results |
 
-Guides: [/docs](https://the-clearing-protocol.vercel.app/docs) for users, [/developers](https://the-clearing-protocol.vercel.app/developers) for developers. Older plans are in [docs/archive](docs/archive/README.md).
+Guides: [/docs](https://the-clearing-protocol.vercel.app/docs) for users, [/developers](https://the-clearing-protocol.vercel.app/developers) for developers.
 
 </details>
 
