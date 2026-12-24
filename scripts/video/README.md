@@ -12,7 +12,7 @@ pnpm render
 
 | Path | What it is |
 | --- | --- |
-| `src/lib/timeline.ts`, `src/lib/vo-timing.json` | When each sentence is spoken. Every picture change follows from it |
+| `src/lib/timeline.ts`, `src/lib/vo-timing.json`, `src/lib/cut.json` | When each sentence is spoken. Every picture change follows from it |
 | `src/scenes/Live.tsx` | The scenes made of real recordings |
 | `src/scenes/Drawn.tsx` | The drawn scenes, the end card and the thumbnail |
 | `public/footage/` | The recorded round, its settled screen, its page on stellar.expert, and `round.json` with the time of each step and the transaction |

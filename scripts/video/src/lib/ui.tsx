@@ -22,5 +22,5 @@ export const Screen: React.FC<{ view: View; children: React.ReactNode }> = ({ vi
 export const Round: React.FC<{ from: number; rate?: number }> = ({ from, rate = 1 }) => <OffthreadVideo muted src={staticFile("footage/round.mp4")} startFrom={Math.round(from * FPS)} playbackRate={rate} style={{ width: "100%", height: "100%" }} />;
 export const Captions: React.FC<{ dark: (t: number) => boolean }> = ({ dark }) => {
   const t = useT(); const c = CUES.find((x) => t >= x.start && t < x.end); if (!c) return null;
-  return <div style={{ position: "absolute", left: 100, right: 100, bottom: 46, height: 80, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: G, fontSize: 42, fontWeight: 560, letterSpacing: "-.012em", color: dark(t) ? C.ivory : C.navy }}>{c.text}</div>;
+  return <div style={{ position: "absolute", left: 100, right: 100, bottom: 46, height: 80, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: G, fontSize: c.text.length > 82 ? 37 : 42, whiteSpace: "nowrap", fontWeight: 560, letterSpacing: "-.012em", color: dark(t) ? C.ivory : C.navy }}>{c.text}</div>;
 };

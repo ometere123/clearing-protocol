@@ -5,8 +5,9 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
-const vo = JSON.parse(readFileSync(join(here, "..", "src", "lib", "vo-timing.json"), "utf8")); const LEAD = 0.35, TEMPO = 1.035, DURATION = 90; // the same numbers as src/lib/timeline.ts
-const v = (n) => LEAD + vo.sentences[n].start / TEMPO; const ev = { duration: DURATION, ticks: [v(5), v(6), v(7), v(12) + 1.0, v(16), v(16) + 0.4, v(21) + 0.3, v(21) + 0.7, v(21) + 1.1], swells: [0.1, v(3), v(8), v(14), v(18), v(25)], chimes: [v(1) + 1.1, v(13) + 3, v(17) + 0.6, v(22) + 0.6, v(25)] };
+const lib = (f) => JSON.parse(readFileSync(join(here, "..", "src", "lib", f), "utf8")); const vo = lib("vo-timing.json"), cut = lib("cut.json"); // as in src/lib/timeline.ts
+const pause = (n) => cut.lead + cut.gap * cut.sections.filter((s) => s <= n).length; const v = (n) => pause(n) + vo.sentences[n].start;
+const ev = { duration: cut.duration, ticks: [v(5), v(6), v(7), v(12) + 1, v(14), v(15), v(16), v(18) + 1.35, v(22), v(22) + 0.4, v(29) + 0.4, v(29) + 0.9, v(29) + 1.4, v(33), v(33) + 3.4, v(34) + 0.8], swells: [0.1, v(3), v(8), v(20), v(24), v(32), v(40)], chimes: [v(1) + 1.1, v(12) + 3, v(19) + 3, v(23) + 0.6, v(29) + 2.6, v(36) + 1.4, v(40)] };
 const SR = 48000;
 let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff) * 2 - 1; };
 function render({ ticks, swells, chimes, duration }) {
@@ -31,6 +32,7 @@ function render({ ticks, swells, chimes, duration }) {
 }
 const out = join(here, "..", "public", "audio"); mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "bed.wav"), render(ev));
-// The voice, slightly faster at the same pitch, over the quiet sound; -16 LUFS, the usual level for the web.
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(out, "vo-take.mp3"), "-i", join(out, "bed.wav"), "-filter_complex", `[0:a]atempo=${TEMPO},adelay=${LEAD * 1000}:all=1,aresample=48000,aformat=channel_layouts=stereo[v];[1:a]volume=0.32[b];[v][b]amix=inputs=2:duration=longest:normalize=0,apad,atrim=0:${DURATION},loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000`, join(out, "mix.wav")]);
+// The voice, cut in the silence before each new part, over the quiet sound; -16 LUFS, the usual level for the web.
+const cuts = [0, ...cut.sections.map((n) => vo.sentences[n].start - 0.12)]; const parts = cuts.map((from, i) => `[0:a]atrim=${from}:${cuts[i + 1] ?? 9999},asetpts=PTS-STARTPTS,adelay=${Math.round((from + cut.lead + cut.gap * i) * 1000)}:all=1[p${i}]`);
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(out, "vo-take.mp3"), "-i", join(out, "bed.wav"), "-filter_complex", `${parts.join(";")};${cuts.map((_, i) => `[p${i}]`).join("")}amix=inputs=${cuts.length}:duration=longest:normalize=0,aresample=48000,aformat=channel_layouts=stereo[v];[1:a]volume=0.32[b];[v][b]amix=inputs=2:duration=longest:normalize=0,apad,atrim=0:${cut.duration},loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000`, join(out, "mix.wav")]);
 console.log("wrote public/audio/bed.wav and mix.wav");

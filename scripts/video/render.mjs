@@ -20,7 +20,7 @@ let last = -1; await renderMedia({ composition: await comp("Main"), serveUrl, co
 await renderStill({ composition: await comp("Thumbnail"), serveUrl, output: join(OUT, "thumbnail.png"), browserExecutable });
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(OUT, "film.mp4"), "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "20", "-r", "30", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", join(MEDIA, "clearing-demo.mp4")]);
 copyFileSync(join(OUT, "thumbnail.png"), join(MEDIA, "thumbnail.png"));
-const vo = JSON.parse(readFileSync(join(here, "src", "lib", "vo-timing.json"), "utf8")); const at = (t) => 0.35 + t / 1.035; // as in src/lib/timeline.ts
+const lib = (f) => JSON.parse(readFileSync(join(here, "src", "lib", f), "utf8")); const vo = lib("vo-timing.json").sentences, cut = lib("cut.json"); const at = (n, t) => cut.lead + cut.gap * cut.sections.filter((s) => s <= n).length + t; // as in src/lib/timeline.ts
 const stamp = (s) => new Date(Math.round(s * 1000)).toISOString().slice(11, 23).replace(".", ",");
-writeFileSync(join(MEDIA, "clearing-demo.srt"), vo.sentences.map((s, i) => `${i + 1}\n${stamp(at(s.start))} --> ${stamp(Math.min(at(s.end) + 0.35, vo.sentences[i + 1] ? at(vo.sentences[i + 1].start) : 90))}\n${s.text}\n`).join("\n"));
+writeFileSync(join(MEDIA, "clearing-demo.srt"), vo.map((s, i) => `${i + 1}\n${stamp(at(i, s.start))} --> ${stamp(Math.min(at(i, s.end) + 0.35, vo[i + 1] ? at(i + 1, vo[i + 1].start) : cut.duration))}\n${s.text}\n`).join("\n"));
 console.log("wrote clearing-demo.mp4, clearing-demo.srt and thumbnail.png in docs/submission/media/");

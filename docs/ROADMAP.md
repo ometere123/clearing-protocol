@@ -11,6 +11,16 @@
 | 5 | **Invitations and reminders** | A round waits for its slowest company | Needs contact details, which Clearing does not collect today |
 | 6 | **Optional escrow** | See below | See below |
 
+## More with Stellar's X-Ray
+
+Clearing already uses the main part of [X-Ray](https://stellar.org/blog/developers/announcing-stellar-x-ray-protocol-25): its contract checks a zero-knowledge proof for every private round. Three more uses would fit:
+
+1. **Show one number, and only to one reader.** A company could prove a remaining debt to an auditor, a lender or a regulator, without showing the rest of the round. X-Ray's Poseidon functions would let a contract check that the number matches the commitment on Stellar. This needs a small new contract, and no change to the ones that exist.
+2. **Link one round to the next.** Today a company enters its remaining debt again, and the chain cannot stop somebody entering the same debt twice. A contract could keep a list of open debts, still hidden, and mark each one as used. This needs a new circuit, new keys and new contracts.
+3. **More than three companies.** The cost of checking the proof on Stellar grows little with the group. The work is in the circuit: today it knows one shape, a circle of three.
+
+Hiding the two payments as well would need confidential tokens. Stellar has described them as a [prototype](https://stellar.org/blog/ecosystem/strategy-for-privacy-on-blockchain).
+
 ## Where escrow fits
 
 Clearing has no escrow today: nobody deposits, and nobody holds another company's money. The price is certainty. If a payer spends its money after it approved, the whole settlement stops. No money moves, but the group has to start again.

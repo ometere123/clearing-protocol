@@ -1,5 +1,5 @@
-// Records one private round on the live site, start to finish, in one take: the proof, a changed payment refused, the
-// settlement, and its page on Stellar's explorer. Nothing is mocked. Writes OUT_DIR/round.mp4 (30 fps, real time),
+// Records one private round on the live site, start to finish, in one take: the proof, a changed payment and a missing
+// signature refused, the settlement, and its page on Stellar's explorer. Nothing is mocked. Writes OUT_DIR/round.mp4 (30 fps, real time),
 // explorer.png and round.json (times of each step, the transaction).   OUT_DIR=... node record/private.mjs
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
@@ -19,11 +19,11 @@ const point = async (n) => { const b = page.getByRole("button", { name: n, exact
 await page.goto(SITE + "/private", { waitUntil: "networkidle" }); await page.evaluate(() => { document.documentElement.style.zoom = "1.5"; });
 t0 = Date.now(); await cdp.send("Page.startScreencast", { format: "jpeg", quality: 95, everyNthFrame: 1 });
 await press("Start with throwaway keys");
-for (const [title, button] of [["Enter the debts", "Enter the debts"], ["Accept the debts", "Accept all 3"], ["Set limits", "Set limits"]]) { await h(title).waitFor(L); await top(h(title), 200); await wait(1500); mark(title); await press(button); }
+for (const [title, button] of [["Enter the debts", "Enter the debts"], ["Accept the debts", "Accept all 3"], ["Set limits", "Set limits"]]) { await h(title).waitFor(L); await top(h(title), 200); await wait(2500); mark(title); await press(button); }
 await h("Make the proof").waitFor(L); await top(h("Make the proof"), 200); await wait(2500); await point("Make the proof"); mark("press-proof"); await press("Make the proof");
 await h("Approve the settlement").waitFor(L); mark("proved"); await top(h("Approve the settlement"), 170); await wait(4000);
 for (const n of ["A", "B", "C"]) { await point(`Approve as ${n}`); mark("approve" + n); await press(`Approve as ${n}`); await page.locator(".pr-list li", { hasText: `Party ${n}` }).getByText("Approved").waitFor(L); } mark("approved"); await wait(1200);
-await top(page.getByText("Try to cheat").first(), 330); await wait(1500); await point("Try Change a payment"); mark("try"); await press("Try Change a payment"); await page.locator("[data-attack=payment]").waitFor(L); mark("refused"); await wait(5000);
+await top(page.getByText("Try to cheat").first(), 330); await wait(1500); await point("Try Change a payment"); mark("try"); await press("Try Change a payment"); await page.locator("[data-attack=payment]").waitFor(L); mark("refused"); await wait(3500); await point("Try Leave out a signature"); mark("try2"); await press("Try Leave out a signature"); await page.locator("[data-attack=signature]").waitFor(L); mark("refused2"); await wait(4000);
 await top(page.getByRole("button", { name: "Settle on Testnet" }), 480); await wait(1200); await point("Settle on Testnet"); mark("settle"); await press("Settle on Testnet"); await h("Settled").waitFor(L); mark("settled");
 await page.evaluate(() => document.getElementById("rec-pointer")?.remove()); await page.getByText("What the public sees").first().waitFor(L); await wait(1500); await top(page.getByText("What the public sees").first(), 120); await wait(1200); mark("views"); await wait(9000); mark("end");
 await cdp.send("Page.stopScreencast"); const tx = await page.getByRole("link", { name: "See the transaction" }).getAttribute("href");
