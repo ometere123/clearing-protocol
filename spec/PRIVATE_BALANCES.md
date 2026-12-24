@@ -72,7 +72,7 @@ Every call that moves tokens compares the vault's token balance before and after
 
 1. The round is not settled, exists, has not expired, and its token is the vault's token.
 2. `public_inputs` has exactly 19 values. Each value the chain knows equals the chain: domain, record ids, debt and limits commitments, and the **current** balance commitment of each of the three accounts. The three `versions` are the current ones.
-3. Every debt is accepted. Every company has set limits and has an account.
+3. Every debt is accepted. Every company has set limits and has an account, and the key it joined the round with is the key in its account.
 4. `sealed` has exactly three messages of exactly 253 bytes.
 5. All three companies signed this call with these exact arguments.
 6. The proof is valid.
@@ -136,7 +136,7 @@ It uses the same setup file and a separate key.
 
 `sealed[i]` is encrypted to company `i`'s account key and holds six numbers: new balance, its salt, and the remaining amount and salt of its two debts. It is always 253 bytes. It is an argument of the call, so the signature covers it, and the vault stores the latest one for each account. In a deposit or withdrawal the company seals the new balance and salt to itself, in 125 bytes. The encryption binds the vault, the account and the new version, so nothing else is needed to open it.
 
-A company uses its account key for every round. **One saved file, with that key, is therefore enough to recover every later balance from the chain.**
+A company uses its account key for every round. The page seals to that key only, and refuses to join with another. **One saved file, with that key, is therefore enough to recover every later balance from the chain.** The page makes the company save that file before its first deposit. The file does not bring back the remaining debts: the next change replaces the sealed message, so the debt record from version 1 stays.
 
 Nothing on chain checks what is inside a sealed message. **So the browser must refuse to sign unless all of these hold:**
 
@@ -183,9 +183,9 @@ Every run starts from the same ledger, accounts and deposits. Collect everything
 **Run A and B:** the same secrets twice. **Run C:** different debts, limits and payers. It passes only if:
 
 1. All three trees have the same shape and sizes, and none has a token transfer.
-2. The places where C differs from A are the same places where B differs from A. All of them are commitments, proof points, sealed messages or ids. Everything else is equal, so it cannot depend on a secret.
-3. Between A and B, **every** commitment and sealed message differs, although the secrets are equal. A fixed or repeated salt fails here.
-4. No commitment opens with salt 0, an older salt or any public value, for any amount used in the test.
+2. The places where C differs from A are the same places where B differs from A. All of them are commitments, proof points, sealed messages, ids, or parts of a signature (nonce, expiry, signature). Everything else is equal, so it cannot depend on a secret.
+3. Between A and B, **every** commitment made during the run differs, although the secrets are equal, and so does **every 32-byte piece** of every sealed message. A fixed or repeated salt fails here. The first deposits are left out: they are public and equal on purpose.
+4. No commitment made during the run opens with salt 0, an older salt, any public value or any piece of a sealed message, for any amount used in the test.
 
 **Tests of the test.** These broken versions must each fail it: a constant salt, unencrypted numbers in a sealed message, and a payment in the event. Version 1 must fail too, and the test must name its payments.
 
@@ -198,12 +198,13 @@ Resource use is reported, not compared exactly: the verifier compares public byt
 - **A wallet shows less.** In version 1 the wallet listed the payment that it signed. In version 2 it shows only hashes, so the company relies on the page to check them.
 - **The token's issuer keeps its powers.** If an issuer can freeze or claw back tokens, it can do that to the vault too.
 - **One more step** for each company the first time: the deposit.
+- **One key opens a company's whole history.** If its account key leaks, every sealed balance and debt of that company can be read, past and future. It cannot be used to move money. There is no way to change it yet.
 - A company can block a round again and again by changing its balance. Nobody loses money.
 - Balances have a ceiling of 2^30 − 1 whole tokens. A round that would pass it cannot be proved.
 
 ## What the review changed
 
-A reviewer who had not seen the design attacked the first draft. They found no way to steal or create tokens, if the proving keys are honest. They did find these, all fixed above:
+A reviewer that had not seen the design attacked the first draft, then checked the fixes. Its verdict: safe to code. That is a review of this page, not of any code, and not an audit. It found no way to steal or create tokens, if the proving keys are honest. It did find these, all fixed above:
 
 | Finding | Fix |
 | --- | --- |
@@ -212,5 +213,6 @@ A reviewer who had not seen the design attacked the first draft. They found no w
 | When two companies withdraw everything, the third is exposed | Listed as a leak, and part of the warning |
 | The privacy test excused differences where a leak could hide | Equal secrets twice, opening attempts, and broken versions that must fail |
 | The browser's checks were incomplete | Nine checks |
+| On the second look: a round could use another key than the account, and the privacy test refused the correct design | One key, checked by the vault; the test looks only at what the run creates |
 
 For the build: `open_account` uses Poseidon with 5 inputs, so it needs its own constants (width 6, 60 partial rounds), tested against circomlib. `debt-statement` must read the new shapes of `config()` and the settlement. Both new verification keys must have gamma ≠ delta.
