@@ -83,3 +83,7 @@ Against `https://the-clearing-protocol.vercel.app`: sign in with Varial; `/app` 
 
 ## 5. Last
 Revoke the temporary Cloudflare token. Authorize (or not) the DoraHacks submission.
+
+## The debt statement contract, 24 December 2026
+
+`scripts/deploy-debt-statement.mts` put it on Testnet beside the four private contracts and changed none of them. The site reads its address from `apps/web/features/private-round/deployment.json`. No other contract and no API route uses it, so to undo it, release the site at `1628cb7` again: the page and its links disappear, and rounds work as before.
