@@ -35,6 +35,13 @@ const owed = SAME ? ["75", "500", "45"] : ["100", "80", "60"]; const names = ["A
   // Nothing that opens a commitment may leave the page.
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(`clearing.private-round.${localStorage.getItem("clearing.private-round.last")}`)));
   const secrets = [record.remaining[0].salt, record.remaining[1].salt, saved.coordinator.secret, ...Object.values(saved.parties).flatMap((p) => [p.encryptionSecret, p.signingSecret])]; check(!sent.some((r) => secrets.some((s) => r.includes(s))), "no key or salt appears in any request");
+  // One debt, shown to somebody who has nothing but its link: the contract confirms it and refuses another amount.
+  const href = await page.getByRole("link", { name: "Open the link for A owes B" }).getAttribute("href", LONG); const auditor = await (await browser.newContext({ viewport: { width: W, height: 900 } })).newPage(); const asked = []; auditor.on("request", (r) => asked.push(r));
+  await auditor.goto(`${BASE}${href}`); await title(auditor, "Confirmed by Stellar"); const told = await auditor.locator("main").innerText(); const left = SAME ? "10" : "20";
+  check(new RegExp(`still owed\\s*${left}\\b`, "i").test(told) && !totals.concat(owed).filter((x) => x.length > 2).some((x) => new RegExp(`(^|\\s)${x}(\\s|$)`).test(told)), `an auditor sees that ${left} is still owed, and no other number of the round`);
+  await auditor.getByRole("button", { name: "Try a wrong amount" }).click(LONG); await auditor.locator("[data-wrong=false]").waitFor(LONG); check(true, "the live contract refuses another amount");
+  const secret = href.split(".").pop(); check(!asked.some((r) => r.url().includes(secret) || (new URL(r.url()).origin === new URL(BASE).origin && (r.postData() || "").includes(secret))), "the website's server never receives the link's secret number");
+  await auditor.screenshot({ path: `${out}/${tag}-8-one-debt.png`, fullPage: true }); await noSidewaysScroll(auditor, "one debt"); await axe(auditor, "one debt");
   // A stranger with the link sees only the public side.
   const stranger = await (await browser.newContext()).newPage(); await stranger.goto(page.url()); await title(stranger, "Settled"); const seen = await stranger.locator("[aria-labelledby=pr-known]").innerText(); check(seen.includes("holds no keys") && !totals.some((t) => seen.includes(t)), "someone else with the link sees only the public side");
   check(errors.length === 0, `no page errors ${errors.join(" | ")}`);

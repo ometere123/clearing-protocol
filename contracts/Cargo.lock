@@ -322,6 +322,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "clearing-debt-statement"
+version = "0.1.0"
+dependencies = [
+ "clearing-confidential-groth16-verifier",
+ "clearing-confidential-proof-gate",
+ "clearing-confidential-round",
+ "clearing-test-token",
+ "serde_json",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "clearing-test-token"
 version = "0.1.0"
 dependencies = [

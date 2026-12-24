@@ -1,4 +1,4 @@
-# The four private-round contracts on Testnet were built with this version, so their WASM hashes only match with it.
+# The private-round contracts on Testnet were built with this version, so their WASM hashes only match with it.
 # Run cargo from inside contracts/ to use it. contracts/clearing and contracts/smart-account are built from the repository root (1.97.0).
 [toolchain]
 channel = "1.100.1"

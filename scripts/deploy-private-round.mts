@@ -1,5 +1,6 @@
 // Deploys verifier, inventory, gate and test token to Testnet from a throwaway
 // key, then records ids and hashes. The deployer keeps no power over them.
+// Run scripts/deploy-debt-statement.mts afterwards: that contract belongs to one gate.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { Address, Keypair } from "@stellar/stellar-sdk";

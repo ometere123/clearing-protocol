@@ -1,4 +1,4 @@
-// How long Stellar Testnet keeps the four private contracts before it archives them.
+// How long Stellar Testnet keeps the five private contracts before it archives them.
 //   pnpm exec tsx scripts/private-contracts-lifetime.mts            read only; exits 1 below 14 days
 //   pnpm exec tsx scripts/private-contracts-lifetime.mts --extend   a throwaway account prepays storage to 60 days. Code and state stay the same.
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { Contract, Keypair, Operation, SorobanDataBuilder, TransactionBuilder, r
 
 const DAY = 17_280, WANT = 60 * DAY; const net = "Test SDF Network ; September 2015"; const server = new rpc.Server("https://soroban-testnet.stellar.org");
 const d = JSON.parse(readFileSync(new URL("../deployments/private-round-testnet.json", import.meta.url), "utf8"));
-const keys = ["verifier", "inventory", "gate", "test_token"].flatMap((name) => [
+const keys = ["verifier", "inventory", "gate", "test_token", "statement"].flatMap((name) => [
   { what: `${name} instance`, key: new Contract(d[name].contract_id).getFootprint() },
   { what: `${name} code`, key: xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(d[name].wasm_sha256, "hex") })) },
 ]);

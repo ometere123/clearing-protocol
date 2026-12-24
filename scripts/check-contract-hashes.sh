@@ -27,7 +27,7 @@ if [ "$WHICH" != private ]; then
   compare "clearing (website download)" "$site" "$built"
 fi
 if [ "$WHICH" != standard ]; then
-  PAIRS="verifier:clearing_confidential_groth16_verifier inventory:clearing_confidential_round gate:clearing_confidential_proof_gate test_token:clearing_test_token"
+  PAIRS="verifier:clearing_confidential_groth16_verifier inventory:clearing_confidential_round gate:clearing_confidential_proof_gate test_token:clearing_test_token statement:clearing_debt_statement"
   for pair in $PAIRS; do rm -f "$OUT/${pair##*:}.wasm"; done
   (cd contracts && { rustc --version | grep -q '^rustc 1\.100\.1 ' || { echo "Private needs Rust 1.100.1, got $(rustc --version)"; exit 1; }; } && stellar contract build)
   for pair in $PAIRS; do

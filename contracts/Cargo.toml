@@ -1,5 +1,5 @@
 [workspace]
-members = ["groth16-verifier", "confidential-round", "confidential-proof-gate", "test-token"]
+members = ["groth16-verifier", "confidential-round", "confidential-proof-gate", "test-token", "debt-statement"]
 # Standard-mode contracts belong to the root workspace and its Rust version.
 exclude = ["clearing", "smart-account"]
 resolver = "2"

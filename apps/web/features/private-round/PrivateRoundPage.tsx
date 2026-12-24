@@ -6,6 +6,7 @@ import { DEMO } from "./lib/fixture.ts";
 import { MONEY } from "@/lib/problem";
 import { EXPLORER, Outcome, PARTIES, Payments, debtName, short } from "./Outcome.tsx";
 import { DEFAULT_ROUND_LEDGERS, PARTY_NAMES, creditorOf, residualFile, type RoundError } from "./lib/round.ts";
+import { shownDebt, statementPath } from "./lib/statement.ts";
 import { lastRound, type SavedPolicy } from "./lib/store.ts";
 import { STEPS, deployment, useRound, type Attack, type RoundApi } from "./useRound.ts";
 import "./private-round.css";
@@ -274,6 +275,16 @@ function Attacks({ api, kinds }: P & { kinds: Attack[] }) {
     </div>
   );
 }
+/** For an auditor or a lender. The link opens one remaining debt and nothing else. */
+function ShowOneDebt({ api, mine }: P & { mine: number[] }) {
+  const own = mine.flatMap((i) => api.known.reviews[i]!.own); const debts = PARTIES.flatMap((slot) => own.find((o) => o.slot === slot) ?? []);
+  return (
+    <section className="pr-attacks stack" aria-labelledby="pr-show"><h3 id="pr-show">Show one debt to someone else</h3>
+      <p>Send an auditor or a lender a private link to one debt. A contract on Stellar confirms the amount. The rest of the round stays hidden. Anyone who has the link can read that amount.</p>
+      <ul className="pr-list">{debts.map((o) => { const path = statementPath(shownDebt(api.view!, o)); return <li key={o.slot}><span>{debtName(o.slot)}: {String(o.remaining.amount)} left</span><span className="row"><Copy text={`${location.origin}${path}`}>Copy link</Copy><a className="btn" href={path} target="_blank" rel="noreferrer">Open<span className="sr-only"> the link for {debtName(o.slot)}</span></a></span></li>; })}</ul>
+    </section>
+  );
+}
 function Settled({ api }: P) {
   const v = api.view!; const done = v.settlement!; const s = api.saved!; const mine = PARTIES.filter((i) => api.known.reviews[i]);
   const save = (i: number) => { const url = URL.createObjectURL(new Blob([JSON.stringify(residualFile(v, i, api.known.reviews[i]!.own, deployment), null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `clearing-remaining-${PARTY_NAMES[i]}-${v.roundId.slice(0, 8)}.json`; a.click(); URL.revokeObjectURL(url); };
@@ -284,6 +295,7 @@ function Settled({ api }: P) {
       <Outcome v={v} own={mine.flatMap((i) => api.known.reviews[i]!.own)} totals={api.known.totals} publicNote="Read from the chain just now." knownNote={<>Decrypted in this browser{s.mode === "judge" ? ", which holds all three parties' keys" : ""}.</>} />
       {mine.length > 0 && <div className="pr-note warn stack"><p><b>Keep your private record.</b> It holds what is still owed and the salt that proves it. If you lose it, the private record is gone. The chain cannot restore it.</p>
         <div className="row">{mine.map((i) => <button key={i} className="btn" onClick={() => save(i)}>Download {PARTY_NAMES[i]}'s record</button>)}</div></div>}
+      {mine.length > 0 && <ShowOneDebt api={api} mine={mine} />}
       {mine.length > 0 ? s.remaining && <NextRound api={api} left={s.remaining.amounts} /> : api.isCoordinator && <NextRound api={api} />}
       {s.mode === "judge" && s.proposal && <Attacks api={api} kinds={["replay"]} />}
     </div>

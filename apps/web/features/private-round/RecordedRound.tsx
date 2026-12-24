@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { EXPLORER, Outcome, short } from "./Outcome.tsx";
 import { isSettledRecord } from "./lib/round.ts";
 import { recorded } from "./lib/recorded.ts";
+import { shownDebt, statementPath } from "./lib/statement.ts";
 import "./private-round.css";
 
 /** A settled round shown from a file, for when Testnet cannot run a new one. It has no keys, signs nothing and sends nothing. */
@@ -22,7 +23,7 @@ export function RecordedRound() {
         <p>The proof was checked and the payments moved in one transaction. <a href={`${EXPLORER}/tx/${transaction}`} target="_blank" rel="noreferrer">See the transaction</a></p>
         <Outcome v={view} own={own} totals={totals} publicNote="Copied from the chain when the round settled." knownNote="Seen from the coordinator's side. The example amounts are public. They were hidden from the chain. Only the coordinator and the parties could read them." />
         <p role="status" data-same={same ?? undefined}>{same === null ? "Checking the amounts…" : same ? "Checked in your browser: the open amounts match the commitments in this recording. Compare the commitments with the transaction to check the recording itself." : "The amounts do not match the commitments. Do not trust this recording."}</p>
-        <div className="row"><Link className="btn btn-primary" href="/private">Run a live round</Link><span className="label">Round <code>{short(view.roundId)}</code></span></div>
+        <div className="row"><Link className="btn btn-primary" href="/private">Run a live round</Link><a className="btn" href={statementPath(shownDebt(view, own[0]!))}>Show one debt to an auditor</a><span className="label">Round <code>{short(view.roundId)}</code></span></div>
       </section>
     </div>
   );

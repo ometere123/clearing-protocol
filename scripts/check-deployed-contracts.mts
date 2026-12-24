@@ -7,7 +7,7 @@ import { whileBusy } from "../apps/web/features/private-round/lib/chain.ts";
 const record = (name: string) => JSON.parse(readFileSync(new URL(`../deployments/${name}.json`, import.meta.url), "utf8"));
 const usdc = record("testnet-usdc"), clrusd = record("testnet"), priv = record("private-round-testnet");
 const contracts: [string, string, string][] = [["clearing (Circle USDC)", usdc.contract_id, usdc.wasm_sha256], ["clearing (CLRUSD)", clrusd.contract_id, clrusd.wasm_sha256],
-  ...["verifier", "inventory", "gate", "test_token"].map((n): [string, string, string] => [n, priv[n].contract_id, priv[n].wasm_sha256])];
+  ...["verifier", "inventory", "gate", "test_token", "statement"].map((n): [string, string, string] => [n, priv[n].contract_id, priv[n].wasm_sha256])];
 const server = new rpc.Server("https://soroban-testnet.stellar.org");
 async function onChain(id: string): Promise<string> {
   const { entries } = await whileBusy(() => server.getLedgerEntries(new Contract(id).getFootprint()));

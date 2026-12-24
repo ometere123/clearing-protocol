@@ -118,7 +118,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: contracts }
       - run: cargo fmt --all -- --check
-      - name: Round, settlement, verifier and test token (every attack)
+      - name: Round, settlement, verifier, debt statement and test token (every attack)
         run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
@@ -132,6 +132,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: The committed keys and hashes belong to this circuit
         run: pnpm circuit:check
+      - name: The debt statement contract and the browser use the same Poseidon constants
+        run: node scripts/poseidon-constants.cjs --check
       - name: Circuit accepts right plans and refuses wrong ones
         run: pnpm circuit:test
 

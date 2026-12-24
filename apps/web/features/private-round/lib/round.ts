@@ -12,7 +12,7 @@ export const creditorOf = (slot: number) => (slot + 1) % 3;
 export const DEFAULT_ROUND_LEDGERS = 17_280; // about a day
 const SETTLE = "settle_private";
 
-export interface Deployment { inventory: string; gate: string; verifier: string; testToken: string; testTokenSymbol: string; provingKeySha256: string; witnessWasmSha256: string }
+export interface Deployment { inventory: string; gate: string; verifier: string; statement: string; testToken: string; testTokenSymbol: string; provingKeySha256: string; witnessWasmSha256: string }
 export type DebtState = "empty" | "proposed" | "accepted" | "rejected";
 export interface DebtView { state: DebtState; version: number; recordId: bigint; commitment: bigint; toCreditor?: Uint8Array; toCoordinator?: Uint8Array }
 export interface PartyView { address: string; encryptionKey?: Uint8Array; policy?: bigint; toCoordinator?: Uint8Array }
