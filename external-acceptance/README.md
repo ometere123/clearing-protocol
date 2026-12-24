@@ -8,4 +8,4 @@ npm install && npm test
 
 When using Node 22.21 or newer behind an environment-configured HTTPS proxy, run `NODE_USE_ENV_PROXY=1 npm test` so Node's built-in `fetch` uses that proxy. Direct-network environments can use the command above unchanged.
 
-Passes against the published `testnet` packages (2026-12-14). See `docs/archive/EXTERNAL_ACCEPTANCE.md` for the tarball rehearsal that was run before publication and what it does not prove.
+Passes against the published `testnet` packages (2026-12-14). See [the acceptance log](https://github.com/ometere123/clearing-protocol/blob/3fd2a7746c87a9551add89d90ced9a67a18b8845/docs/archive/EXTERNAL_ACCEPTANCE.md) for the tarball rehearsal that was run before publication and what it does not prove.

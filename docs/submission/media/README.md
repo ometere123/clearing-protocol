@@ -8,7 +8,6 @@
 | `clearing-demo.srt` | The captions as a file |
 | `thumbnail.png` | The picture for the video page |
 | `VO_SCRIPT.md` | The words, exactly as spoken |
-| `evidence/`, `footage/` | Older recordings and a proof bundle, kept as evidence. The film does not use them, and some show the old site |
 
 The script, scene by scene: [docs/DEMO_SCRIPT.md](../../DEMO_SCRIPT.md). How to render it: [scripts/video](../../../scripts/video/README.md).
 
