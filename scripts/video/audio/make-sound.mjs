@@ -33,6 +33,11 @@ function render({ ticks, swells, chimes, duration }) {
 const out = join(here, "..", "public", "audio"); mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "bed.wav"), render(ev));
 // The voice, cut in the silence before each new part, over the quiet sound; -16 LUFS, the usual level for the web.
-const cuts = [0, ...cut.sections.map((n) => vo.sentences[n].start - 0.12)]; const parts = cuts.map((from, i) => `[0:a]atrim=${from}:${cuts[i + 1] ?? 9999},asetpts=PTS-STARTPTS,adelay=${Math.round((from + cut.lead + cut.gap * i) * 1000)}:all=1[p${i}]`);
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(out, "vo-take.mp3"), "-i", join(out, "bed.wav"), "-filter_complex", `${parts.join(";")};${cuts.map((_, i) => `[p${i}]`).join("")}amix=inputs=${cuts.length}:duration=longest:normalize=0,aresample=48000,aformat=channel_layouts=stereo[v];[1:a]volume=0.32[b];[v][b]amix=inputs=2:duration=longest:normalize=0,apad,atrim=0:${cut.duration},loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000`, join(out, "mix.wav")]);
-console.log("wrote public/audio/bed.wav and mix.wav");
+const cuts = [0, ...cut.sections.map((n) => vo.sentences[n].start - 0.12)]; const last = cuts.length - 1;
+const parts = cuts.map((from, i) => `[c${i}]atrim=start=${from}${i < last ? `:end=${cuts[i + 1]}` : ""},asetpts=PTS-STARTPTS${i < last ? `,apad=pad_dur=${cut.gap}` : ""}[p${i}]`);
+const all = (x) => cuts.map((_, i) => `[${x}${i}]`).join("");
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(out, "vo-take.mp3"), "-i", join(out, "bed.wav"), "-filter_complex", `[0:a]asplit=${cuts.length}${all("c")};${parts.join(";")};${all("p")}concat=n=${cuts.length}:v=0:a=1,adelay=${cut.lead * 1000}:all=1,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${cut.duration}[v];[1:a]volume=0.32[b];[v][b]amix=inputs=2:duration=first:normalize=0,atrim=0:${cut.duration},loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000`, join(out, "mix.wav")]);
+// Every sentence must be heard at the time that the pictures and the captions use.
+const wav = readFileSync(join(out, "mix.wav")); const data = wav.indexOf("data") + 8;
+vo.sentences.forEach((s, n) => { const from = Math.round(v(n) * SR), to = Math.round((v(n) + s.end - s.start) * SR); let sum = 0; for (let k = from; k < to; k++) sum += (wav.readInt16LE(data + k * 4) / 32768) ** 2; const db = 10 * Math.log10(sum / (to - from)); if (!(db > -28)) throw new Error(`Sentence ${n} is too quiet (${db.toFixed(1)} dB): ${s.text}`); });
+console.log("wrote public/audio/bed.wav and mix.wav; every sentence is there");
