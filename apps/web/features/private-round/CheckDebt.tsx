@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import deployment from "./deployment.json" with { type: "json" };
 import { EXPLORER, short } from "./Outcome.tsx";
 import { Chain } from "./lib/chain.ts";
@@ -16,12 +16,14 @@ export function CheckDebt() {
   const chain = useMemo(() => new Chain(), []);
   const [shown, setShown] = useState<Shown | null>(null); const [text, setText] = useState(""); const [bad, setBad] = useState(false);
   const [answer, setAnswer] = useState<Answer | null>(null); const [wrong, setWrong] = useState<Answer | null>(null); const [busy, setBusy] = useState(false);
+  const current = useRef(0); // an answer counts only for the link that is open now
+  const close = useCallback((broken: boolean) => { current.current++; setShown(null); setAnswer(null); setWrong(null); setBad(broken); }, []);
   const ask = useCallback(async (s: Shown): Promise<Answer> => { setBusy(true); try { return await askStellar(chain, deployment.statement, s); } catch { return { ok: null, why: "Stellar Testnet did not answer. Wait a minute and try again." }; } finally { setBusy(false); } }, [chain]);
-  const open = useCallback(async (s: Shown) => { setShown(s); setBad(false); setAnswer(null); setWrong(null); setAnswer(await ask(s)); }, [ask]);
+  const open = useCallback(async (s: Shown) => { close(false); const mine = current.current; setShown(s); const found = await ask(s); if (current.current === mine) setAnswer(found); }, [ask, close]);
   useEffect(() => {
-    const read = () => { if (location.hash.length < 2) return; const s = readStatementLink(location.hash); if (s) void open(s); else setBad(true); };
+    const read = () => { if (location.hash.length < 2) return; const s = readStatementLink(location.hash); if (s) void open(s); else close(true); };
     read(); addEventListener("hashchange", read); return () => removeEventListener("hashchange", read);
-  }, [open]);
+  }, [open, close]);
   const other = shown && { ...shown, amount: shown.amount + (shown.amount < 1_000_000 ? 1 : -1) };
   return (
     <div className="wrap pr">
@@ -50,8 +52,8 @@ export function CheckDebt() {
             {answer && !answer.ok && <div className="pr-note err"><b>{answer.why}</b>{answer.ok === false && " Do not rely on this link."}</div>}
           </div>
           {answer?.ok && other && <div className="pr-attacks stack"><h3>Try a wrong amount</h3>
-            <ul className="pr-list"><li><span>Say that {other.amount.toLocaleString("en-US")} is still owed{wrong && <small data-wrong={String(wrong.ok)}>{wrong.ok === false ? `Refused: ${wrong.why}` : wrong.ok ? "Accepted. Please report this on GitHub." : wrong.why}</small>}</span><button type="button" className="btn" disabled={busy} onClick={async () => setWrong(await ask(other))}>Try<span className="sr-only"> a wrong amount</span></button></li></ul></div>}
-          <div className="row">{answer?.ok === null && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void open(shown)}>Ask again</button>}<button type="button" className="btn" onClick={() => { history.replaceState(null, "", location.pathname); setShown(null); setText(""); }}>Check another link</button></div>
+            <ul className="pr-list"><li><span>Say that {other.amount.toLocaleString("en-US")} is still owed{wrong && <small data-wrong={String(wrong.ok)}>{wrong.ok === false ? `Refused: ${wrong.why}` : wrong.ok ? "Accepted. Please report this on GitHub." : wrong.why}</small>}</span><button type="button" className="btn" disabled={busy} onClick={async () => { const mine = current.current; const found = await ask(other); if (current.current === mine) setWrong(found); }}>Try<span className="sr-only"> a wrong amount</span></button></li></ul></div>}
+          <div className="row">{answer?.ok === null && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void open(shown)}>Ask again</button>}<button type="button" className="btn" onClick={() => { history.replaceState(null, "", location.pathname); close(false); setText(""); }}>Check another link</button></div>
         </>}
       </section>
       <details className="pr-promise"><summary>How this works, and who can see the amount</summary><ul>

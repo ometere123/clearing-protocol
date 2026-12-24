@@ -60,7 +60,14 @@ flowchart LR
 
 **Why Stellar.** One transaction carries every company's signature, so nobody has to pay first and nobody holds the others' money.
 
-**Built on Stellar's 2026 privacy tools.** Protocol 25, called [X-Ray](https://stellar.org/blog/developers/announcing-stellar-x-ray-protocol-25), and Protocol 26 added BN254 functions that let a contract check a zero-knowledge proof. Clearing's contract uses them for every private round: X-Ray's addition and pairing check, and Protocol 26's multi-scalar multiplication. X-Ray also added Poseidon functions; Clearing uses Poseidon inside the proof, not in a contract.
+**Show one debt, and nothing else.** After a round, a company can send an auditor or a lender a private link to one remaining debt. A contract on Stellar confirms the amount, and the rest of the round stays hidden. [Open an example](https://the-clearing-protocol.vercel.app/private/recorded): press *Show one debt to an auditor*, then *Try* a wrong amount.
+
+**Built on Stellar's 2026 privacy tools.** Clearing's contracts use both parts of Protocol 25, called [X-Ray](https://stellar.org/blog/developers/announcing-stellar-x-ray-protocol-25):
+
+| X-Ray gave Stellar | Clearing uses it to |
+| --- | --- |
+| Functions that check a zero-knowledge proof (BN254) | Settle every private round, with the faster multiplication from Protocol 26: [`groth16-verifier`](contracts/groth16-verifier/src/lib.rs) |
+| Poseidon, a fingerprint function made for such proofs | Confirm one remaining debt: [`debt-statement`](contracts/debt-statement/src/lib.rs) |
 
 The round in the picture:
 
@@ -159,6 +166,7 @@ It must print `EXECUTION_VERIFIED`. The published npm version (`0.1.0-testnet.2`
 | Private, rounds | `CB6T6X55FA6S7XX3HYVJLQ62UOSGCUKXBSAK77KSBM66773HFGSR56X5` |
 | Private, settlement | `CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT` |
 | Private, proof checker | `CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D` |
+| Private, shows one debt | `CBGC6RZQM5KIZHABOOVM3BJR37WMLM3VYERMMI4YJOLLN4IPYXJFQFLX` |
 
 ## Limits
 
@@ -188,7 +196,7 @@ All of them: [LIMITS.md](LIMITS.md).
 
 | Folder | What is in it |
 | --- | --- |
-| `contracts/` | Stellar contracts: `confidential-*` and `groth16-verifier` (Private), `clearing` (Standard) |
+| `contracts/` | Stellar contracts: `confidential-*`, `groth16-verifier` and `debt-statement` (Private), `clearing` (Standard) |
 | `crates/` | The optimizer in Rust, and a slow brute-force one that checks it |
 | `circuits/` | The private proof |
 | `packages/` | Checker, SDK, command line tool, baselines |

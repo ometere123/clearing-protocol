@@ -40,6 +40,12 @@ In a circle of three, the payments show the differences between the cleared amou
 
 After settling, each party can download its remaining amount and salt. The chain stores only commitments to them. If you lose the file, nobody can restore it.
 
+## Show one debt to someone else
+
+After settling, press **Copy link** beside a debt and send the link to an auditor or a lender. The page they open asks a contract on Stellar, which confirms who owes whom and how much was left when the round settled. They need no wallet. Your other debts and your limits stay hidden.
+
+Treat the link as a secret: anyone who has it can read that one amount, and you cannot take it back. The Testnet server that answers the check also sees the amount. Payments made after the round do not show.
+
 ## Start the next round with what is left
 
 After settling, **Start the next round** fills in the remaining debts from your saved record. Debts that reached zero are left out. Each creditor must accept its debt again.

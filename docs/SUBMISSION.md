@@ -4,7 +4,7 @@
 **One line:** Three companies settle their debts. Stellar verifies it was the best possible deal, without seeing what they owed.
 **Live:** https://the-clearing-protocol.vercel.app
 **Code:** https://github.com/ometere123/clearing-protocol
-**Contracts (Testnet):** Private `CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT` (settlement), `CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D` (proof checker). Standard `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
+**Contracts (Testnet):** Private `CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT` (settlement), `CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D` (proof checker), `CBGC6RZQM5KIZHABOOVM3BJR37WMLM3VYERMMI4YJOLLN4IPYXJFQFLX` (shows one debt). Standard `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
 
 ## The problem
 
@@ -27,7 +27,9 @@ In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. 
 
 ## What is different
 
-The contract verifies a proof that the hidden plan clears the most debt possible within each company's limits. We have not seen this in another Stellar project. It uses Stellar's BN254 functions from Protocol 25 "X-Ray" and Protocol 26. Poseidon is used inside the circuit only.
+The contract verifies a proof that the hidden plan clears the most debt possible within each company's limits. We have not seen this in another Stellar project.
+
+**It uses both parts of Stellar's X-Ray upgrade (Protocol 25).** The BN254 functions check the proof that settles every private round, with the faster multiplication from Protocol 26. The Poseidon function confirms one remaining debt: a company sends an auditor a private link, a contract on Stellar confirms the amount, and the rest of the round stays hidden.
 
 Clearing is not the first netting project on Stellar, and others are ahead in places: one has settled 20 businesses on Testnet, some have passkeys, and there is published research on private netting of many companies. The full comparison is in `docs/COMPARISON.md`.
 

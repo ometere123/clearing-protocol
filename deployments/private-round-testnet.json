@@ -30,5 +30,13 @@
     "upload_tx": "b0aad67aae0bb1aa362cba93b045c5864276c1d7b5da8eddeef1ae293f8e3e02",
     "create_tx": "c9861a23f518eb48f520e8a2bb3fd4af504821b4935714c7505c8b614338f8dc",
     "symbol": "CLRTEST"
+  },
+  "statement": {
+    "contract_id": "CBGC6RZQM5KIZHABOOVM3BJR37WMLM3VYERMMI4YJOLLN4IPYXJFQFLX",
+    "wasm_sha256": "bb1067d2038d5ad0f9c64cdb97401c15ce5734911e2cdcdd74e6d76d9a5def7c",
+    "wasm_bytes": 22959,
+    "deployed_at": "2026-12-24T12:28:55.651Z",
+    "upload_tx": "1214000ab48213ede413f25ab113c5eb65cd85cc352ac8e728b245af7de9f9d0",
+    "create_tx": "71fee9ad3c8e7592ed1e9c7adaed12b41307cacedd4e22469e658ee8e9af45e5"
   }
 }

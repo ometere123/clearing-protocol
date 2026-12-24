@@ -21,6 +21,8 @@ Open a private security advisory on the GitHub repository (Security → Report a
 |---|---|---|
 | Bad proof, changed payment, replay, missing signature, expired round, wrong contract or network | The settlement contract verifies the proof, takes the payments only from the proven numbers, needs all three signatures and settles a round once | Ten attacks, each on Testnet and in `contracts/confidential-proof-gate/src/test.rs` |
 | Somebody reads the amounts | Only commitments, encrypted openings and the payments leave the browser | `apps/web/qa/private-round-*.cjs` |
+| A false statement about a remaining debt | The `debt-statement` contract reads the round and the commitment from the chain and hashes again with Poseidon. It refuses numbers outside the field, so two secret numbers cannot open one commitment | `contracts/debt-statement/src/test.rs` |
+| A leaked link to one debt | It opens that one amount only. The secret part comes after `#`, so browsers do not send it to the website. The Testnet server that answers sees it | `apps/web/qa/private-round-judge.cjs` |
 | A replaced proving key | The page compares its SHA-256 and refuses to prove | `private-round-errors.cjs` |
 
 Every attack and what is untested: [EVIDENCE.md](EVIDENCE.md).

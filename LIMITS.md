@@ -1,6 +1,6 @@
 # Limits
 
-What Clearing cannot do, what we have not tested, and what we got wrong. As of 23 December 2026.
+What Clearing cannot do, what we have not tested, and what we got wrong. As of 24 December 2026.
 
 ## Do not use it with real money
 
@@ -34,6 +34,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - The payments are public. In a circle of three they also show the differences between the cleared amounts.
 - **The encrypted amounts and limits are stored on the public ledger.** Anyone who later gets a recipient's key can read them.
 - The demo uses a test token, `CLRTEST`. One round was settled in Circle's Testnet USDC by a script with test keys, not with wallet extensions.
+- **A link that shows one debt is a secret.** Anyone who has it can read that amount, and it cannot be taken back. The Testnet server that answers the check also sees the amount. The answer is what was left when the round settled, not what was paid later.
 - **Whole tokens only.** Each debt is a whole number from 1 to 1,000,000. No cents.
 - **Each company declares its own balance and reserve.** The proof uses those numbers, but the contract does not compare them with the live balance. If a company that pays holds too little, the whole settlement reverts and no money moves.
 - **It takes many confirmations.** Each company confirms five things, so a round takes 15.
