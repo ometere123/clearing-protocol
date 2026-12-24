@@ -118,9 +118,12 @@ The event opened on 14 December 2026 at 16:00 UTC. The last commit before it is 
 You need Git, Node 22 and pnpm 10 (`npm install -g pnpm@10.28.0`). We ran these steps on Linux only.
 
 ```bash
-git clone https://github.com/ometere123/clearing-protocol && cd clearing-protocol
+git clone --filter=blob:none https://github.com/ometere123/clearing-protocol
+cd clearing-protocol
 pnpm install && pnpm demo
 ```
+
+`--filter=blob:none` keeps every commit but skips old versions of files. The folder is then about 66 MB, before `pnpm install`. Without it, the folder is about 417 MB, because the history still holds old recordings.
 
 The site opens on http://localhost:3000. Stop it with Ctrl+C.
 
