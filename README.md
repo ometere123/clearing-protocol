@@ -178,7 +178,15 @@ It must print `EXECUTION_VERIFIED`. The published npm version (`0.1.0-testnet.2`
 
 All of them: [LIMITS.md](LIMITS.md).
 
-**Next, not built:** fewer confirmations, passkeys, more wallets, accounting files, and an optional escrow. Why, and in what order: [docs/ROADMAP.md](docs/ROADMAP.md).
+## What comes next
+
+Nothing here is built.
+
+**Who should be the coordinator?** Today it is whoever opens the round. They see the amounts, but they cannot move money without all three approvals. If it is one of the three, it also sees a debt that is not its own, and the others' limits. So in real use it should be someone neutral whom the companies already trust with these numbers: a group's head office, an accountant, or a network operator.
+
+**Later, nobody.** With **multi-party computation (MPC)**, the companies' computers would find the plan and make the proof together, without showing each other their numbers. No one would see everything. It is slower and harder to build, and it needs its own security review, so we did not rush it into this version.
+
+**Also planned:** fewer confirmations, passkeys, more wallets, accounting files, and an optional escrow. The reasons, the order and three worked examples: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 <details><summary><b>Documents and folders</b></summary>
 
@@ -189,7 +197,7 @@ All of them: [LIMITS.md](LIMITS.md).
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/SCALE.md](docs/SCALE.md) | Against simpler methods; measured sizes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md) | How it is built; how it is deployed |
 | [docs/MARKET.md](docs/MARKET.md), [docs/COMPARISON.md](docs/COMPARISON.md) | Who it is for; how it compares with other ways to settle |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Future plans, and where escrow fits |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Future plans: the coordinator, MPC, and where escrow fits |
 | [docs/PILOT.md](docs/PILOT.md) | The plan for the first test with people |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/SUBMISSION.md](docs/SUBMISSION.md) | The film and the submission text |
 | [Certificate format](docs/spec/CERTIFICATE_FORMAT.md), [private round](spec/INTERFACE.md) | For developers |
