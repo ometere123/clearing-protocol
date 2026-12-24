@@ -58,7 +58,9 @@ flowchart LR
 2. **Prove.** The coordinator, the browser that opened the round, sees the amounts, finds the best plan and makes a Groth16 proof.
 3. **Settle.** All three sign. The contract verifies the proof, works out the payments **from the proven numbers**, and pays all of them or none.
 
-**Why Stellar.** One transaction carries every company's signature, so nobody has to pay first and nobody holds the others' money. The contract verifies the proof with Stellar's own BN254 functions from Protocol 25 "X-Ray" and Protocol 26. Poseidon is used inside the circuit only.
+**Why Stellar.** One transaction carries every company's signature, so nobody has to pay first and nobody holds the others' money.
+
+**Built on Stellar's 2026 privacy tools.** Protocol 25, called [X-Ray](https://stellar.org/blog/developers/announcing-stellar-x-ray-protocol-25), and Protocol 26 added BN254 functions that let a contract check a zero-knowledge proof. Clearing's contract uses them for every private round: X-Ray's addition and pairing check, and Protocol 26's multi-scalar multiplication. X-Ray also added Poseidon functions; Clearing uses Poseidon inside the proof, not in a contract.
 
 The round in the picture:
 
