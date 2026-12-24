@@ -1,6 +1,6 @@
 // Records one private round on the live site, start to finish, in one take: the proof, a changed payment and a missing
 // signature refused, the settlement, and its page on Stellar's explorer. Nothing is mocked. Writes OUT_DIR/round.mp4 (30 fps, real time),
-// explorer.png and round.json (times of each step, the transaction).   OUT_DIR=... node record/private.mjs
+// explorer.png, debt-link.txt and round.json (times of each step, the transaction).   OUT_DIR=... node record/private.mjs
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -30,6 +30,7 @@ await cdp.send("Page.stopScreencast"); const tx = await page.getByRole("link", {
 const box = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => /^What (the public sees|you know)$/.test(e.textContent.trim())).map((e) => { const r = e.parentElement.getBoundingClientRect(); return { text: e.textContent.trim(), x: r.x, y: r.y, w: r.width, h: r.height }; }));
 await page.screenshot({ path: join(OUT, "views.png") });
 const ex = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage(); try { await ex.goto(tx, { waitUntil: "domcontentloaded", timeout: 45000 }); await ex.evaluate(() => { document.documentElement.style.zoom = "1.5"; }); await ex.waitForTimeout(6000); await ex.screenshot({ path: join(OUT, "explorer.png") }); } catch (e) { console.log("explorer:", e.message.slice(0, 200)); }
+writeFileSync(join(OUT, "debt-link.txt"), new URL(await page.getByRole("link", { name: "Open the link for A owes B" }).getAttribute("href"), SITE).href); // for record/one-debt.mjs; it opens one example amount, so it is not kept in Git
 await browser.close();
 const list = frames.map((t, i) => `file '${String(i).padStart(5, "0")}.jpg'\nduration ${Math.max(0.001, (frames[i + 1] ?? marks.end) - t).toFixed(4)}`).join("\n"); writeFileSync(join(TMP, "list.txt"), list + `\nfile '${String(frames.length - 1).padStart(5, "0")}.jpg'\n`);
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-i", join(TMP, "list.txt"), "-vf", "fps=30,scale=1920:1080", "-c:v", "libx264", "-crf", "16", "-g", "15", "-pix_fmt", "yuv420p", join(OUT, "round.mp4")]); rmSync(TMP, { recursive: true, force: true });

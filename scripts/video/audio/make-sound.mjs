@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const lib = (f) => JSON.parse(readFileSync(join(here, "..", "src", "lib", f), "utf8")); const vo = lib("vo-timing.json"), cut = lib("cut.json"); // as in src/lib/timeline.ts
 const pause = (n) => cut.lead + cut.gap * cut.sections.filter((s) => s <= n).length; const v = (n) => pause(n) + vo.sentences[n].start;
-const ev = { duration: cut.duration, ticks: [v(5), v(6), v(7), v(12) + 1, v(14), v(15), v(16), v(18) + 1.35, v(22), v(22) + 0.4, v(29) + 0.4, v(29) + 0.9, v(29) + 1.4, v(33), v(33) + 3.4, v(34) + 0.8], swells: [0.1, v(3), v(8), v(20), v(24), v(32), v(40)], chimes: [v(1) + 1.1, v(12) + 3, v(19) + 3, v(23) + 0.6, v(29) + 2.6, v(36) + 1.4, v(40)] };
+const ev = { duration: cut.duration, ticks: [v(5), v(6), v(7), v(12) + 1, v(14), v(15), v(16), v(18) + 1.35, v(22), v(22) + 0.4, v(29) + 0.4, v(29) + 0.9, v(29) + 1.4, v(33), v(33) + 3.4, v(34) + 0.8], swells: [0.1, v(3), v(8), v(20), v(24), v(32), v(38), v(43)], chimes: [v(1) + 1.1, v(12) + 3, v(19) + 3, v(23) + 0.6, v(29) + 2.6, v(36) + 1.4, v(39) + 0.4, v(43)] };
 const SR = 48000;
 let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff) * 2 - 1; };
 function render({ ticks, swells, chimes, duration }) {

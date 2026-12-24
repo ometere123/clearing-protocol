@@ -1,7 +1,7 @@
 {
  "voice": "onwK4e9ZLuTAKqWW03F9",
- "characters": 1931,
- "text": "Two hundred and forty of debt. Down to thirty, with twenty in cash. And the public never saw what anyone owed. This is Maya. She runs treasury at a payment company. She owes a partner one hundred. That partner owes a second partner eighty. And the second partner owes Maya sixty. Nobody can pay first, so everybody waits. Most of it could simply cancel. But someone has to see all the numbers, and nobody wants to publish what they owe. Clearing fixes that. It cancels what goes around in a circle, and the companies pay only the difference. Here it is, live on Stellar Testnet. Each company enters what it owes. The other side confirms it. Then each one sets its limits: the most it will pay, and the least it must receive. Everything is encrypted before it is sent. Now, one click. Maya's browser finds the plan that clears the most, and proves it. Maya opened the round, so she sees every number. The public sees this. Two payments of ten. And Stellar checked the proof: within those limits, no other plan clears more. Before it settled, we tried to cheat. We changed one payment. The contract refused. We left out one signature. Refused again. With all three signatures, it settles in one Stellar transaction. Everyone is settled together, or nothing happens. Nobody pays first, and nobody holds anyone else's money. So, what is under the hood? Soroban smart contracts, written in Rust, and Stellar's new privacy tools. This year, an upgrade called X-Ray gave Stellar new tools to check zero-knowledge proofs. Think of a sealed envelope. Stellar can check that the answer is right, without opening it. So the amounts stay private, and the result can still be trusted. For bigger groups, there is Standard mode. It settled sixteen companies and twenty-seven debts at once, with public amounts. Clearing is for payment companies and Stellar anchors. It is on Stellar Testnet today. Settle your own round. You don't need a wallet.",
+ "characters": 2037,
+ "text": "Two hundred and forty of debt. Down to thirty, with twenty in cash. And the public never saw what anyone owed. This is Maya. She runs treasury at a payment company. She owes a partner one hundred. That partner owes a second partner eighty. And the second partner owes Maya sixty. Nobody can pay first, so everybody waits. Most of it could simply cancel. But someone has to see all the numbers, and nobody wants to publish what they owe. Clearing fixes that. It cancels what goes around in a circle, and the companies pay only the difference. Here it is, live on Stellar Testnet. Each company enters what it owes. The other side confirms it. Then each one sets its limits: the most it will pay, and the least it must receive. Everything is encrypted before it is sent. Now, one click. Maya's browser finds the plan that clears the most, and proves it. Maya opened the round, so she sees every number. The public sees this. Two payments of ten. And Stellar checked the proof: within those limits, no other plan clears more. Before it settled, we tried to cheat. We changed one payment. The contract refused. We left out one signature. Refused again. With all three signatures, it settles in one Stellar transaction. Everyone is settled together, or nothing happens. Nobody pays first, and nobody holds anyone else's money. So, what is under the hood? Soroban smart contracts, written in Rust, and Stellar's new privacy tools. This year, an upgrade called X-Ray gave Stellar new tools to check zero-knowledge proofs. Think of a sealed envelope. Stellar can check that the answer is right, without opening it. So the amounts stay private, and the result can still be trusted. And when an auditor asks, Maya can show just one debt. Stellar confirms it. Everything else stays hidden. For bigger groups, there is Standard mode. It settled sixteen companies and twenty-seven debts at once, with public amounts. Clearing is for payment companies and Stellar anchors. It is on Stellar Testnet today. Settle your own round. You don't need a wallet.",
  "sentences": [
   {
    "text": "Two hundred and forty of debt.",
@@ -232,41 +232,59 @@
    "end": 135.303
   },
   {
+   "text": "And when an auditor asks, Maya can show just one debt.",
+   "spoken": "And when an auditor asks, Maya can show just one debt.",
+   "start": 135.694,
+   "end": 139.69899999999998
+  },
+  {
+   "text": "Stellar confirms it.",
+   "spoken": "Stellar confirms it.",
+   "start": 140.396,
+   "end": 141.905
+  },
+  {
+   "text": "Everything else stays hidden.",
+   "spoken": "Everything else stays hidden.",
+   "start": 142.34699999999998,
+   "end": 144.843
+  },
+  {
    "text": "For bigger groups, there is Standard mode.",
    "spoken": "For bigger groups, there is Standard mode.",
-   "start": 135.814,
-   "end": 138.437
+   "start": 145.313,
+   "end": 147.936
   },
   {
    "text": "It settled sixteen companies and twenty-seven debts at once, with public amounts.",
    "spoken": "It settled sixteen companies and twenty-seven debts at once, with public amounts.",
-   "start": 138.821,
-   "end": 144.359
+   "start": 148.32,
+   "end": 153.858
   },
   {
    "text": "Clearing is for payment companies and Stellar anchors.",
    "spoken": "Clearing is for payment companies and Stellar anchors.",
-   "start": 144.962,
-   "end": 148.353
+   "start": 154.46099999999998,
+   "end": 157.852
   },
   {
    "text": "It is on Stellar Testnet today.",
    "spoken": "It is on Stellar Testnet today.",
-   "start": 148.794,
-   "end": 150.977
+   "start": 158.293,
+   "end": 160.476
   },
   {
    "text": "Settle your own round.",
    "spoken": "Settle your own round.",
-   "start": 151.418,
-   "end": 152.683
+   "start": 160.917,
+   "end": 162.182
   },
   {
    "text": "You don't need a wallet.",
    "spoken": "You don't need a wallet.",
-   "start": 153.066,
-   "end": 154.692
+   "start": 162.565,
+   "end": 164.191
   }
  ],
- "duration": 154.692
+ "duration": 164.191
 }

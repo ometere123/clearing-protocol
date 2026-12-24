@@ -8,5 +8,6 @@ Maya opened the round, so she sees every number. The public sees this. Two payme
 Before it settled, we tried to cheat. We changed one payment. The contract refused. We left out one signature. Refused again.
 With all three signatures, it settles in one Stellar transaction. Everyone is settled together, or nothing happens. Nobody pays first, and nobody holds anyone else's money.
 So, what is under the hood? Soroban smart contracts, written in Rust, and Stellar's new privacy tools. This year, an upgrade called X-Ray gave Stellar new tools to check zero-knowledge proofs. Think of a sealed envelope. Stellar can check that the answer is right, without opening it. So the amounts stay private, and the result can still be trusted.
+And when an auditor asks, Maya can show just one debt. Stellar confirms it. Everything else stays hidden.
 For bigger groups, there is Standard mode. It settled sixteen companies and twenty-seven debts at once, with public amounts.
 Clearing is for payment companies and Stellar anchors. It is on Stellar Testnet today. Settle your own round. You don't need a wallet.
