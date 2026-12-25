@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { fixtureToSnapshot, type FixtureCase } from "@clearing/fixtures/src/core";
 import cases from "../../../../../packages/fixtures/data/reference_cases.json";
 import type { Snapshot } from "@clearing-stellar/schema";
+import { SettleExample } from "@/components/SettleExample";
 import { SolveView } from "@/components/SolveView";
 
 const CASES = (cases as any).cases as FixtureCase[];
@@ -27,10 +28,11 @@ export default function Demo() {
   const valid = snap.edges.every((e) => /^[1-9][0-9]{0,15}$/.test(String(e.amount)) && typeof e.weight === "number") && snap.parties.every((p) => ["balance", "reserve", "max_debit", "min_receipt"].every((k) => /^(0|[1-9][0-9]{0,15})$/.test(String((p as any)[k]))));
   return (
     <div className="wrap" style={{ paddingTop: 24 }}>
-      <div className="banner" role="note"><b>This is a calculator. It sends no transaction.</b> Sample data, solved in your browser with the same solver and checker as the real path. <Link href="/proof/latest">See a real Standard settlement on Testnet</Link>.</div>
+      <div className="banner" role="note"><b>The calculator sends no transaction.</b> It uses sample data, solved in your browser with the same solver and checker as the real path. Only the button “Settle this example on Testnet” sends transactions. <Link href="/proof/latest">See a real Standard settlement on Testnet</Link>.</div>
       <h1 className="h2" style={{ margin: "24px 0 8px" }}>Standard calculator</h1>
       <p className="lede">Standard is for larger groups, with public amounts: everyone can check them. To hide them from the public, use a <Link href="/private">private round</Link>.</p>
       <p className="lede" style={{ marginTop: 8 }}>Pick a scenario, then change any limit or invoice. The plan, the certificate check and the baseline comparison recompute instantly.</p>
+      <SettleExample />
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr)", marginTop: 24 }}>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", alignItems: "start" }}>
           <div className="stack" style={{ ["--gap" as any]: "16px" }}>
