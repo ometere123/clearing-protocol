@@ -181,9 +181,8 @@ The event opened on 14 December 2026 at 16:00 UTC. The last commit before it is 
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md), [docs/SCALE.md](docs/SCALE.md) | Against simpler methods; measured sizes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built |
 | [docs/MARKET.md](docs/MARKET.md), [docs/COMPARISON.md](docs/COMPARISON.md) | Who it is for; how it compares with other ways to settle |
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/SUBMISSION.md](docs/SUBMISSION.md) | The film and the submission text |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | The submission text |
 | [Certificate format](docs/spec/CERTIFICATE_FORMAT.md), [private round](spec/INTERFACE.md) | For developers |
-| [docs/internal/](docs/internal) | Our own working notes: acceptance, releases and the security matrix |
 
 | Folder | What is in it |
 | --- | --- |

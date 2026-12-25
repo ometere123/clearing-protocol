@@ -30,8 +30,6 @@ apps/web/public/private-round/
 *.pem
 # Raw recordings and test screenshots. They stay on the machine that made them.
 *.webm
-evidence/video/**/*.mp4
-scripts/video/public/footage/*.mp4
 apps/web/qa/qa-output/
 apps/web/qa-output/
 qa-output/
