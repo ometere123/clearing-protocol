@@ -40,7 +40,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - **Each company declares its own balance and reserve.** The proof uses those numbers, but the contract does not compare them with the live balance. If a company that pays holds too little, the whole settlement reverts and no money moves.
 - **It takes many confirmations.** Each company confirms five things, so a round takes 15.
 - A company that never signs can stall a round until it expires. No money moves.
-- What stays open after a round cannot be carried into the next round in a provable way yet. After the 240 example Alpha still owes Bravo 20 and Bravo still owes Charlie 10, but Charlie owes Alpha nothing. That is no longer a circle, so another private round needs a new debt from Charlie to Alpha. (The companies are made up. In the code and the evidence they are A, B and C.)
+- What stays open after a round cannot be carried into the next round in a provable way yet. After the 240 example Alpha still owes Bravo 20 and Bravo still owes Charlie 10, but Charlie owes Alpha nothing. That is no longer a circle, so another private round needs a new debt from Charlie to Alpha. (In the code and the evidence the companies are A, B and C.)
 - We have not tested what the page does if Stellar has archived its contracts. A check on every push fails if their storage runs low.
 
 ## Wallets and browsers

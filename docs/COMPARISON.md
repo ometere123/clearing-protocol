@@ -1,6 +1,6 @@
 # How Clearing compares
 
-Clearing is not the first netting project on Stellar. This page compares ways to do it, not teams. It rests on what other projects' public pages said on 23 December 2026.
+Clearing is not the first netting project on Stellar. This page compares ways to do it, and names only the closest project outside Stellar. It rests on what other projects' public pages said on 23 to 25 December 2026.
 
 | Way to settle | Who must pay or deposit first | Who holds the money | Each company's own limits | Amounts | Is the plan proven to be the best? |
 | --- | --- | --- | --- | --- | --- |
@@ -17,6 +17,20 @@ Clearing is not the first netting project on Stellar. This page compares ways to
 - **Size.** Private mode is for exactly three companies. Another project has settled 20 businesses on Testnet, more than Clearing's 16.
 - **Ease.** Others already have passkey sign-in, and import from accounting software.
 - **Research.** Private netting of many companies has published research behind it. Clearing did not invent private netting.
+
+## The closest project outside Stellar: Cycles
+
+[Cycles](https://cycles.money) also cancels debts among several companies, without a deposit and without anyone in the middle holding money, and it hides the amounts. This is what [its product page](https://cycles.money/prime) and [whitepaper](https://cycles.money/whitepaper.pdf) say:
+
+| | Clearing, Private | Cycles |
+| --- | --- | --- |
+| Who can read the amounts | The two companies of each debt, and the coordinator | The two companies of each debt. The plan is worked out inside protected hardware |
+| What the zero-knowledge proof shows | The plan is valid, and no other plan clears more | The plan is valid. That it is the best one "depends on" the protected hardware, at first |
+| What is left to pay | Paid in the same Stellar transaction | Settled outside Cycles |
+| How many companies | Exactly three | Not limited to three |
+| Where it stands | Testnet only, no customers | A pilot with invited trading firms, and a payment app in beta |
+
+Cycles is ahead on who can read the amounts, on size and on use. Clearing differs in two ways: its proof covers the best plan, and it pays the rest in the same transaction.
 
 ## What we have not seen in another Stellar project
 

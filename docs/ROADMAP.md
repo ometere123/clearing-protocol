@@ -15,7 +15,7 @@ These are plans, not features. The order is our guess. Clearing stays on Stellar
 
 ## Who should be the coordinator
 
-The coordinator opens the round, and their browser reads every debt and limit. They cannot move money: that takes all three approvals. If it is one of the three companies, it sees a debt that is not its own. So in real use it should be someone neutral. Made-up examples:
+The coordinator opens the round, and their browser reads every debt and limit. They cannot move money: that takes all three approvals. If it is one of the three companies, it sees a debt that is not its own. So in real use it should be someone neutral. With example companies, that could be:
 
 | Coordinator | Why the companies would trust it | What to watch |
 | --- | --- | --- |
