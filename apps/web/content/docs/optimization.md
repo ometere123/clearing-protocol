@@ -2,7 +2,7 @@
 title: Optimization mathematics
 group: Optimization
 order: 20
-summary: Lexicographic min-cost circulation, indivisible edges, exactness.
+summary: How the best plan is found.
 ---
 ## Model
 

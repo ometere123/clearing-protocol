@@ -2,7 +2,7 @@
 title: Settlement lifecycle
 group: Settlement
 order: 30
-summary: Snapshot → proposal → approvals → execute → receipt.
+summary: From a list of debts to a finished payment, step by step.
 ---
 ```diagram
  snapshot ─► solve ─► proposal ─► authorization preimages ─► approvals (SEP-53 / wallet auth)

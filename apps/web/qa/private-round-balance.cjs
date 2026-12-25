@@ -15,11 +15,11 @@ const decode = (body) => Buffer.concat([Buffer.from(body), ...(body.match(/[A-Za
 const plain = (v) => typeof v === "bigint" || typeof v === "number" ? [String(v)] : v instanceof Uint8Array ? [`bytes(${v.length})`] : Array.isArray(v) ? v.flatMap(plain) : v && typeof v === "object" ? Object.values(v).flatMap(plain) : [];
 async function round(browser, declared, tag) {
   const page = await (await browser.newContext()).newPage(); const bodies = []; page.on("request", (r) => { if (r.postData()) bodies.push(r.postData()); });
-  await page.goto(`${BASE}/private`); await press(page, "Start with throwaway keys"); await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts"));
+  await page.goto(`${BASE}/private`); await press(page, "Start a test round"); await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts"));
   await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); const fields = page.getByLabel("Balance you declare"); const keep = page.getByLabel("Keep at least");
   for (let i = 0; i < 3; i++) { await fields.nth(i).fill(String(declared[i])); await keep.nth(i).fill(String(RESERVE)); }
   await press(page, "Set limits"); await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement"));
-  for (const p of ["A", "B", "C"]) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: `Party ${p}` }).getByText("Approved").waitFor(LONG)); }
+  for (const p of ["Acacia", "Baobab", "Cedar"]) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: new RegExp(`^${p}`) }).getByText("Approved").waitFor(LONG)); }
   for (const [name, id] of [["Change a payment", "payment"], ["Use a bad proof", "proof"], ["Leave out a signature", "signature"]]) { await press(page, `Try ${name}`); await settledOrError(page, page.locator(`[data-attack=${id}]`).waitFor(LONG)); }
   await press(page, "Settle on Testnet"); await settledOrError(page, title(page, "Settled")); const link = await page.getByRole("link", { name: "See the transaction" }).getAttribute("href", LONG); say(`${tag}: SETTLED ${link}`);
   await press(page, "Try Settle it again"); await settledOrError(page, page.locator("[data-attack=replay]").waitFor(LONG));

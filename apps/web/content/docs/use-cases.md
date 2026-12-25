@@ -2,7 +2,7 @@
 title: Business use cases
 group: Getting started
 order: 3
-summary: Where multilateral netting reduces cash, and where it does not.
+summary: Where cancelling debts in a group saves cash, and where it does not.
 ---
 Multilateral clearing helps wherever obligations form cycles or chains among a set of parties who all trust the same rules.
 

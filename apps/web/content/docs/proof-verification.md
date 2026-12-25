@@ -2,7 +2,7 @@
 title: Independent proof verification
 group: Verification
 order: 40
-summary: Proof bundles, statuses, and what each proves.
+summary: How to check a finished settlement yourself.
 ---
 A **proof bundle** (`clearing-proof-bundle/2`) packages the snapshot, solver result, certificate, plan, transaction hash, receipt and events.
 

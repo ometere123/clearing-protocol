@@ -2,7 +2,7 @@
 title: Benchmarks
 group: Evidence
 order: 60
-summary: Methodology and honest results.
+summary: How we measured it, and what we found.
 ---
 Benchmarks use **synthetic** instance families with fixed seeds (`scripts/benchmark.ts`, results in `benchmarks/RESULTS.md`, `results.json`, `results.csv`). Comparators: greedy, sequential strategies, cap-only, and exact full/cap-only/unweighted multilateral solvers.
 

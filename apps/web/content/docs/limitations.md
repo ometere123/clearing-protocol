@@ -2,7 +2,7 @@
 title: Known limitations
 group: Help
 order: 71
-summary: Everything that is not done, not tested, or not claimed.
+summary: Everything that is not done, not tested or not claimed.
 ---
 > **Limitation:** This page is deliberately blunt. If a statement elsewhere conflicts with it, this page wins.
 
@@ -29,6 +29,7 @@ summary: Everything that is not done, not tested, or not claimed.
 |---|---|
 | Who sees the amounts | The coordinator, whose browser makes the proof, sees every amount. The public does not |
 | Payments | Public. In a circle of three they also show the differences between the cleared amounts |
+| Limits you set | Your limits are not published, but a public payment can equal one |
 | Encrypted copies | The encrypted amounts and limits are stored on the public ledger. Anyone who later gets a recipient's key can read them |
 | Proving keys | One person made the last step. Whoever made them could forge a proof if they kept the secret, but could not move money without all three signatures. Demo use only |
 | Size | Exactly three companies in a circle, one debt each |

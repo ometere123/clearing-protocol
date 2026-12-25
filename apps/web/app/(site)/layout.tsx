@@ -9,8 +9,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <footer className="footer">
             <div className="wrap grid g3">
               <div><strong style={{ color: "#fff" }}>Clearing</strong><p style={{ marginTop: 8 }}>Companies that owe each other cancel what they can and pay only the difference.</p><p style={{ marginTop: 8 }}>Stellar Testnet only. Test assets have no monetary value. Nothing here is financial, legal or tax advice.</p></div>
-              <div className="stack" style={{ ["--gap" as any]: "8px" }}><Link href="/private">Private: hidden amounts</Link><br /><Link href="/private/recorded">A finished private round</Link><br /><Link href="/demo">Standard: public amounts</Link><br /><Link href="/lab">Lab: baselines, frontier, checker</Link><br /><Link href="/savings">Savings report: use your own debts</Link><br /><Link href="/proof/latest">Latest Testnet proof</Link></div>
-              <div className="stack" style={{ ["--gap" as any]: "8px" }}><Link href="/developers">Developers: API, SDK, CLI</Link><br /><Link href="/docs">Product docs and known limitations</Link><br /><a href="https://github.com/ometere123/clearing-protocol">Source</a><br /><a href="/release">Release id</a></div>
+              <div className="stack" style={{ ["--gap" as any]: "8px" }}><Link href="/private">Try it</Link><br /><Link href="/private/recorded">Finished round</Link><br /><Link href="/private/check">Check one debt</Link><br /><Link href="/docs">Docs</Link><br /><Link href="/docs/limitations">What it cannot do</Link><br /><a href="https://github.com/ometere123/clearing-protocol">Source code</a></div>
+              <div className="stack" style={{ ["--gap" as any]: "8px" }}><Link href="/demo">Larger groups: public amounts</Link><br /><Link href="/app">App for larger groups</Link><br /><Link href="/savings">Savings report: use your own debts</Link><br /><Link href="/lab">Lab: compare methods</Link><br /><Link href="/proof/latest">A settlement in Testnet USDC</Link><br /><Link href="/developers">For developers</Link><br /><a href="/release">Version</a></div>
             </div>
           </footer>
   </>);

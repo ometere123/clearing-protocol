@@ -2,7 +2,7 @@
 title: Clearing fundamentals
 group: Concepts
 order: 10
-summary: Obligations, netting, discharge, cash and residuals.
+summary: What debts, netting, cash and leftover amounts mean here.
 ---
 ## Obligations
 

@@ -127,7 +127,7 @@ details.why summary::after { content: "+"; } details.why[open] summary::after { 
 .dx-barin { display: flex; gap: 10px; align-items: center; min-height: 56px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
 .dx-sections { display: flex; gap: 4px; }
 .dx-sections a { padding: 8px 12px; border-radius: 8px; text-decoration: none; color: var(--d-fg); font-weight: 600; font-size: 15px; }
-.dx-sections a[aria-current="page"] { background: var(--indigo-100); }
+.dx-sections a[aria-current] { background: var(--indigo-100); }
 .dx .chip { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; background: var(--info-bg); color: var(--d-fg); border: 1px solid var(--d-line); text-transform: uppercase; display: inline-flex; }
 .dx .chip.ok { background: var(--ok-bg); color: var(--ok); } .dx .chip.warn { background: var(--warn-bg); color: var(--warn); } .dx .chip.err { background: var(--err-bg); color: var(--err); }
 .dx kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--d-line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; margin: 0 2px; background: var(--d-soft); }

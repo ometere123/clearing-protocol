@@ -4,6 +4,7 @@ import type { Money } from "../../../lib/problem.ts";
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import * as core from "@clearing-stellar/privacy-core/private-round";
 import type { EncryptionKey, Opening, Policy, PolicyOpening, Transfer } from "@clearing-stellar/privacy-core/private-round";
+import { COMPANIES } from "./names.ts";
 import { Chain, ChainError, fromBase64, toBase64, type EntrySigner, type Prepared, type Submitted } from "./chain.ts";
 
 export const PARTY_NAMES = ["A", "B", "C"] as const;
@@ -27,19 +28,19 @@ export interface Review { payments: Payment[]; own: { slot: number; role: "debto
 /** For every code: whether money moved, and what to do next. The message itself says what happened. */
 const ADVICE = {
   ROUND_EXISTS: ["none", "Start a new round."], ROUND_MISSING: ["none", "Check the link, or start a new round."], BAD_PARTICIPANTS: ["none", "Enter three different Stellar addresses. Each starts with G."],
-  BAD_EXPIRY: ["none", "Start a new round."], ROUND_EXPIRED: ["none", "Start a new round."], NOT_PARTICIPANT: ["none", "Connect the right party's wallet."], ALREADY_JOINED: ["none", "Carry on with the next step."],
-  NOT_ALL_JOINED: ["none", "Wait for all three parties, then try again."], BAD_SLOT: ["none", "Reload the page and try again."], DEBT_NOT_OPEN: ["none", "Reload the page to see its latest state."], DEBT_MISSING: ["none", "Reload the page to see the latest state."],
+  BAD_EXPIRY: ["none", "Start a new round."], ROUND_EXPIRED: ["none", "Start a new round."], NOT_PARTICIPANT: ["none", "Connect the right company's wallet."], ALREADY_JOINED: ["none", "Carry on with the next step."],
+  NOT_ALL_JOINED: ["none", "Wait for all three companies, then try again."], BAD_SLOT: ["none", "Reload the page and try again."], DEBT_NOT_OPEN: ["none", "Reload the page to see its latest state."], DEBT_MISSING: ["none", "Reload the page to see the latest state."],
   COMMITMENT_MISMATCH: ["none", "Reload the page and check the debts again."], BAD_COMMITMENT: ["none", "Reload the page and enter it again."], BAD_ENVELOPE: ["none", "Reload the page and enter it again."],
   ROUND_UNAVAILABLE: ["none", "Wait a minute and try again."], ALREADY_SETTLED: ["once", "Reload the page to see the result."], NOT_READY: ["none", "Finish the earlier steps first."],
   BAD_PUBLIC_INPUTS: ["none", "Make a new proof."], WRONG_DOMAIN: ["none", "Do not continue with this round. Start a new one."], RECORD_MISMATCH: ["none", "Do not accept it. Start a new round."], INVALID_PROOF: ["none", "Make a new proof."], BAD_NETS: ["none", "Make a new proof."],
-  BAD_TOKEN: ["none", "Use a token contract address. It starts with C."], INFEASIBLE: ["none", "Change a limit, then make the proof again."], LOW_FUNDS: ["none", "Add funds, then try again."], MISSING_SIGNATURE: ["none", "Ask every party to approve, then settle."],
+  BAD_TOKEN: ["none", "Use a token address. It starts with C."], INFEASIBLE: ["none", "Change a limit, then make the proof again."], LOW_FUNDS: ["none", "Add funds, then try again."], MISSING_SIGNATURE: ["none", "Ask every company to approve, then settle."],
   NETWORK: ["none", "Wait a minute and try again."], FAUCET: ["none", "Wait a few minutes and try again."], UNCONFIRMED: ["none", "Do not repeat the step yet. Wait three minutes and reload this page. It reads the result from Stellar."],
   NO_ACCOUNT: ["none", "Fund this account with Testnet XLM, then try again."],
   SETTLEMENT_UNCONFIRMED: ["unknown", "Do not settle again yet. Keep this page open: it shows the result when Stellar has it. A round can never settle twice."],
   SETTLED_UNREAD: ["once", "Keep this page open. It shows the result when Stellar can be read again."],
   REJECTED: ["none", "Reload the page and try again."], FAILED: ["none", "Reload the page and look at the round before you try again."], WALLET: ["none", "Check your wallet and try again."],
-  APPROVAL_EXPIRED: ["none", "Ask the coordinator for a new request."], BAD_APPROVAL: ["none", "Copy the whole approval from the party's page and paste it again."], BAD_PROPOSAL: ["none", "Do not approve it. Ask the coordinator for a new request."],
-  BAD_RECORD: ["none", "Choose the file you downloaded after your last round with these parties."], NOT_COORDINATOR: ["none", "Open the round in the browser that created it."], NO_KEY: ["none", "Use the browser that joined the round."],
+  APPROVAL_EXPIRED: ["none", "Ask the coordinator for a new request."], BAD_APPROVAL: ["none", "Copy the whole approval from the company's page and paste it again."], BAD_PROPOSAL: ["none", "Do not approve it. Ask the coordinator for a new request."],
+  BAD_RECORD: ["none", "Choose the file you downloaded after your last round with these companies."], NOT_COORDINATOR: ["none", "Open the round in the browser that created it."], NO_KEY: ["none", "Use the browser that joined the round."],
   PROVING_FILES: ["none", "Reload the page and try again. If it happens again, do not continue with this round."], STORAGE: ["none", "Allow this site to store data, or use another browser."],
   ATTACK_ACCEPTED: ["none", "Please report this on GitHub."],
 } as const satisfies Record<string, readonly [Money, string]>;
@@ -56,28 +57,28 @@ export function moneyIn(error: RoundError, round: { settled: boolean; mayHaveSet
 const INVENTORY_ERRORS: Record<number, [RoundCode, string, string?]> = {
   1: ["ROUND_EXISTS", "A round with this id already exists."], 2: ["ROUND_MISSING", "This round is not on Testnet."],
   3: ["BAD_PARTICIPANTS", "A round needs three different addresses."], 4: ["BAD_EXPIRY", "The round must expire within the next seven days."],
-  5: ["ROUND_EXPIRED", "This round has expired."], 6: ["NOT_PARTICIPANT", "This address is not one of the three parties."],
-  7: ["ALREADY_JOINED", "This party has already joined."], 8: ["NOT_ALL_JOINED", "Not all three parties have joined yet."],
+  5: ["ROUND_EXPIRED", "This round has expired."], 6: ["NOT_PARTICIPANT", "This address is not one of the three companies."],
+  7: ["ALREADY_JOINED", "This company has already joined."], 8: ["NOT_ALL_JOINED", "Not all three companies have joined yet."],
   9: ["BAD_SLOT", "There are only three debts in a round."], 10: ["DEBT_NOT_OPEN", "This debt is already waiting for an answer or accepted."],
   11: ["DEBT_MISSING", "There is no debt waiting for an answer here."], 12: ["COMMITMENT_MISMATCH", "The debt changed since you looked at it."],
-  13: ["BAD_COMMITMENT", "The commitment is not valid."], 14: ["BAD_ENVELOPE", "The encrypted message has the wrong size."],
+  13: ["BAD_COMMITMENT", "The encrypted amount is not valid."], 14: ["BAD_ENVELOPE", "The encrypted message has the wrong size."],
 };
 const GATE_ERRORS: Record<number, [RoundCode, string, string?]> = {
   1: ["ROUND_UNAVAILABLE", "The settlement contract cannot read this round."], 2: ["ALREADY_SETTLED", "This round has already settled."],
   3: ["ROUND_EXPIRED", "This round has expired."], 4: ["NOT_READY", "Some debts are not accepted yet, or some limits are missing."],
   5: ["BAD_PUBLIC_INPUTS", "The proof does not have the expected public values."], 6: ["WRONG_DOMAIN", "This proof was made for another network, contract, token or round."],
   7: ["RECORD_MISMATCH", "This proof is about different debt records."], 8: ["COMMITMENT_MISMATCH", "A debt or a limit changed after the proof was made.", "Make a new proof."],
-  9: ["INVALID_PROOF", "The proof is not valid."], 10: ["BAD_NETS", "The proven positions do not balance."], 11: ["BAD_TOKEN", "This token cannot be used."],
+  9: ["INVALID_PROOF", "The proof is not valid."], 10: ["BAD_NETS", "The proven payments do not balance."], 11: ["BAD_TOKEN", "This token cannot be used."],
 };
 /** One plain sentence for anything that can go wrong. */
 export function explain(error: unknown, d?: Deployment): RoundError {
   if (error instanceof RoundError) return error;
-  if (error instanceof core.InfeasibleError) return new RoundError("INFEASIBLE", error.message);
+  if (error instanceof core.InfeasibleError) return new RoundError("INFEASIBLE", "No plan fits these limits. Raise a “Pay at most” or lower a “Receive at least”.");
   if (error instanceof ChainError) {
     const known = d && (error.contractId === d.gate ? GATE_ERRORS : error.contractId === d.inventory ? INVENTORY_ERRORS : undefined)?.[error.contractCode ?? -1];
     if (known) return new RoundError(...known);
-    if (d && error.contractId === d.testToken && error.contractCode === 1) return new RoundError("LOW_FUNDS", "The paying party does not hold enough tokens.");
-    if (/balance is not sufficient|trustline|resulting balance is not within/i.test(error.message)) return new RoundError("LOW_FUNDS", "The paying party does not hold enough tokens, or a party cannot hold this token.");
+    if (d && error.contractId === d.testToken && error.contractCode === 1) return new RoundError("LOW_FUNDS", "The company that pays does not hold enough tokens.");
+    if (/balance is not sufficient|trustline|resulting balance is not within/i.test(error.message)) return new RoundError("LOW_FUNDS", "The company that pays does not hold enough tokens, or a company cannot hold this token.");
     if (error.kind === "signature") return new RoundError("MISSING_SIGNATURE", "A required signature is missing or not valid.");
     if (/Error\(Auth/.test(error.message)) return new RoundError("MISSING_SIGNATURE", "A required signature is missing, expired or for something else.");
     if (error.kind === "network") return new RoundError("NETWORK", error.message);
@@ -141,7 +142,7 @@ export class PrivateRound {
   /** Returns the opening. `keep` gets the commitment before anything is sent, so the debtor can store what it stands for even if no answer comes back. */
   async proposeDebt(source: Keypair, signer: EntrySigner, v: RoundView, slot: number, amount: bigint, keep?: (commitment: bigint) => void): Promise<Opening> {
     const debtor = v.parties[debtorOf(slot)]!; const creditor = v.parties[creditorOf(slot)]!;
-    if (!creditor.encryptionKey) throw new RoundError("NOT_ALL_JOINED", "Not all three parties have joined yet.");
+    if (!creditor.encryptionKey) throw new RoundError("NOT_ALL_JOINED", "Not all three companies have joined yet.");
     const opening = { amount, salt: core.randomField() }; const version = v.debts[slot]!.version + 1;
     const commitment = core.debtCommitment({ domain: v.domain, record: this.record(v, slot, version), slot, ...opening });
     const values = [amount, opening.salt];
@@ -159,7 +160,7 @@ export class PrivateRound {
     const [amount, salt] = await core.openValues(envelope, key, this.context(`debt/${debt.version}`, slot, v.parties[debtorOf(slot)]!.address, recipient));
     const opening = { amount: amount!, salt: salt! };
     if (debt.recordId !== this.record(v, slot, debt.version)) throw new RoundError("RECORD_MISMATCH", "This debt record does not belong to this round.");
-    if (opening.amount < 1n || opening.amount > core.MAX_AMOUNT || core.debtCommitment({ domain: v.domain, record: debt.recordId, slot, ...opening }) !== debt.commitment) throw new RoundError("COMMITMENT_MISMATCH", "The encrypted amount does not match the debt on the chain.", "Reject this debt.");
+    if (opening.amount < 1n || opening.amount > core.MAX_AMOUNT || core.debtCommitment({ domain: v.domain, record: debt.recordId, slot, ...opening }) !== debt.commitment) throw new RoundError("COMMITMENT_MISMATCH", "The encrypted amount does not match the debt on Stellar.", "Reject this debt.");
     return opening;
   }
   acceptDebt(source: Keypair, signer: EntrySigner, slot: number, commitment: bigint) { return this.chain.invoke(source, this.d.inventory, "accept_debt", [bytes(this.id), u32(slot), scalar(commitment)], [signer]); }
@@ -182,7 +183,7 @@ export class PrivateRound {
     const debts = await Promise.all([0, 1, 2].map((slot) => this.readDebt(v, slot, key, "coordinator")));
     const policies = await Promise.all(v.parties.map(async (p, party) => {
       const opening = core.policyFromValues(await core.openValues(p.toCoordinator!, key, this.context("policy", party, p.address, v.coordinator)));
-      if (core.policyCommitment({ domain: v.domain, party, ...opening }) !== p.policy) throw new RoundError("COMMITMENT_MISMATCH", `Party ${PARTY_NAMES[party]}'s encrypted limits do not match the chain.`, "Ask that party to set its limits again.");
+      if (core.policyCommitment({ domain: v.domain, party, ...opening }) !== p.policy) throw new RoundError("COMMITMENT_MISMATCH", `${COMPANIES[party]}'s encrypted limits do not match the ones on Stellar.`, "Ask that company to set its limits again.");
       return opening;
     }));
     return { debts, policies };
@@ -223,7 +224,7 @@ export class PrivateRound {
     const inputs = p.publicInputs.map(BigInt); const me = v.parties[party]!.address;
     if (p.roundId !== this.roundId || inputs.length !== core.PUBLIC_INPUT_COUNT) throw wrong("this proposal is for another round.");
     const expected = [v.domain, ...v.debts.map((x) => x.recordId), ...v.debts.map((x) => x.commitment), ...v.parties.map((x) => x.policy)];
-    if (!same(inputs.slice(0, 10), expected)) throw wrong("it does not match the debts and limits on the chain.");
+    if (!same(inputs.slice(0, 10), expected)) throw wrong("it does not match the debts and limits on Stellar.");
     const values = await core.openValues(fromBase64(p.sealed[party]!), key, this.context("residual", party, v.coordinator, me));
     const own = [party, (party + 2) % 3].map((slot, i) => {
       const remaining = { amount: values[i * 2]!, salt: values[i * 2 + 1]! }; const total = owed[slot];
@@ -295,7 +296,7 @@ export async function openRecord(chain: Chain, d: Deployment, text: string): Pro
   const view = await new PrivateRound(chain, d, f.round_id).read(); if (!view.settlement) throw bad("its round has not settled.");
   const amounts: Record<number, string> = {};
   for (const r of f.remaining) {
-    if (![0, 1, 2].includes(r?.slot) || !/^(0|[1-9]\d{0,6})$/.test(r.amount ?? "") || !/^\d{1,78}$/.test(r.salt ?? "") || commitmentOf(view, r.slot, { amount: BigInt(r.amount), salt: BigInt(r.salt) }) !== view.settlement.residualCommitments[r.slot]) throw bad("an amount does not match the chain.");
+    if (![0, 1, 2].includes(r?.slot) || !/^(0|[1-9]\d{0,6})$/.test(r.amount ?? "") || !/^\d{1,78}$/.test(r.salt ?? "") || commitmentOf(view, r.slot, { amount: BigInt(r.amount), salt: BigInt(r.salt) }) !== view.settlement.residualCommitments[r.slot]) throw bad("an amount does not match the one on Stellar.");
     amounts[r.slot] = r.amount;
   }
   return { view, amounts };

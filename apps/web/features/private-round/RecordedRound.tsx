@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EXPLORER, Outcome, short } from "./Outcome.tsx";
+import { STORY } from "./lib/names.ts";
 import { isSettledRecord } from "./lib/round.ts";
 import { recorded } from "./lib/recorded.ts";
 import { shownDebt, statementPath } from "./lib/statement.ts";
@@ -15,15 +16,16 @@ export function RecordedRound() {
     <div className="wrap pr">
       <header className="stack">
         <span className="row"><span className="eyebrow">Private round · Stellar Testnet</span><span className="chip warn">Recorded</span></span>
-        <h1 className="h2">A private round that already settled</h1>
-        <p className="lede">This is a recording, not a live round. It settled on Stellar Testnet on {new Date(recordedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, at ledger {view.settlement!.ledger.toLocaleString("en-US")}. Nothing here signs or sends.</p>
+        <h1 className="h2">A finished round</h1>
+        <p className="lede">{STORY}</p>
+        <p>This round settled on Stellar Testnet on {new Date(recordedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. This page is a recording of it, so nothing here signs or sends.</p>
       </header>
       <section className="card pr-step" aria-labelledby="pr-title">
         <h2 className="h3" id="pr-title">Settled</h2>
-        <p>The proof was checked and the payments moved in one transaction. <a href={`${EXPLORER}/tx/${transaction}`} target="_blank" rel="noreferrer">See the transaction</a></p>
-        <Outcome v={view} own={own} totals={totals} publicNote="Copied from the chain when the round settled." knownNote="Seen from the coordinator's side. The example amounts are public. They were hidden from the chain. Only the coordinator and the parties could read them." />
-        <p role="status" data-same={same ?? undefined}>{same === null ? "Checking the amounts…" : same ? "Checked in your browser: the open amounts match the commitments in this recording. Compare the commitments with the transaction to check the recording itself." : "The amounts do not match the commitments. Do not trust this recording."}</p>
-        <div className="row"><Link className="btn btn-primary" href="/private">Run a live round</Link><a className="btn" href={statementPath(shownDebt(view, own[0]!))}>Show one debt to an auditor</a><span className="label">Round <code>{short(view.roundId)}</code></span></div>
+        <p>Stellar checked the proof, and the payments moved in one transaction. <a href={`${EXPLORER}/tx/${transaction}`} target="_blank" rel="noreferrer">See the transaction</a></p>
+        <Outcome v={view} own={own} totals={totals} publicNote="Copied from Stellar when the round settled." knownTitle="What the coordinator sees" knownNote="The coordinator is the browser that opened the round. We publish the amounts of this example here. On Stellar they are encrypted: the coordinator can open all of them, and each company only its own debts." />
+        <p role="status" data-same={same ?? undefined}>{same === null ? "Checking the amounts…" : same ? "Checked in your browser: the amounts still open match the fingerprints in this recording. To check the recording itself, compare the fingerprints with the transaction." : "The amounts do not match the fingerprints. Do not trust this recording."}</p>
+        <div className="row"><Link className="btn btn-primary" href="/private">Try it yourself</Link><a className="btn" href={statementPath(shownDebt(view, own[0]!))}>Show one debt to an auditor</a><span className="label">Round <code>{short(view.roundId)}</code></span></div>
       </section>
     </div>
   );

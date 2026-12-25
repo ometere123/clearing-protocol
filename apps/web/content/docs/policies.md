@@ -2,7 +2,7 @@
 title: Liquidity policies and budgets
 group: Concepts
 order: 13
-summary: Cash caps, minimum receipts, and cumulative budgets.
+summary: "The limits a company sets: the most it pays and the least it receives."
 ---
 A **policy** is set by a participant (owner-only) and constrains what a settlement may do to them.
 

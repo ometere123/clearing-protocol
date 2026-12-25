@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LINKS } from "@/components/SiteNav";
 import { Wordmark } from "@/components/Wordmark";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -41,6 +42,12 @@ function Search({ section, onClose }: { section: string; onClose: () => void }) 
   );
 }
 
+/** The way from one part of the docs to the other. It is only in the side menu, not in "previous" and "next". */
+const OTHER: Record<"docs" | "developers", NavGroup> = {
+  docs: { title: "For developers", items: [{ href: "/developers", title: "Start building" }, { href: "/developers/api/system", title: "API reference" }, { href: "/developers/playground", title: "Playground" }] },
+  developers: { title: "Docs", items: [{ href: "/docs", title: "All docs" }] },
+};
+
 export function DocsShell({ section, nav, children }: { section: "docs" | "developers"; nav: NavGroup[]; children: React.ReactNode }) {
   const path = usePathname() ?? "/"; const [drawer, setDrawer] = useState(false); const [search, setSearch] = useState(false);
   const [lang, setLangState] = useState<Lang>("curl");
@@ -64,23 +71,19 @@ export function DocsShell({ section, nav, children }: { section: "docs" | "devel
         <header className="dx-bar">
           <div className="dx-barin">
             <Link href="/" className="dx-brand" aria-label="Clearing home"><Wordmark /></Link>
-            <nav className="dx-sections" aria-label="Documentation portals">
-              <Link href="/docs" aria-current={section === "docs" ? "page" : undefined}>Documentation</Link>
-              <Link href="/developers" aria-current={section === "developers" && !path.startsWith("/developers/api") ? "page" : undefined}>Developers</Link>
-              <Link href="/developers/api/system" aria-current={path.startsWith("/developers/api") ? "page" : undefined}>API reference</Link>
-              <Link href="/developers/playground" aria-current={path.startsWith("/developers/playground") ? "page" : undefined}>Playground</Link>
+            <nav className="dx-sections" aria-label="Primary">
+              {LINKS.map(([href, name]) => <Link key={href} href={href} aria-current={href === "/docs" ? (path === href ? "page" : "true") : undefined}>{name}</Link>)}
             </nav>
             <span className="spacer" />
-            <span className="chip info dx-hide-s dx-hide-m" title="Documented API version">API v1</span>
+            {section === "developers" && <span className="chip info dx-hide-s dx-hide-m" title="Documented API version">API v1</span>}
             <span className="chip warn" title="Every example runs against Stellar Testnet; test assets have no value">Testnet</span>
             <button className="btn dx-searchbtn" onClick={() => setSearch(true)} aria-label="Search (press slash or Ctrl K)">Search <kbd>/</kbd></button>
-            <Link className="btn btn-primary dx-hide-s" href="/app">Open app</Link>
           </div>
           <div className="dx-subbar"><button className="btn dx-menu" aria-expanded={drawer} aria-controls="dx-nav" onClick={() => setDrawer(!drawer)}>{drawer ? "Close" : "Contents"}</button></div>
         </header>
         <div className="dx-grid">
           <nav id="dx-nav" className={`dx-nav ${drawer ? "open" : ""}`} aria-label={`${section === "docs" ? "Documentation" : "Developer"} navigation`}>
-            {nav.map((g) => (
+            {[...nav, OTHER[section]].map((g) => (
               <div key={g.title} className="dx-group">
                 <button className="dx-gt" aria-expanded={isOpen(g)} onClick={() => setOpen({ ...open, [g.title]: !isOpen(g) })}><span>{g.title}</span><i aria-hidden="true">{isOpen(g) ? "–" : "+"}</i></button>
                 {isOpen(g) && <ul>{g.items.map((i) => <li key={i.href}><Link href={i.href} aria-current={path === i.href ? "page" : undefined}>{i.title}{i.badge && <em>{i.badge}</em>}</Link></li>)}</ul>}
