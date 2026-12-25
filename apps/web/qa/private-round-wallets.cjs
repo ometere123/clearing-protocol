@@ -3,7 +3,7 @@
 // VARIAL_EXT=<unpacked extension folder>: the genuine Varial (Freighter) extension in three separate Chromium profiles.
 const fs = require("node:fs"); const { Keypair } = require("@stellar/stellar-sdk"); const { install } = require("./freighter-shim.cjs"); const varial = require("./varial.cjs"); const path = require("node:path"); const EXT = process.env.VARIAL_EXT;
 const { chromium, BASE, out, say, check, LONG, title, button, press, settledOrError, noSidewaysScroll } = require("./private-round-lib.cjs");
-const N = ["Acacia", "Baobab", "Cedar"]; const owed = ["100", "80", "60"]; const debts = ["Acacia owes Baobab", "Baobab owes Cedar", "Cedar owes Acacia"];
+const N = ["Alpha", "Bravo", "Charlie"]; const owed = ["100", "80", "60"]; const debts = ["Alpha owes Bravo", "Bravo owes Charlie", "Charlie owes Alpha"];
 const limits = [["1000", "0", "20", "0"], ["1000", "0", "0", "10"], ["1000", "0", "0", "10"]];
 /** Asks the extension for its address through the same message the wallet package sends. */
 const askAddress = (page) => page.evaluate(() => new Promise((done) => { const id = Date.now() + Math.random(); window.addEventListener("message", (e) => { if (e.data?.source === "FREIGHTER_EXTERNAL_MSG_RESPONSE" && e.data.messagedId === id && e.data.publicKey !== undefined) done(e.data.publicKey); }); window.postMessage({ source: "FREIGHTER_EXTERNAL_MSG_REQUEST", messageId: id, type: "REQUEST_ACCESS" }, window.location.origin); }));
@@ -27,7 +27,7 @@ const askAddress = (page) => page.evaluate(() => new Promise((done) => { const i
   check(await button(P[0], "Make the proof").count() === 0, "only the coordinator can make the proof");
   // A has no tokens yet: the honest settlement must fail and say why.
   await press(boss, "Make the proof"); await boss.locator('[data-code="LOW_FUNDS"]').waitFor(LONG); check(true, "low funds: refused with a clear message, nothing moved");
-  await press(boss, "Dismiss"); await press(P[0], "Get 1,000 CLRTEST for Acacia"); await P[0].locator(".pr-note[role=status]").waitFor(LONG); await P[0].locator(".pr-note[role=status]").waitFor({ state: "detached", ...LONG });
+  await press(boss, "Dismiss"); await press(P[0], "Get 1,000 CLRTEST for Alpha"); await P[0].locator(".pr-note[role=status]").waitFor(LONG); await P[0].locator(".pr-note[role=status]").waitFor({ state: "detached", ...LONG });
   await press(boss, "Make the proof"); await settledOrError(boss, title(boss, "Approve the settlement")); say("proof made in the coordinator's browser");
   await press(boss, "Copy approval request"); const request = await boss.evaluate(() => navigator.clipboard.readText());
   const approvals = await Promise.all(P.map(async (p, i) => { await p.getByLabel("Approval request").fill(request); await press(p, "Open the request"); await title(p, "Approve the settlement"); await press(p, `Approve as ${N[i]}`); await settledOrError(p, button(p, "Copy approval").waitFor(LONG)); return p.evaluate(() => { const s = JSON.parse(localStorage.getItem(`clearing.private-round.${localStorage.getItem("clearing.private-round.last")}`)); return Object.values(s.signed)[0]; }); })); say("each wallet checked and signed");

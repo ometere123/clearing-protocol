@@ -19,7 +19,7 @@ async function round(browser, declared, tag) {
   await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); const fields = page.getByLabel("Balance you declare"); const keep = page.getByLabel("Keep at least");
   for (let i = 0; i < 3; i++) { await fields.nth(i).fill(String(declared[i])); await keep.nth(i).fill(String(RESERVE)); }
   await press(page, "Set limits"); await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement"));
-  for (const p of ["Acacia", "Baobab", "Cedar"]) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: new RegExp(`^${p}`) }).getByText("Approved").waitFor(LONG)); }
+  for (const p of ["Alpha", "Bravo", "Charlie"]) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: new RegExp(`^${p}`) }).getByText("Approved").waitFor(LONG)); }
   for (const [name, id] of [["Change a payment", "payment"], ["Use a bad proof", "proof"], ["Leave out a signature", "signature"]]) { await press(page, `Try ${name}`); await settledOrError(page, page.locator(`[data-attack=${id}]`).waitFor(LONG)); }
   await press(page, "Settle on Testnet"); await settledOrError(page, title(page, "Settled")); const link = await page.getByRole("link", { name: "See the transaction" }).getAttribute("href", LONG); say(`${tag}: SETTLED ${link}`);
   await press(page, "Try Settle it again"); await settledOrError(page, page.locator("[data-attack=replay]").waitFor(LONG));

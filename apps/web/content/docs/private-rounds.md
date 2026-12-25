@@ -4,7 +4,7 @@ group: Getting started
 order: 0
 summary: How three companies settle a circle of debts without publishing the amounts.
 ---
-Acacia, Baobab and Cedar are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Acacia owes Baobab, Baobab owes Cedar, and Cedar owes Acacia. A private round clears as much of that circle as their limits allow. One transaction then pays only the difference. Stellar Testnet only.
+Alpha, Bravo and Charlie are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Alpha owes Bravo, Bravo owes Charlie, and Charlie owes Alpha. A private round clears as much of that circle as their limits allow. One transaction then pays only the difference. Stellar Testnet only.
 
 In the code, the proofs and the evidence, the three companies are A, B and C.
 
@@ -28,7 +28,7 @@ In the code, the proofs and the evidence, the three companies are A, B and C.
 | The totals | The final payments |
 | | Commitments and encrypted messages |
 
-**Your limits are not published, but a public payment can equal one.** In the example, Acacia pays at most 20, and its two public payments add up to 20. Baobab and Cedar must each receive at least 10, and each receives 10.
+**Your limits are not published, but a public payment can equal one.** In the example, Alpha pays at most 20, and its two public payments add up to 20. Bravo and Charlie must each receive at least 10, and each receives 10.
 
 In a circle of three, the payments show the differences between the cleared amounts.
 

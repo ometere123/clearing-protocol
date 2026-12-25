@@ -1,7 +1,7 @@
 // Lost answers. The browser really sends each transaction to Testnet, but this test cuts the reply, reloads the page or blocks its storage.
 // The page must never say that no money moved when it may have, and the round must still be able to finish.
 const { chromium, BASE, say, check, LONG, title, button, press, settledOrError } = require("./private-round-lib.cjs");
-const NONE = /No money moved/; const UNKNOWN = /cannot tell yet if money moved/; const ONCE = /Money moved once/; const N = ["Acacia", "Baobab", "Cedar"];
+const NONE = /No money moved/; const UNKNOWN = /cannot tell yet if money moved/; const ONCE = /Money moved once/; const N = ["Alpha", "Bravo", "Charlie"];
 const alertOf = (page, code) => page.locator(`[role=alert][data-code=${code}]`); const main = async (page) => (await page.locator(".pr").innerText()).replace(/\s+/g, " ");
 async function open(browser, name) {
   const page = await (await browser.newContext()).newPage(); const net = { loseSends: 0, reads: "up", cutReadsAfter: null, sends: 0, hold: null }; page.on("pageerror", (e) => { console.error(`${name}: ${e.message}`); process.exit(1); });

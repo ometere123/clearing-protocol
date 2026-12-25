@@ -25,7 +25,7 @@ export default function Home() {
         <span className="eyebrow">The problem</span>
         <h2 id="p" className="h2" style={{ marginTop: 12, maxWidth: "20ch" }}>Everyone is owed money. Nobody has the cash to go first.</h2>
         <p className="lede" style={{ marginTop: 12, maxWidth: "62ch" }}>{STORY}</p>
-        <p className="lede" style={{ marginTop: 12, maxWidth: "62ch" }}>Acacia owes Baobab, Baobab owes Cedar, and Cedar owes Acacia. Each one waits to be paid, although most of the debt could simply cancel. To cancel it, someone has to see all the numbers, and no company wants to publish what it owes.</p>
+        <p className="lede" style={{ marginTop: 12, maxWidth: "62ch" }}>Alpha owes Bravo, Bravo owes Charlie, and Charlie owes Alpha. Each one waits to be paid, although most of the debt could simply cancel. To cancel it, someone has to see all the numbers, and no company wants to publish what it owes.</p>
       </section>
 
       <section className="block pr-home" aria-labelledby="out">

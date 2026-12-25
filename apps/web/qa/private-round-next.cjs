@@ -1,6 +1,6 @@
 // "Start the next round with what is left". Default: the no-wallet demo. PATH_KIND=wallets: three browsers, where each party's own browser or saved record fills in what is left.
 const { Keypair } = require("@stellar/stellar-sdk"); const { install } = require("./freighter-shim.cjs"); const { chromium, BASE, out, say, check, LONG, title, button, press, settledOrError, noSidewaysScroll, axe } = require("./private-round-lib.cjs");
-const NAMES = ["Acacia owes Baobab", "Baobab owes Cedar", "Cedar owes Acacia"]; const N = ["Acacia", "Baobab", "Cedar"];
+const NAMES = ["Alpha owes Bravo", "Bravo owes Charlie", "Charlie owes Alpha"]; const N = ["Alpha", "Bravo", "Charlie"];
 const settled = async (page) => { await settledOrError(page, title(page, "Settled")); say(`SETTLED ${await page.getByRole("link", { name: "See the transaction" }).getAttribute("href", LONG)}`); };
 async function finishDemo(page) { // from "Set limits" to "Settled"
   await press(page, "Set limits"); await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement"));
@@ -12,7 +12,7 @@ async function demo(browser) {
   await page.goto(`${BASE}/private`); await press(page, "Start a test round"); await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts"));
   await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); await finishDemo(page); const first = page.url();
   const next = page.locator("[aria-labelledby=pr-next]"); await next.waitFor(LONG); const text = await next.innerText();
-  check(text.includes("Acacia owes Baobab 20 and Baobab owes Cedar 10") && text.includes("Cedar owes Acacia nothing now") && text.includes("not a full circle"), "it lists what is left and explains the missing link");
+  check(text.includes("Alpha owes Bravo 20 and Bravo owes Charlie 10") && text.includes("Charlie owes Alpha nothing now") && text.includes("not a full circle"), "it lists what is left and explains the missing link");
   check(text.includes("Stellar does not link the rounds"), "it says Stellar does not link the rounds"); await axe(page, "settled"); await noSidewaysScroll(page, "settled"); await page.screenshot({ path: `${out}/next-1-settled.png`, fullPage: true });
   await press(page, "Start the next round"); await settledOrError(page, page.waitForURL((u) => u.href !== first, LONG)); await settledOrError(page, title(page, "Enter the debts"));
   check((await page.getByLabel(NAMES[0]).inputValue()) === "20" && (await page.getByLabel(NAMES[1]).inputValue()) === "10", "the remaining 20 and 10 are filled in");
@@ -30,16 +30,16 @@ async function wallets(browser) {
   await boss.goto(`${BASE}/private`); await boss.getByText("Use three separate wallets").click(); for (let i = 0; i < 3; i++) await boss.getByLabel(`${N[i]}'s address`).fill(keys[i].publicKey());
   await press(boss, "Create the round"); await settledOrError(boss, title(boss, "Wait for all three companies")); const first = boss.url(); await joinAll(first);
   await Promise.all(P.map(async (p, i) => { await p.getByLabel(NAMES[i]).fill(debts[i]); await press(p, "Enter the debt"); })); await Promise.all(P.map((p) => settledOrError(p, title(p, "Accept the debts")))); await Promise.all(P.map((p) => press(p, "Accept"))); await Promise.all(P.map((p) => settledOrError(p, title(p, "Set limits"))));
-  // Acacia may pay 5 and receives nothing back from C beyond 10, so Acacia owes Baobab 15, Baobab owes Cedar 5 and Cedar owes Acacia 0 at the end.
+  // Alpha may pay 5 and receives nothing back from C beyond 10, so Alpha owes Bravo 15, Bravo owes Charlie 5 and Charlie owes Alpha 0 at the end.
   const caps = ["5", "0", "0"]; await Promise.all(P.map(async (p, i) => { for (const [l, x] of [["Balance you declare", "1000"], ["Keep at least", "0"], ["Pay at most", caps[i]], ["Receive at least", "0"]]) await p.getByLabel(l).fill(x); await press(p, "Set limits"); }));
-  await Promise.all([boss, ...P].map((p) => settledOrError(p, title(p, "Make the proof")))); await press(P[0], "Get 1,000 CLRTEST for Acacia"); await P[0].locator(".pr-note[role=status]").waitFor(LONG); await P[0].locator(".pr-note[role=status]").waitFor({ state: "detached", ...LONG });
+  await Promise.all([boss, ...P].map((p) => settledOrError(p, title(p, "Make the proof")))); await press(P[0], "Get 1,000 CLRTEST for Alpha"); await P[0].locator(".pr-note[role=status]").waitFor(LONG); await P[0].locator(".pr-note[role=status]").waitFor({ state: "detached", ...LONG });
   await press(boss, "Make the proof"); await settledOrError(boss, title(boss, "Approve the settlement")); await press(boss, "Copy approval request"); const request = await boss.evaluate(() => navigator.clipboard.readText());
   const approvals = await Promise.all(P.map(async (p, i) => { await p.getByLabel("Approval request").fill(request); await press(p, "Open the request"); await title(p, "Approve the settlement"); await press(p, `Approve as ${N[i]}`); await settledOrError(p, button(p, "Copy approval").waitFor(LONG)); return p.evaluate(() => Object.values(JSON.parse(localStorage.getItem(`clearing.private-round.${localStorage.getItem("clearing.private-round.last")}`)).signed)[0]); }));
   for (const a of approvals) { await boss.getByLabel("Approval from a company").fill(a); await press(boss, "Add approval"); } await press(boss, "Settle on Testnet"); await settled(boss); await Promise.all(P.map((p) => title(p, "Settled")));
   await Promise.all(P.map((p) => p.getByText("This browser will fill in what is left").or(p.getByText("Nothing is left")).first().waitFor(LONG)));
   const left = await Promise.all(P.map((p) => p.evaluate(() => JSON.parse(localStorage.getItem(`clearing.private-round.${localStorage.getItem("clearing.private-round.last")}`)).remaining.amounts))); say(`left: ${JSON.stringify(left)}`);
   check(left.every((l, i) => Object.keys(l).length === 2 && l[i] !== undefined), "each browser records only its own two debts"); const now = [0, 1, 2].map((s) => left[s][s]);
-  const download = P[0].waitForEvent("download"); await press(P[0], "Download Acacia's record"); const file = await (await download).path();
+  const download = P[0].waitForEvent("download"); await press(P[0], "Download Alpha's record"); const file = await (await download).path();
 
   await press(boss, "Start the next round"); await settledOrError(boss, title(boss, "Wait for all three companies")); const second = boss.url(); check(second !== first, "the coordinator opened a new round for the same parties");
   // A loses its browser storage and must use the saved file. B and C keep theirs.

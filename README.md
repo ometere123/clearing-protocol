@@ -1,6 +1,6 @@
 # Clearing
 
-**Everyone is owed money, and nobody can pay first.** Acacia, Baobab and Cedar are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Acacia owes Baobab 100, Baobab owes Cedar 80, and Cedar owes Acacia 60. That is 240 of stuck debt, and most of it could simply cancel. But to cancel it, someone has to see every number, and no company wants to publish what it owes.
+**Everyone is owed money, and nobody can pay first.** Alpha, Bravo and Charlie are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Alpha owes Bravo 100, Bravo owes Charlie 80, and Charlie owes Alpha 60. That is 240 of stuck debt, and most of it could simply cancel. But to cancel it, someone has to see every number, and no company wants to publish what it owes.
 
 ## Three companies settle their debts. Stellar verifies it was the best possible deal, without seeing what they owed.
 
@@ -54,7 +54,7 @@ If Testnet is slow, the [finished round](https://the-clearing-protocol.vercel.ap
 
 ```mermaid
 flowchart LR
-  ABC["Acacia, Baobab and Cedar"] -- "commitments and<br/>encrypted amounts" --> R["Round contract"]
+  ABC["Alpha, Bravo and Charlie"] -- "commitments and<br/>encrypted amounts" --> R["Round contract"]
   R -. "encrypted amounts" .-> K["Coordinator's browser<br/>finds the best plan and<br/>makes a Groth16 proof"]
   K -- "proof and public inputs" --> G["Settlement contract"]
   ABC -- "each signs the exact settlement" --> G
@@ -82,12 +82,12 @@ The round in the picture:
 
 | Debt | Owed | Cleared | Still open |
 | --- | --- | --- | --- |
-| Acacia owes Baobab | 100 | 80 | 20 |
-| Baobab owes Cedar | 80 | 70 | 10 |
-| Cedar owes Acacia | 60 | 60 | 0 |
+| Alpha owes Bravo | 100 | 80 | 20 |
+| Bravo owes Charlie | 80 | 70 | 10 |
+| Charlie owes Alpha | 60 | 60 | 0 |
 | **Total** | **240** | **210** | **30** |
 
-Acacia pays at most 20. Baobab and Cedar must each receive at least 10. So Acacia pays Baobab 10 and Cedar 10, and those two payments are all the public sees.
+Alpha pays at most 20. Bravo and Charlie must each receive at least 10. So Alpha pays Bravo 10 and Charlie 10, and those two payments are all the public sees.
 
 The names are made up. In the code, the proofs and the evidence, the three companies are A, B and C.
 
@@ -155,7 +155,7 @@ It must print `EXECUTION_VERIFIED`. Use this version, not the published npm pack
 
 - **Testnet only, and not audited.** One person made the proving keys, for a demo.
 - **The coordinator sees the amounts, and the payments are public.** They also show the differences between the cleared amounts. The encrypted amounts are on the public ledger: anyone who later gets a recipient's key can read them.
-- **Your limits are not published, but a public payment can equal one.** In the example, Acacia's two public payments add up to the most it wanted to pay.
+- **Your limits are not published, but a public payment can equal one.** In the example, Alpha's two public payments add up to the most it wanted to pay.
 - **Private is for exactly three companies** and whole token amounts. A round takes 15 confirmations. Each company declares its own balance; if a payer holds too little, nothing settles.
 - **It does not always help.** When cash is not short and nobody sets limits, simple netting clears as much: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 - **In the no-wallet demo, one page plays all three companies,** with a test token, `CLRTEST`.
@@ -198,7 +198,7 @@ Guides: [/docs](https://the-clearing-protocol.vercel.app/docs) for users, [/deve
 
 </details>
 
-MIT licence. Dependencies: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Built with help from Claude Code. MIT licence. Dependencies: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## What comes next
 
