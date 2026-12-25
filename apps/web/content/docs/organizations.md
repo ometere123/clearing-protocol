@@ -2,7 +2,7 @@
 title: Organizations, networks and permissions
 group: Concepts
 order: 11
-summary: Application roles, organizations and cross-organization networks.
+summary: Who can do what, and how companies share a network.
 ---
 ## Organizations
 

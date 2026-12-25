@@ -2,7 +2,7 @@
 title: Clearing Frontier
 group: Optimization
 order: 21
-summary: The cash-versus-discharge trade-off curve.
+summary: How much more debt clears when more cash is allowed.
 ---
 The **Frontier** answers: *for each cap on one party's outbound cash (`party`, `caps[]`), what is the most that can be discharged?* `POST /v1/frontier` runs the exact solver at a set of caps and returns a point per cap with status `OPTIMAL`, `INFEASIBLE` or `FEASIBLE_ONLY`.
 

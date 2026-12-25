@@ -2,7 +2,7 @@
 title: Glossary
 group: Help
 order: 73
-summary: Terms used across the portals.
+summary: What the words mean.
 ---
 | Term | Definition |
 |---|---|

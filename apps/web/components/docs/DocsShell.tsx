@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
+import { LINKS } from "@/components/SiteNav";
 import { Wordmark } from "@/components/Wordmark";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import type { NavGroup } from "@/lib/docs/content";
+import { PAGES } from "@/lib/docs/pages";
 import { LANGS, type Lang } from "@/lib/docs/examples";
 
 const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "curl", setLang: () => {} });
@@ -41,6 +43,10 @@ function Search({ section, onClose }: { section: string; onClose: () => void }) 
   );
 }
 
+/** The way back from the developer pages. It is only in the side menu, not in "previous" and "next". */
+const ALL_DOCS: NavGroup = { title: "Docs", items: [{ href: "/docs", title: "All docs" }] };
+const REFERENCE = "Reference";
+
 export function DocsShell({ section, nav, children }: { section: "docs" | "developers"; nav: NavGroup[]; children: React.ReactNode }) {
   const path = usePathname() ?? "/"; const [drawer, setDrawer] = useState(false); const [search, setSearch] = useState(false);
   const [lang, setLangState] = useState<Lang>("curl");
@@ -57,34 +63,32 @@ export function DocsShell({ section, nav, children }: { section: "docs" | "devel
     const h = (e: MouseEvent) => { const b = (e.target as HTMLElement).closest("[data-copy]") as HTMLElement | null; if (!b) return; const code = b.closest(".codeblock")?.querySelector("code")?.textContent ?? ""; navigator.clipboard?.writeText(code).then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }, () => { b.textContent = "Copy failed"; }); };
     document.addEventListener("click", h); return () => document.removeEventListener("click", h);
   }, []);
-  const isOpen = (g: NavGroup) => open[g.title] ?? g.items.some((i) => path === i.href || path.startsWith(i.href + "/"));
+  const here = (g: NavGroup) => g.items.some((i) => path === i.href || path.startsWith(i.href + "/"));
+  const part = (title: string, isOpen: boolean, inside: () => React.ReactNode) => (
+    <div key={title} className="dx-group">
+      <button className="dx-gt" aria-expanded={isOpen} onClick={() => setOpen({ ...open, [title]: !isOpen })}><span>{title}</span><i aria-hidden="true">{isOpen ? "–" : "+"}</i></button>
+      {isOpen && inside()}
+    </div>);
+  const group = (g: NavGroup) => part(g.title, open[g.title] ?? here(g), () => <ul>{g.items.map((i) => <li key={i.href}><Link href={i.href} aria-current={path === i.href ? "page" : undefined}>{i.title}{i.badge && <em>{i.badge}</em>}</Link></li>)}</ul>);
   return (
     <LangCtx.Provider value={{ lang, setLang }}>
       <div className="dx">
         <header className="dx-bar">
           <div className="dx-barin">
             <Link href="/" className="dx-brand" aria-label="Clearing home"><Wordmark /></Link>
-            <nav className="dx-sections" aria-label="Documentation portals">
-              <Link href="/docs" aria-current={section === "docs" ? "page" : undefined}>Documentation</Link>
-              <Link href="/developers" aria-current={section === "developers" && !path.startsWith("/developers/api") ? "page" : undefined}>Developers</Link>
-              <Link href="/developers/api/system" aria-current={path.startsWith("/developers/api") ? "page" : undefined}>API reference</Link>
-              <Link href="/developers/playground" aria-current={path.startsWith("/developers/playground") ? "page" : undefined}>Playground</Link>
+            <nav className="dx-sections" aria-label="Primary">
+              {LINKS.map(([href, name]) => <Link key={href} href={href} aria-current={href === "/docs" ? (path === href ? "page" : "true") : undefined}>{name}</Link>)}
             </nav>
             <span className="spacer" />
-            <span className="chip info dx-hide-s dx-hide-m" title="Documented API version">API v1</span>
+            {section === "developers" && <span className="chip info dx-hide-s dx-hide-m" title="Documented API version">API v1</span>}
             <span className="chip warn" title="Every example runs against Stellar Testnet; test assets have no value">Testnet</span>
             <button className="btn dx-searchbtn" onClick={() => setSearch(true)} aria-label="Search (press slash or Ctrl K)">Search <kbd>/</kbd></button>
-            <Link className="btn btn-primary dx-hide-s" href="/app">Open app</Link>
           </div>
           <div className="dx-subbar"><button className="btn dx-menu" aria-expanded={drawer} aria-controls="dx-nav" onClick={() => setDrawer(!drawer)}>{drawer ? "Close" : "Contents"}</button></div>
         </header>
         <div className="dx-grid">
           <nav id="dx-nav" className={`dx-nav ${drawer ? "open" : ""}`} aria-label={`${section === "docs" ? "Documentation" : "Developer"} navigation`}>
-            {nav.map((g) => (
-              <div key={g.title} className="dx-group">
-                <button className="dx-gt" aria-expanded={isOpen(g)} onClick={() => setOpen({ ...open, [g.title]: !isOpen(g) })}><span>{g.title}</span><i aria-hidden="true">{isOpen(g) ? "–" : "+"}</i></button>
-                {isOpen(g) && <ul>{g.items.map((i) => <li key={i.href}><Link href={i.href} aria-current={path === i.href ? "page" : undefined}>{i.title}{i.badge && <em>{i.badge}</em>}</Link></li>)}</ul>}
-              </div>))}
+            {section === "docs" ? <>{PAGES.map(group)}{part(REFERENCE, open[REFERENCE] ?? nav.some(here), () => <div className="dx-sub">{nav.map(group)}</div>)}</> : [...nav, ALL_DOCS].map(group)}
           </nav>
           <div className="dx-main" id="dx-main">{children}</div>
         </div>

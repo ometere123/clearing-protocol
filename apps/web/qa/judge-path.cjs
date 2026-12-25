@@ -10,7 +10,7 @@ const check = (ok, what) => { if (!ok) throw new Error(`CHECK FAILED: ${what}`);
     const page = await (await browser.newContext({ viewport: { width, height: 900 } })).newPage(); page.setDefaultTimeout(30_000); const errors = []; page.on("pageerror", (e) => errors.push(e.message));
     const text = async () => (await page.locator("main").innerText()).replace(/\s+/g, " "); const shot = (n) => page.screenshot({ path: `${out}/judge-${n}-${width}.png`, fullPage: true });
     const shows = async (re, what) => { await page.waitForFunction((src) => new RegExp(src, "i").test(document.querySelector("main").innerText.replace(/\s+/g, " ")), re.source).catch(() => {}); check(re.test(await text()), `${width}px ${what}`); };
-    await page.goto(BASE); await page.locator("main").getByRole("link", { name: /Standard|demo/i }).first().click(); await page.waitForURL(/\/demo/);
+    await page.goto(BASE); await page.locator("main").getByRole("link", { name: "Use public amounts." }).first().click(); await page.waitForURL(/\/demo/);
     const cap = page.getByLabel("Spend cap of A"); await cap.waitFor(); check(await cap.inputValue() === "20", `${width}px demo: A may spend only 20`);
     await shows(/\b240\b.*\b210\b/, "demo: 240 owed, 210 cleared"); const first = await text(); check(/\b30\b/.test(first) && /\b20\b/.test(first), `${width}px demo: 20 in cash, 30 open`); await shot("demo-20");
     await cap.fill("10"); await shows(/No plan can satisfy every limit/, "demo: with a cap of 10, no plan can work, and that is proven"); await shows(/verified/, "demo: the proof is checked"); await shot("demo-10");

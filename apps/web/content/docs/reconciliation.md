@@ -2,7 +2,7 @@
 title: Financial reconciliation
 group: Settlement
 order: 32
-summary: How D1, the contract and events are cross-checked.
+summary: How our records are compared with Stellar.
 ---
 The Worker runs a per-minute cron indexer that reads contract events from Stellar RPC and writes them to D1. `/v1/health` reports the indexer's lag, the number of reconciliation **discrepancies** (D1 state disagreeing with chain events), and the last migration. In production the check reported lag 2 and 0 discrepancies.
 

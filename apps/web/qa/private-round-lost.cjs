@@ -1,7 +1,7 @@
 // Lost answers. The browser really sends each transaction to Testnet, but this test cuts the reply, reloads the page or blocks its storage.
 // The page must never say that no money moved when it may have, and the round must still be able to finish.
 const { chromium, BASE, say, check, LONG, title, button, press, settledOrError } = require("./private-round-lib.cjs");
-const NONE = /No money moved/; const UNKNOWN = /cannot tell yet if money moved/; const ONCE = /Money moved once/; const N = ["A", "B", "C"];
+const NONE = /No money moved/; const UNKNOWN = /cannot tell yet if money moved/; const ONCE = /Money moved once/; const N = ["Alpha", "Bravo", "Charlie"];
 const alertOf = (page, code) => page.locator(`[role=alert][data-code=${code}]`); const main = async (page) => (await page.locator(".pr").innerText()).replace(/\s+/g, " ");
 async function open(browser, name) {
   const page = await (await browser.newContext()).newPage(); const net = { loseSends: 0, reads: "up", cutReadsAfter: null, sends: 0, hold: null }; page.on("pageerror", (e) => { console.error(`${name}: ${e.message}`); process.exit(1); });
@@ -12,11 +12,11 @@ async function open(browser, name) {
   });
   await page.goto(`${BASE}/private`); return { page, net };
 }
-const approveAll = async (page) => { for (const p of N) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: `Party ${p}` }).getByText("Approved").waitFor(LONG)); } };
+const approveAll = async (page) => { for (const p of N) { await press(page, `Approve as ${p}`); await settledOrError(page, page.locator(".pr-list li", { hasText: new RegExp(`^${p}`) }).getByText("Approved").waitFor(LONG)); } };
 
 /** Every step loses one reply and is followed by a reload. The amounts must survive, or nobody could approve. */
 async function lostEverywhere(browser) {
-  const { page, net } = await open(browser, "lost everywhere"); await press(page, "Start with throwaway keys"); await settledOrError(page, title(page, "Enter the debts"));
+  const { page, net } = await open(browser, "lost everywhere"); await press(page, "Start a test round"); await settledOrError(page, title(page, "Enter the debts"));
   for (const [step, press1, next] of [["Enter the debts", "Enter the debts", "Accept the debts"], ["Accept the debts", "Accept all 3", "Set limits"], ["Set limits", "Set limits", "Make the proof"]]) {
     net.loseSends = 1; await press(page, press1); await Promise.race([alertOf(page, "UNCONFIRMED").waitFor(LONG), title(page, next)]); check(net.loseSends === 0, `${step}: one reply was lost`); await page.reload(); await settledOrError(page, title(page, next)); check(true, `${step}: after a reload the page goes on from what the chain says`);
   }
@@ -34,8 +34,8 @@ async function lostEverywhere(browser) {
 
 /** The opening reply is lost; later the settlement succeeds but the page cannot read it, and before that the browser refuses to store anything. */
 async function settledButUnread(browser) {
-  const { page, net } = await open(browser, "settled but unread"); net.loseSends = 1; await press(page, "Start with throwaway keys"); await alertOf(page, "UNCONFIRMED").waitFor(LONG); check(/round=[0-9a-f]{64}/.test(page.url()), "a round whose opening was not confirmed keeps its address"); await page.reload();
-  for (const p of N) await press(page, `Join as party ${p}`); check(true, "and it can go on after a reload");
+  const { page, net } = await open(browser, "settled but unread"); net.loseSends = 1; await press(page, "Start a test round"); await alertOf(page, "UNCONFIRMED").waitFor(LONG); check(/round=[0-9a-f]{64}/.test(page.url()), "a round whose opening was not confirmed keeps its address"); await page.reload();
+  for (const p of N) await press(page, `Join as ${p}`); check(true, "and it can go on after a reload");
   await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts")); await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); await press(page, "Set limits"); await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement")); await approveAll(page);
   const before = net.sends; await page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; }); await press(page, "Settle on Testnet"); await alertOf(page, "STORAGE").waitFor(LONG); check(net.sends === before && NONE.test(await main(page)), "if the browser cannot store that it settles, it does not send");
   await page.evaluate(() => { Storage.prototype.setItem = window.__set; }); net.cutReadsAfter = "getTransaction";
@@ -47,7 +47,7 @@ async function settledButUnread(browser) {
 }
 /** The page reads the settled round by itself just before the action finds that it cannot read the result. The late message must not stay. */
 async function settledSeenFirst(browser) {
-  const { page, net } = await open(browser, "settled, seen first"); await press(page, "Start with throwaway keys"); await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts")); await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); await press(page, "Set limits"); await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement")); await approveAll(page);
+  const { page, net } = await open(browser, "settled, seen first"); await press(page, "Start a test round"); await settledOrError(page, title(page, "Enter the debts")); await press(page, "Enter the debts"); await settledOrError(page, title(page, "Accept the debts")); await press(page, "Accept all 3"); await settledOrError(page, title(page, "Set limits")); await press(page, "Set limits"); await settledOrError(page, title(page, "Make the proof")); await press(page, "Make the proof"); await settledOrError(page, title(page, "Approve the settlement")); await approveAll(page);
   net.hold = () => title(page, "Settled"); net.cutReadsAfter = "getTransaction"; await press(page, "Settle on Testnet"); await page.waitForFunction(() => document.querySelector(".pr h2")?.textContent === "Settled", null, LONG); while (net.reads === "up") await page.waitForTimeout(100); await page.waitForTimeout(3000);
   check(await alertOf(page, "SETTLED_UNREAD").count() === 0 && !NONE.test((await main(page)).split("Try to cheat")[0]), "the settled round is shown, and nothing claims that it could not be read");
 }

@@ -6,8 +6,9 @@ import { WalletError, connectWallet, signAuth } from "@/lib/wallet";
 import { WALLET_NEXT } from "@/lib/problem";
 import deploymentJson from "./deployment.json";
 import { Chain, TESTNET, fromBase64, keypairSigner, type EntrySigner } from "./lib/chain.ts";
-import { DEMO_MINT, PARTY_NAMES, PrivateRound, RoundError, type RoundCode, creditorOf, explain, isSettledRecord, moneyIn, mintTestToken, openRecord, tokenBalance, type Deployment, type Proposal, type Review, type RoundView } from "./lib/round.ts";
+import { DEMO_MINT, PrivateRound, RoundError, type RoundCode, creditorOf, explain, isSettledRecord, moneyIn, mintTestToken, openRecord, tokenBalance, type Deployment, type Proposal, type Review, type RoundView } from "./lib/round.ts";
 import { browserProver } from "./lib/prover.ts";
+import { COMPANIES } from "./lib/names.ts";
 import * as store from "./lib/store.ts";
 
 export const deployment = deploymentJson as Deployment;
@@ -99,7 +100,7 @@ export function useRound() {
     const mine = current.current!.parties[party];
     if (mine?.signingSecret) { const k = Keypair.fromSecret(mine.signingSecret); return { source: k, signer: keypairSigner(k) }; }
     const address = view?.parties[party]?.address;
-    if (!address || wallet !== address) throw new RoundError("NOT_PARTICIPANT", `This step belongs to party ${PARTY_NAMES[party]}.`, `Connect party ${PARTY_NAMES[party]}'s wallet.`);
+    if (!address || wallet !== address) throw new RoundError("NOT_PARTICIPANT", `This step belongs to ${COMPANIES[party]}.`, `Connect ${COMPANIES[party]}'s wallet.`);
     return { source: await fundedRelay(), signer: { address, signPreimage: async (p) => fromBase64(await signAuth(p, address, TESTNET.passphrase)) } };
   }, [view, wallet]);
   const controls = useMemo(() => [0, 1, 2].filter((i) => saved?.parties[i]?.signingSecret || (wallet !== null && view?.parties[i]?.address === wallet)), [saved, view, wallet]);
@@ -113,7 +114,7 @@ export function useRound() {
     open(s);
   };
   /** `before` continues a settled demo round with the same three throwaway accounts. */
-  const createJudge = (ledgers: number, before?: store.Saved) => run(before ? "Opening the next round with the same three accounts" : "Creating three throwaway Testnet accounts and opening the round", async () => {
+  const createJudge = (ledgers: number, before?: store.Saved) => run(before ? "Opening the next round with the same three accounts" : "Opening three test accounts and the round", async () => {
     const s = store.newSaved(PrivateRound.newId(), "judge"); const people = [0, 1, 2].map((i) => (before ? Keypair.fromSecret(before.parties[i]!.signingSecret!) : Keypair.random()));
     s.coordinator = store.packKey(createEncryptionKey()); people.forEach((k, i) => { s.parties[i] = store.newParty(k); });
     if (before) { s.relaySecret = before.relaySecret; s.continues = before.roundId; }
@@ -128,7 +129,7 @@ export function useRound() {
   });
   const createWallet = (addresses: string[], token: string, ledgers: number) => run("Opening the round on Testnet", async () => {
     if (addresses.some((a) => !StrKey.isValidEd25519PublicKey(a)) || new Set(addresses).size !== 3) throw new RoundError("BAD_PARTICIPANTS", "These are not three different Stellar addresses.");
-    if (!StrKey.isValidContract(token)) throw new RoundError("BAD_TOKEN", "This is not a token contract address.");
+    if (!StrKey.isValidContract(token)) throw new RoundError("BAD_TOKEN", "This is not a token address.");
     const s = store.newSaved(PrivateRound.newId(), "wallet"); s.coordinator = store.packKey(createEncryptionKey());
     const relayKey = Keypair.fromSecret(s.relaySecret); await chain.fund(relayKey.publicKey());
     await Promise.all(addresses.map((a) => chain.fundIfNew(a))); const expires = (await chain.ledger()) + ledgers;
@@ -140,8 +141,8 @@ export function useRound() {
     const { source, signer } = await actor(party);
     await round!.join(source, signer, store.partyKey(current.current!.parties[party]!).public); await reread();
   });
-  const needKey = (party: number) => { const p = current.current!.parties[party]; if (!p) throw new RoundError("NO_KEY", "This browser does not hold this party's private key for the round."); return p; };
-  const enterDebts = (amounts: Record<number, bigint>) => run("Encrypting and committing the debts", async () => {
+  const needKey = (party: number) => { const p = current.current!.parties[party]; if (!p) throw new RoundError("NO_KEY", "This browser does not hold this company's private key for the round."); return p; };
+  const enterDebts = (amounts: Record<number, bigint>) => run("Encrypting the debts and sending them to Stellar", async () => {
     const v = (await refresh())!;
     const results = await Promise.allSettled(Object.entries(amounts).filter(([slot]) => ["empty", "rejected"].includes(v.debts[Number(slot)]!.state)).map(async ([k, amount]) => {
       const slot = Number(k); needKey(slot); const { source, signer } = await actor(slot);
@@ -149,7 +150,7 @@ export function useRound() {
     }));
     await reread(); const bad = results.find((r) => r.status === "rejected"); if (bad) throw (bad as PromiseRejectedResult).reason;
   });
-  const answerDebts = (slots: number[], accept: boolean) => run(accept ? "Recording acceptance" : "Rejecting the debt", async () => {
+  const answerDebts = (slots: number[], accept: boolean) => run(accept ? "Accepting the debts" : "Rejecting the debt", async () => {
     const v = (await refresh())!;
     const results = await Promise.allSettled(slots.map(async (slot) => {
       const c = creditorOf(slot); const mine = needKey(c); const { source, signer } = await actor(c);
@@ -161,7 +162,7 @@ export function useRound() {
     await reread(); const bad = results.find((r) => r.status === "rejected"); if (bad) throw (bad as PromiseRejectedResult).reason;
   });
   const readAsCreditor = useCallback(async (slot: number) => { const mine = current.current?.parties[creditorOf(slot)]; return mine && view ? (await round!.readDebt(view, slot, store.partyKey(mine), "creditor")).amount : null; }, [round, view]);
-  const setLimits = (policies: Record<number, store.SavedPolicy>) => run("Encrypting and committing the limits", async () => {
+  const setLimits = (policies: Record<number, store.SavedPolicy>) => run("Encrypting the limits and sending them to Stellar", async () => {
     const v = (await refresh())!; update((s) => { s.proposal = undefined; s.signed = {}; });
     const results = await Promise.allSettled(Object.entries(policies).map(async ([k, p]) => {
       const party = Number(k); needKey(party); const { source, signer } = await actor(party);
@@ -186,9 +187,9 @@ export function useRound() {
     update((s) => { s.proposal = p; s.signed = {}; });
   });
   const reviewFor = useCallback((v: RoundView, s: store.Saved, party: number) => {
-    const mine = s.parties[party]; if (!mine) throw new RoundError("NO_KEY", "This browser does not hold this party's private key for the round.");
+    const mine = s.parties[party]; if (!mine) throw new RoundError("NO_KEY", "This browser does not hold this company's private key for the round.");
     // The chain names the debts and limits that count; this browser knows what it agreed to under each name.
-    const limits = mine.limits[String(v.parties[party]!.policy)]; if (!limits) throw new RoundError("NO_KEY", "This browser does not know the limits this party set.");
+    const limits = mine.limits[String(v.parties[party]!.policy)]; if (!limits) throw new RoundError("NO_KEY", "This browser does not know the limits this company set.");
     const owed = Object.fromEntries([party, (party + 2) % 3].flatMap((slot) => { const x = mine.debts[String(v.debts[slot]!.commitment)]; return x === undefined ? [] : [[slot, BigInt(x)]]; }));
     return new PrivateRound(chain, deployment, s.roundId).review(v, s.proposal!, party, store.partyKey(mine), owed, policyOf(limits));
   }, []);
@@ -199,7 +200,7 @@ export function useRound() {
   });
   const addApproval = (text: string) => run("Reading the approval", async () => {
     let entry: string, who: string | null; try { entry = text.trim(); who = Chain.entryAddress(entry); } catch { throw new RoundError("BAD_APPROVAL", "This is not an approval."); }
-    if (!who || !view!.parties.some((p) => p.address === who)) throw new RoundError("BAD_APPROVAL", "This approval is not from one of the three parties.");
+    if (!who || !view!.parties.some((p) => p.address === who)) throw new RoundError("BAD_APPROVAL", "This approval is not from one of the three companies.");
     update((s) => { s.signed[who!] = entry; });
   });
   const settle = () => run("Settling on Stellar Testnet", async () => {
@@ -214,16 +215,16 @@ export function useRound() {
     // From here the money has moved. Nothing below may say otherwise.
     let stored = true; try { keep((x) => { x.transaction = done.hash; delete x.sentAt; }); } catch { stored = false; }
     try { await refresh(); } catch { throw new RoundError("SETTLED_UNREAD", `The settlement went through in transaction ${done.hash.slice(0, 10)}…, but the page could not read the result.`); }
-    if (!stored) throw new RoundError("STORAGE", "The settlement went through, but this browser could not store its record.", "Download each party's record below before you close this page.", "once");
+    if (!stored) throw new RoundError("STORAGE", "The settlement went through, but this browser could not store its record.", "Download each company's record below before you close this page.", "once");
   });
   /** Judge only: asks the live contract to run a deliberately wrong settlement and reports its refusal. Nothing is sent to the ledger. */
-  const attack = (kind: Attack) => run("Asking the contract to run a wrong settlement", async () => {
+  const attack = (kind: Attack) => run("Asking Stellar to run a wrong settlement", async () => {
     const s = current.current!; const p = s.proposal!; const source = await fundedRelay(); let answer: RoundError | null = null;
     try {
       if (kind === "signature") await chain.simulate(source, p.prepared, p.prepared.entries.map((e) => s.signed[Chain.entryAddress(e) ?? ""]).filter((e): e is string => Boolean(e)).slice(0, 2));
       else await chain.prepare(source.publicKey(), deployment.gate, "settle_private", round!.tampered(p, kind));
     } catch (e) { answer = explain(e, deployment); }
-    if (!answer) throw new RoundError("ATTACK_ACCEPTED", "The contract did not refuse this.");
+    if (!answer) throw new RoundError("ATTACK_ACCEPTED", "Stellar did not refuse this.");
     if (answer.code !== REFUSED_WITH[kind]) throw answer;
     setRefusals((r) => ({ ...r, [kind]: answer!.message }));
   });
@@ -265,9 +266,9 @@ export function useRound() {
     if (earlier !== "known") return null;
     return store.carriedOver(view.token, view.parties.map((p) => p.address), saved.roundId)?.amounts ?? null;
   }, [view, saved, loaded, earlier]);
-  const loadRecord = (file: File) => run("Checking the record against the chain", async () => {
+  const loadRecord = (file: File) => run("Checking the record against Stellar", async () => {
     const r = await openRecord(chain, deployment, await file.text());
-    if (r.view.token !== view!.token || r.view.parties.map((p) => p.address).join() !== view!.parties.map((p) => p.address).join()) throw new RoundError("BAD_RECORD", "This record is for other parties, another order or another token.");
+    if (r.view.token !== view!.token || r.view.parties.map((p) => p.address).join() !== view!.parties.map((p) => p.address).join()) throw new RoundError("BAD_RECORD", "This record is for other companies, another order or another token.");
     setLoaded(r.amounts);
   });
   /** Coordinator only. Opens a new round; both sides of every debt accept again. */

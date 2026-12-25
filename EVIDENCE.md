@@ -28,7 +28,7 @@ One page for every claim, how to check it, and every attack we tried. Everything
 | The optimizer solves 5,000 companies and 20,000 debts in 12 to 24 seconds | PROVEN, if every debt may be paid in part | `benchmarks/scale.json`. Made-up networks. They cannot settle in one transaction |
 | With the same limits, Clearing cleared more than plain netting in 307 of 718 made-up networks and never less | PROVEN | [benchmarks/RESULTS.md](benchmarks/RESULTS.md). It cannot do worse by design, because this is what it maximises |
 | Netting saves companies money in real life | NOT PROVEN | We replayed a week of public payments, which are not debts. The result depends on the day, and for the whole week netting pairs alone gives almost the same. Without the issuer of USDC the sample is small: 33.5% less money moved, against 20.0% with pairs. It shows payments, not debts. See [docs/SCALE.md](docs/SCALE.md) |
-| Companies want this | NOT PROVEN | Nobody has been interviewed yet |
+| Companies want this | NOT PROVEN | – |
 
 ## Claims: Private
 
@@ -42,7 +42,7 @@ One page for every claim, how to check it, and every attack we tried. Everything
 | The plan clears the most possible, then moves the least cash | PROVEN | Compared with exhaustive search; 209 other plans for a small round all refused by the circuit |
 | Money moves only with a valid proof and all three signatures, once | PROVEN | Threat table below |
 | Payments come only from the proven numbers | PROVEN | `settle_private` takes a round, a proof and public inputs, and no amount or transfer list |
-| Debts, cleared and remaining amounts, limits and totals are not published | PROVEN, within limits | The page test checks that no salt or key appears in any request during a round, and that a stranger's screen shows no private amount. Secrecy itself rests on Poseidon, Groth16 and AES-GCM. A company that shows one debt gives away that one amount |
+| Debts, cleared and remaining amounts, and totals are not published. Limits are not published either, but a public payment can equal one | PROVEN, within limits | The page test checks that no salt or key appears in any request during a round, and that a stranger's screen shows no private amount. Secrecy itself rests on Poseidon, Groth16 and AES-GCM. A company that shows one debt gives away that one amount |
 | A company can show one remaining debt, and a contract on Stellar confirms it | PROVEN | Contract tests in `contracts/debt-statement/src/test.rs` run the real round, proof and settlement: all three right amounts are confirmed; a wrong amount, a swapped debt, a wrong secret number and an unsettled round are refused. Deployed on 24 December: [`71fee9ad…`](https://stellar.expert/explorer/testnet/tx/71fee9ad3c8e7592ed1e9c7adaed12b41307cacedd4e22469e658ee8e9af45e5). The page test checks a fresh round at 1280 and 390 px, and that the link's secret number never reaches the website's server |
 | Changing any one of the 16 public inputs breaks the proof | PROVEN | Verifier test `accepts_the_proof_and_refuses_a_change_to_any_public_input` |
 | The deployed contracts match this source | PROVEN | The private contracts' code hashes were read from Testnet and equal a local build: `scripts/check-contract-hashes.sh`, `scripts/check-deployed-contracts.mts` |
@@ -90,7 +90,7 @@ Each attack ran against the deployed contracts and in a contract test in `contra
 
 ## Attacks and other threats: Standard
 
-The tests are in `contracts/clearing/src/test/`, `apps/api/test/` and `packages/*/test/`. Transactions are listed in [docs/EVIDENCE.md](docs/EVIDENCE.md). The full list, row by row, is [docs/SECURITY_MATRIX_STATUS.md](docs/SECURITY_MATRIX_STATUS.md).
+The tests are in `contracts/clearing/src/test/`, `apps/api/test/` and `packages/*/test/`. Transactions are listed in [docs/EVIDENCE.md](docs/EVIDENCE.md). The full list, row by row, is [docs/SECURITY_MATRIX_STATUS.md](docs/internal/SECURITY_MATRIX_STATUS.md).
 
 | Attack | Test | On Testnet |
 | --- | --- | --- |

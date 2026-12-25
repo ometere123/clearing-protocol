@@ -30,7 +30,7 @@ export function CheckDebt() {
       <header className="stack">
         <span className="eyebrow">Private round · Stellar Testnet</span>
         <h1 className="h2">Check one debt</h1>
-        <p className="lede">A company can show you one debt from a private round. Stellar confirms it. Everything else in the round stays hidden.</p>
+        <p className="lede">A company can show you one debt from a private round. Stellar confirms it. The other debts stay hidden.</p>
       </header>
       <section className="card pr-step" aria-labelledby="pr-title" aria-busy={busy}>
         {!shown ? <>

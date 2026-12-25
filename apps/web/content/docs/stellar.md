@@ -2,7 +2,7 @@
 title: Stellar integration
 group: Platform
 order: 50
-summary: Soroban, SAC tokens, auth entries and the deployed Testnet addresses.
+summary: How Clearing uses Stellar, and the addresses on Testnet.
 ---
 Clearing uses Soroban (`soroban-sdk` 30) with Stellar Asset Contracts (SAC) for tokens. Authorization uses Soroban auth entries; the SDK builds preimages and the wallet signs. Testnet deployment:
 

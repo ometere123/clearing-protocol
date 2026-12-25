@@ -2,7 +2,7 @@
 title: Obligation lifecycle
 group: Concepts
 order: 12
-summary: Registered, accepted, disputed, resolved, cancelled, discharged.
+summary: "The life of a debt: entered, accepted, disputed, cancelled or cleared."
 ---
 Every obligation is a Soroban contract record with a state machine.
 

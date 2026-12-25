@@ -11,7 +11,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 
 ## What nobody has shown yet
 
-- **No customers, interviews, pilots or savings.** We made up every company in the demos.
+- **No customers or pilots yet.** The companies in the demos are made up.
 - The savings in the report are arithmetic on the list that you load. They are not a forecast.
 - The replayed week of USDC shows payments, not debts. Most of its money moved between Binance and the issuer of USDC, and netting that one pair gives almost the whole saving.
 
@@ -32,6 +32,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - **Exactly three companies in a circle**, one debt each.
 - **The coordinator sees every amount.** Its browser makes the proof. Only the public sees nothing but the payments.
 - The payments are public. In a circle of three they also show the differences between the cleared amounts.
+- **Your limits are not published, but a public payment can equal one.** In the 240 example, Alpha pays at most 20, and its two public payments add up to 20.
 - **The encrypted amounts and limits are stored on the public ledger.** Anyone who later gets a recipient's key can read them.
 - The demo uses a test token, `CLRTEST`. One round was settled in Circle's Testnet USDC by a script with test keys, not with wallet extensions.
 - **A link that shows one debt is a secret.** Anyone who has it can read that amount, and it cannot be taken back. The Testnet server that answers the check also sees the amount. The answer is what was left when the round settled, not what was paid later.
@@ -39,7 +40,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 - **Each company declares its own balance and reserve.** The proof uses those numbers, but the contract does not compare them with the live balance. If a company that pays holds too little, the whole settlement reverts and no money moves.
 - **It takes many confirmations.** Each company confirms five things, so a round takes 15.
 - A company that never signs can stall a round until it expires. No money moves.
-- What stays open after a round cannot be carried into the next round in a provable way yet. After the 240 example A still owes B 20 and B still owes C 10, but C owes A nothing. That is no longer a circle, so another private round needs a new debt from C to A.
+- What stays open after a round cannot be carried into the next round in a provable way yet. After the 240 example Alpha still owes Bravo 20 and Bravo still owes Charlie 10, but Charlie owes Alpha nothing. That is no longer a circle, so another private round needs a new debt from Charlie to Alpha. (The companies are made up. In the code and the evidence they are A, B and C.)
 - We have not tested what the page does if Stellar has archived its contracts. A check on every push fails if their storage runs low.
 
 ## Wallets and browsers
@@ -60,6 +61,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 
 ## What we got wrong, and corrected
 
+- Our page listed every limit as hidden. A limit is not published, but a public payment can equal one, so someone may guess it.
 - We said 32 debts fit in one settlement, then 31. The measured number is 27: we had not measured event data.
 - We estimated that signing a hash of the plan would allow 49 companies. It would not, because the event data stays the same.
 - We gave 9.52 XLM as the cost of a private settlement. That was an estimate. The normal cost is 0.08 to 0.12 XLM, and about once a month one settlement also pays 8.27 XLM of storage rent.

@@ -2,7 +2,7 @@
 title: Wallet support
 group: Platform
 order: 52
-summary: Varial (formerly Freighter) and other wallets: what is supported and exactly what was verified.
+summary: Which wallets work, and what we tested.
 ---
 Clearing needs a wallet to perform **three** distinct signing operations. A wallet that only connects and signs ordinary transactions is **not** sufficient.
 

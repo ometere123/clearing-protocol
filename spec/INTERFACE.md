@@ -15,7 +15,7 @@ Version 1, 23 December 2026. Only the lead may change this file. Code that disag
 
 ## Who sees what
 
-- Hidden from the public: each debt, each cleared and remaining amount, limits, and the three totals.
+- Hidden from the public: each debt, each cleared and remaining amount, and the three totals. Limits are not published, but a public payment can equal one.
 - Public: who takes part, who owes whom, the final payments, and timing. In a triangle the payments equal the differences between cleared amounts, so those differences are public too.
 - The coordinator's browser makes the proof and sees every amount. Each debt is also known to its debtor and creditor.
 - Encrypted openings are stored on a public ledger. Whoever later obtains a recipient's key can read them.

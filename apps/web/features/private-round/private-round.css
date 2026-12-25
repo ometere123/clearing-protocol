@@ -21,4 +21,4 @@
 .pr-attacks { border-top: 1px solid var(--divider); padding-top: 16px; } .pr-foot { font-size: 14px; }
 .pr-step .stack > .pr-pay { margin-top: 16px; }
 .pr .btn { min-height: 44px; }
-@media (max-width: 767px) { .pr-steps { grid-template-columns: repeat(7, 1fr); } .pr-steps li { font-size: 0; } .pr-steps li[aria-current] { font-size: 13px; white-space: nowrap; } .pr-steps li[aria-current="step"]:nth-child(n+5) { direction: rtl; } .pr th, .pr td { padding: 9px 10px; } }
+@media (max-width: 767px) { .pr-steps { grid-template-columns: repeat(7, 1fr); } .pr-steps li { font-size: 0; } .pr-steps li[aria-current] { font-size: 13px; white-space: nowrap; } .pr-steps li[aria-current="step"]:nth-child(n+5) { direction: rtl; } .pr th, .pr td { padding: 9px 7px; } .pr th { letter-spacing: 0; } }

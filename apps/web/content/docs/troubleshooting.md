@@ -2,7 +2,7 @@
 title: Troubleshooting
 group: Help
 order: 70
-summary: Common errors and fixes.
+summary: Common errors and how to fix them.
 ---
 | Symptom | Cause | Fix |
 |---|---|---|

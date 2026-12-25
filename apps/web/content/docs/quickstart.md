@@ -2,7 +2,7 @@
 title: Quickstart
 group: Getting started
 order: 2
-summary: Solve the flagship scenario, verify its certificate, and inspect the on-chain evidence.
+summary: Solve an example, check the answer, and look at it on Stellar.
 ---
 ## 1. Solve and verify without an account
 

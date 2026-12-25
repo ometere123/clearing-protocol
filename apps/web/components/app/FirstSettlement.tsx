@@ -31,7 +31,7 @@ export function FirstSettlement({ me, obligations, mine, failed, retry, toApprov
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>{steps.map(([done, name, text, href, label], i) => (
         <li key={name} aria-current={i === next ? "step" : undefined} style={{ padding: "12px 16px", borderBottom: "1px solid var(--ws-line)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
           <span style={{ flex: "1 1 240px" }}><b>{i + 1}. {name}</b><br /><span className="label">{text}</span></span>
-          {done ? <Pill tone="ok">Done</Pill> : i === next ? <Link className="btn btn-primary sm" href={href}>{label}</Link> : <Pill>Later</Pill>}
+          {done ? <Pill tone="ok">Done</Pill> : i === next ? <Link className="btn btn-primary sm" href={href}>{label}</Link> : <Pill>To do</Pill>}
         </li>))}</ol>
       {again && <p className="body" role="note"><b><Amount v={left} /> is still owed</b> in debts that involve you. It stays recorded on Stellar, so you can put it in the next settlement. <Link href="/app/engine?mode=standard">Plan the next settlement</Link></p>}
     </Panel>);

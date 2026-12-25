@@ -2,7 +2,7 @@
 title: Optimality certificates
 group: Optimization
 order: 22
-summary: What the certificate contains and how it is checked.
+summary: How anyone can check that a plan is the best one.
 ---
 Every solve returns a certificate: the flow, node potentials (dual values), and a per-branch record for indivisible edges. The verifier checks:
 

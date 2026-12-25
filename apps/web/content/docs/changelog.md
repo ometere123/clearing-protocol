@@ -2,7 +2,7 @@
 title: Changelog
 group: Help
 order: 74
-summary: Release notes.
+summary: What changed.
 ---
 ## Documentation portals
 - Replaced `/docs` and `/developers` with generated, source-linked portals. OpenAPI 3.1 is generated from the Worker's route registry and zod schemas; contract, SDK and CLI references are generated from the Soroban spec, TypeScript exports and CLI usage.

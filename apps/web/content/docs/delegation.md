@@ -2,7 +2,7 @@
 title: Delegated authorization and smart accounts
 group: Settlement
 order: 31
-summary: Scoped delegates in the contract; what the smart-account reference does and does not do.
+summary: How a company can let someone else approve for it, within limits.
 ---
 ## Delegation (implemented in the contract and browser)
 

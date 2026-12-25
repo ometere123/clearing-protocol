@@ -1,0 +1,1 @@
+Clearing: settle debts in a circle without publishing the amounts. The public sees two payments of 10. The three debts say: amount hidden.

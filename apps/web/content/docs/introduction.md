@@ -2,9 +2,11 @@
 title: Introduction
 group: Getting started
 order: 1
-summary: What Clearing is, what it proves, and what it deliberately does not claim.
+summary: What Clearing is, what it proves, and what it does not claim.
 ---
 Clearing is a **multilateral obligation-clearing protocol for Stellar Testnet**. Organizations record payable/receivable obligations, an exact optimizer finds the settlement plan that discharges the most value with the least cash, and a Soroban contract executes that plan atomically, if any leg fails, nothing moves.
+
+> **New here?** Start with [Private rounds](/docs/private-rounds): three companies settle a circle of debts without publishing the amounts. This page describes the engine for larger groups, where the amounts are public.
 
 > **Testnet:** Everything on this site runs on Stellar Testnet. There is no mainnet deployment, no real funds, and no custody. Test assets (CLRUSD and Circle's Testnet USDC) have no monetary value.
 

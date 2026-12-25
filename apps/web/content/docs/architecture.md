@@ -2,7 +2,7 @@
 title: Protocol architecture
 group: Platform
 order: 51
-summary: Components and trust boundaries.
+summary: The parts of the system, and what each one is trusted with.
 ---
 ```diagram
  Browser / SDK ──► Vercel (Next.js) ──/v1/*──► Cloudflare Worker (Hono) ──► D1
