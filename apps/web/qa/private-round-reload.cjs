@@ -11,5 +11,6 @@ const { chromium, BASE, say, check, LONG, title, button, press, settledOrError }
   const page_hash = () => page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith("clearing.private-round.")).map(([, v]) => (v.match(/"sentHash":"([0-9a-f]{64})"/) ?? [])[1]).find(Boolean)); for (let i = 0; i < 900 && !(await page_hash()); i++) await page.waitForTimeout(100);
   await sent; await page.reload(); say("reloaded just after the settlement was sent"); // the network has it, but the page had no answer yet
   await settledOrError(page, title(page, "Settled")); check(true, "an interrupted demo round still settles"); const link = page.getByRole("link", { name: "See the transaction" }); await link.waitFor(LONG); const hash = (await link.getAttribute("href")).match(/[0-9a-f]{64}$/)[0];
-  const tx = await (await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`)).json(); check(tx.successful === true, `the page still links its transaction ${hash}`); await browser.close(); say("PASS");
+  let tx = {}; for (let i = 0; i < 30 && tx.successful === undefined; i++) { if (i) await page.waitForTimeout(1000); tx = await (await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`)).json(); } // Horizon can learn of it a moment after the page
+  check(tx.successful === true, `the page still links its transaction ${hash}`); await browser.close(); say("PASS");
 })().catch((e) => { console.error(e.message); process.exit(1); });

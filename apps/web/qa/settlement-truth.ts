@@ -75,6 +75,9 @@ async function main() {
     console.log(`-- ${name}`); await page.goto(`${BASE}${path}`); await play(page); await context.close();
   };
   const SETTLEMENT = "/app/settlements/prop_1"; const submit = (p: Page) => p.getByRole("button", { name: "Submit settlement to Stellar Testnet" }); const said = async (p: Page) => (await p.locator("main").first().innerText()).replace(/\s+/g, " "); const confirmed = (p: Page) => p.getByText("Confirmed on chain.").waitFor();
+  /** The page has read the priorities, and the list of other invoices. Until then, a clock that jumps or a lost connection would hit those reads too. */
+  const scope = (p: Page) => p.getByRole("region", { name: "Invoices and priorities" }); const priced = async (p: Page) => { await scope(p).waitFor(); await scope(p).getByRole("cell", { name: "…", exact: true }).first().waitFor({ state: "detached" }); };
+  const loaded = async (p: Page) => { await scope(p).getByRole("table", { name: "Invoices left out, from our index" }).waitFor(); await priced(p); };
   const refuse = (code: string, s: number, message = "no"): Answer => ({ status: s, json: { error: { code, message } } });
 
   await scene("submitted, then every read is lost", SETTLEMENT, async (p) => {
@@ -83,12 +86,12 @@ async function main() {
     status = "CONFIRMED"; read = null; await confirmed(p); check(!UNKNOWN.test(await said(p)) && !NONE.test(await said(p)) && !(await p.getByText("could not be read").count()), "it keeps asking, shows the result and takes the message away");
   });
   await scene("the answer to the submit request is lost", SETTLEMENT, async (p) => {
-    await p.clock.install(); execute = () => "lost"; await submit(p).click(); await p.locator("[data-code=NETWORK]").waitFor(); check(UNKNOWN.test(await said(p)) && !NONE.test(await said(p)) && await submit(p).isDisabled(), "it cannot tell, although the plan still reads READY, and does not offer to submit again");
+    await loaded(p); await p.clock.install(); execute = () => "lost"; await submit(p).click(); await p.locator("[data-code=NETWORK]").waitFor(); check(UNKNOWN.test(await said(p)) && !NONE.test(await said(p)) && await submit(p).isDisabled(), "it cannot tell, although the plan still reads READY, and does not offer to submit again");
     await p.clock.fastForward(65_000); await p.locator("[data-code=NOT_SUBMITTED]").waitFor(); check(NONE.test(await said(p)) && await submit(p).isEnabled(), "after a minute without a trace it says that nothing was submitted, and only then offers it again");
     status = "CONFIRMED"; await p.clock.fastForward(5_000); await confirmed(p); check(!NONE.test(await said(p)), "if the settlement arrives after all, the page still notices and takes that back");
   });
   await scene("the submit request never ends", SETTLEMENT, async (p) => {
-    await p.clock.install(); await p.route("**/execute", () => { asks++; }); await submit(p).click(); await p.clock.fastForward(59_000); await p.clock.runFor(2_000); await p.locator("[data-code=NETWORK]").waitFor(); await p.clock.runFor(5_000);
+    await loaded(p); await p.clock.install(); await p.route("**/execute", () => { asks++; }); await submit(p).click(); await p.clock.fastForward(59_000); await p.clock.runFor(2_000); await p.locator("[data-code=NETWORK]").waitFor(); await p.clock.runFor(5_000);
     check(UNKNOWN.test(await said(p)) && !NONE.test(await said(p)) && await submit(p).isDisabled(), "when the request gives up after a minute, the page still cannot tell"); await p.clock.fastForward(65_000); await p.locator("[data-code=NOT_SUBMITTED]").waitFor();
     status = "CONFIRMED"; await p.clock.fastForward(5_000); await confirmed(p); check(!NONE.test(await said(p)) && asks === 1, "and it shows the result when it comes");
   });
@@ -104,7 +107,7 @@ async function main() {
     const dialog = p.getByRole("dialog"); await p.getByRole("button", { name: `Open obligation ${id(1).slice(0, 8)}…${id(1).slice(-6)}` }).click();
     await dialog.getByPlaceholder("Amount ≤ outstanding").fill("5"); const payNow = dialog.getByRole("button", { name: "Pay directly" }); await payNow.click(); await dialog.locator("[data-code=TX_UNKNOWN]").waitFor({ timeout: 60_000 });
     check(UNKNOWN.test(await dialog.innerText()) && await payNow.isDisabled(), "it cannot tell, and the Pay button is off"); await p.reload(); await p.getByRole("button", { name: `Open obligation ${id(1).slice(0, 8)}…${id(1).slice(-6)}` }).click(); await dialog.getByText("has no answer yet").waitFor(); await dialog.getByPlaceholder("Amount ≤ outstanding").fill("5"); check(await payNow.isDisabled(), "a reload does not switch it on again");
-    rows[0]!.version = 2; rows[0]!.remaining = String(95n * U); await dialog.getByText("This invoice changed on Stellar after your payment.").waitFor(); check(!NONE.test(await dialog.innerText()) && (await dialog.innerText()).includes("95") && payments === 1, "when the payment arrives, the page shows what is still owed. One payment was sent");
+    rows[0]!.version = 2; rows[0]!.remaining = String(95n * U); await dialog.getByText("This invoice changed on Stellar after your payment.").waitFor(); for (let i = 0; i < 100 && !/Outstanding\s*95/.test(await dialog.innerText()); i++) await p.waitForTimeout(100); check(!NONE.test(await dialog.innerText()) && (await dialog.innerText()).includes("95") && payments === 1, "when the payment arrives, the page shows what is still owed. One payment was sent");
   });
   await scene("a direct payment that can no longer arrive", "/app/obligations", async (p) => {
     await p.evaluate((k) => localStorage.setItem(k, JSON.stringify({ at: Date.now() - 181_000, note: "1" })), `clearing.sent.pay.${id(1)}`); await p.reload(); const dialog = p.getByRole("dialog"); await p.getByRole("button", { name: `Open obligation ${id(1).slice(0, 8)}…${id(1).slice(-6)}` }).click();
@@ -127,7 +130,7 @@ async function main() {
     status = "COLLECTING_APPROVALS"; approveLost = true; await p.reload(); await p.getByRole("button", { name: "Load my approval request" }).click(); await p.getByRole("button", { name: "Verify independently in this browser" }).click(); await p.getByText("Independently verified in this browser").waitFor();
     await p.getByRole("checkbox", { name: /I reviewed the invoices/ }).check(); if (later === "CONFIRMED") read = "lost"; await p.getByRole("button", { name: "Approve in wallet" }).click(); while (!approvals.length) await p.waitForTimeout(100);
     if (later === "CONFIRMED") { await p.locator("[data-code=NETWORK]").first().waitFor(); status = later; read = null; await confirmed(p); check(!NONE.test(await said(p)), "after the settlement it no longer says that nothing moved"); }
-    else { await p.waitForTimeout(1500); check(!(await p.locator("[data-code=NETWORK]").count()) && !(await p.getByRole("button", { name: "Approve in wallet" }).count()), "the page sees that the approval arrived, and shows no error"); }
+    else { await p.getByRole("button", { name: /^(Approve in wallet|Waiting for wallet…)$/ }).waitFor({ state: "detached" }).catch(() => {}); await p.waitForTimeout(1500); check(!(await p.locator("[data-code=NETWORK]").count()) && !(await p.getByRole("button", { name: "Approve in wallet" }).count()), "the page sees that the approval arrived, and shows no error"); }
   });
   for (const [what, minutes] of [["fast", 10], ["slow", -10]] as const) await scene(`a computer clock that is ten minutes ${what}`, "/app/obligations", async (p) => {
     await p.clock.install({ time: Date.now() + minutes * 60_000 }); await p.reload(); await p.getByRole("button", { name: `Open obligation ${id(1).slice(0, 8)}…${id(1).slice(-6)}` }).click(); const dialog = p.getByRole("dialog");
@@ -148,11 +151,11 @@ async function main() {
 
   await scene("approval waits for the list of what is left out", SETTLEMENT, async (p) => {
     status = "COLLECTING_APPROVALS"; list = "lost"; await p.reload(); await p.getByRole("button", { name: "Load my approval request" }).click(); const verify = p.getByRole("button", { name: "Verify independently in this browser" });
-    await p.getByText("The list of other invoices could not be loaded.").waitFor(); chain = "lost"; await verify.click(); await p.locator("[data-code=NETWORK]").waitFor(); check(NONE.test(await said(p)) && !(await p.getByText("Signing blocked.").count()), "when Stellar cannot be reached, nobody is accused and nothing moved"); chain = "up";
+    await p.getByText("The list of other invoices could not be loaded.").waitFor(); await priced(p); chain = "lost"; await verify.click(); await p.locator("[data-code=NETWORK]").waitFor(); check(NONE.test(await said(p)) && !(await p.getByText("Signing blocked.").count()), "when Stellar cannot be reached, nobody is accused and nothing moved"); chain = "up";
     await verify.click(); await p.getByText("Independently verified in this browser").waitFor(); const reviewed = p.getByRole("checkbox", { name: /I reviewed the invoices/ }); const approve = p.getByRole("button", { name: "Approve in wallet" });
     check(await reviewed.isDisabled() && await approve.isDisabled(), "without the list, the review box and Approve are both off");
     list = "up"; for (const again of await p.getByRole("region", { name: "Invoices and priorities" }).getByRole("button", { name: "Try again" }).all()) await again.click(); await p.waitForFunction(() => [...document.querySelectorAll<HTMLInputElement>("input[type=checkbox]")].some((x) => !x.disabled)); check(await approve.isDisabled(), "with the list, Approve still waits for the review box");
-    await reviewed.check(); check(await approve.isEnabled(), "after the review, Approve is on"); await approve.click(); for (let i = 0; i < 50 && !approvals.length; i++) await p.waitForTimeout(100);
+    await reviewed.check(); for (let i = 0; i < 100 && !(await approve.isEnabled()); i++) await p.waitForTimeout(100); check(await approve.isEnabled(), "after the review, Approve is on"); await approve.click(); for (let i = 0; i < 50 && !approvals.length; i++) await p.waitForTimeout(100);
     const mine = request(A); check(approvals.length === 1 && Keypair.fromPublicKey(A).verify(Buffer.from(mine.payload_sha256, "hex"), Buffer.from(approvals[0].signature_b64, "base64")), "the wallet signed exactly the request that this page checked");
   });
 
