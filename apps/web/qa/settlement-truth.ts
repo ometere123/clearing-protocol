@@ -97,6 +97,8 @@ async function main() {
   });
   await scene("a reload while the outcome is unknown", SETTLEMENT, async (p) => {
     execute = () => "lost"; await submit(p).click(); await p.locator("[data-code=NETWORK]").waitFor(); await p.reload(); await p.getByText("The settlement was sent.").waitFor(); check(UNKNOWN.test(await said(p)) && await submit(p).isDisabled(), "it remembers that it was sent, and does not offer it again");
+    list = chain = "lost"; await p.reload(); for (const text of ["The settlement was sent.", "The priorities could not be read from Stellar.", "The list of other invoices could not be loaded."]) await p.getByText(text).waitFor();
+    check(UNKNOWN.test(await said(p)) && !NONE.test(await said(p)), "when both lists fail to load meanwhile, neither says that nothing moved"); list = chain = "up";
     status = "CONFIRMED"; await confirmed(p); await p.reload(); await confirmed(p); check(!UNKNOWN.test(await said(p)) && asks === 1, "after the result nothing is left of that message");
   });
   for (const [name, error, code] of [["never ran it", "expired unseen", "NOT_RUN"], ["ran it and it failed", null, "SETTLE_FAILED"]] as const) await scene(`reload, then Stellar ${name}`, SETTLEMENT, async (p) => {
