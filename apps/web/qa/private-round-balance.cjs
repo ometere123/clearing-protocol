@@ -26,7 +26,7 @@ async function round(browser, declared, tag) {
 
   const server = new rpc.Server("https://soroban-testnet.stellar.org"); const net = "Test SDF Network ; September 2015";
   const sent = bodies.filter((b) => b.includes('"sendTransaction"')).map((b) => JSON.parse(b).params.transaction); check(sent.length >= 15, `${tag}: the page sent ${sent.length} transactions and all of them are searched`);
-  const recorded = await Promise.all(sent.map(async (t) => { const r = await server._getTransaction(Buffer.from(TransactionBuilder.fromXDR(t, net).hash()).toString("hex")); if (r.status !== "SUCCESS") throw new Error(`a transaction was ${r.status}`);
+  const recorded = await Promise.all(sent.map(async (t) => { const id = Buffer.from(TransactionBuilder.fromXDR(t, net).hash()).toString("hex"); let r = await server._getTransaction(id); for (let i = 0; i < 30 && r.status === "NOT_FOUND"; i++) { await page.waitForTimeout(1000); r = await server._getTransaction(id); } if (r.status !== "SUCCESS") throw new Error(`a transaction was ${r.status}`);
     return Buffer.concat([t, r.envelopeXdr, r.resultMetaXdr, r.resultXdr, ...(r.diagnosticEventsXdr ?? []), ...(r.events?.contractEventsXdr ?? []).flat(), ...(r.events?.transactionEventsXdr ?? [])].map((x) => Buffer.from(x, "base64"))); }));
   const blobs = [...recorded, ...bodies.map(decode)];
   for (const [i, n] of declared.entries()) { const all = derived(n, RESERVE); check(!blobs.some((b) => all.some((f) => b.includes(f))), `${tag}: party ${"ABC"[i]}'s declared balance, or a simple value made from it, is in no request, transaction, result or event`); }

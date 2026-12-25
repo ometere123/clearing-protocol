@@ -19,7 +19,7 @@ const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
   await p.keyboard.press("/"); await p.waitForSelector("[role=dialog] input");
   await p.fill("[role=dialog] input", "frontier"); await p.waitForSelector("[role=option]");
   ok((await p.locator("[role=option]").count()) > 0, "search: no results for 'frontier'");
-  await p.keyboard.press("Enter"); await p.waitForTimeout(800);
+  await p.keyboard.press("Enter"); await p.waitForFunction(() => !document.querySelector("[role=dialog]") && (/frontier/i.test(location.href) || document.body.innerText.toLowerCase().includes("frontier")), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800);
   ok(/frontier/i.test(p.url()) || (await p.locator("body").innerText()).toLowerCase().includes("frontier"), "search result did not navigate");
   await p.goto(base + "/developers/api/mathematics", { waitUntil: "networkidle" });
   await p.keyboard.press("Control+k"); await p.fill("[role=dialog] input", "BatchReceipt"); await p.waitForSelector("[role=option]"); await p.keyboard.press("Escape");
