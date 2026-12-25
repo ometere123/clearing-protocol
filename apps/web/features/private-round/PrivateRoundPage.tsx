@@ -85,7 +85,7 @@ function PrivacyNote() {
       <ul>
         <li><b>Hidden from the public:</b> each debt, how much of it was cleared, what is left, and the totals.</li>
         <li><b>Your limits are not published, but a public payment can equal one.</b> In the example, Acacia pays at most 20, and its two public payments add up to 20.</li>
-        <li><b>Public:</b> who takes part, who owes whom, and the final payments. The encrypted amounts are on Stellar's public record too: anyone who later gets a recipient's key can read them.</li>
+        <li><b>Public:</b> who takes part, who owes whom, and the final payments. The encrypted amounts are on Stellar's public record too: anyone who ever gets a recipient's key can read them.</li>
         <li><b>The payments give something away:</b> in a circle of three, they show the differences between the cleared amounts.</li>
         <li><b>The coordinator sees everything.</b> The coordinator is the browser that opens the round. It makes the proof, so it sees every amount.</li>
         <li><b>Nobody checks the balance a company declares.</b> If a company that pays holds too little, the whole settlement fails and no money moves.</li>

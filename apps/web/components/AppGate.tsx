@@ -65,7 +65,7 @@ export function AppGate({ children }: { children: ReactNode }) {
     </Auth>);
   if (!s.orgs.length) return (
     <Auth wide>
-      <div><h1>Set up your organisation</h1><p className="label" style={{ marginTop: 4 }}>An organisation is the business entity that owns obligations. Your wallet address becomes its first authorised address; you can add team members and addresses later.</p></div>
+      <div><h1>Set up your organisation</h1><p className="label" style={{ marginTop: 4 }}>An organisation is the business entity that owns obligations. Your wallet address becomes its first authorised address; you can then add team members and more addresses.</p></div>
       <Invitations onChange={() => void s.refresh()} />
       <form className="ws-form" onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy(true); try { await api("POST", "/v1/orgs", { name }); await s.refresh(); } catch (x: any) { setErr(problemOf(x)); } finally { setBusy(false); } }}>
         <label className="field">Organisation name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required autoComplete="organization" /><span className="hint">For example “Northwind Logistics Ltd”. Shown to counterparties and network members.</span></label>
