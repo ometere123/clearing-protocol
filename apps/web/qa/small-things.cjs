@@ -4,7 +4,7 @@ const check = (ok, what) => { if (!ok) throw new Error(`CHECK FAILED: ${what}`);
 (async () => {
   const browser = await chromium.launch(); const open = async (path, width = 1280) => { const p = await browser.newPage({ viewport: { width, height: 900 } }); await p.goto(base + path); return p; };
   await Promise.all([
-    (async () => { const p = await open("/demo"); const cap = p.getByLabel("Spend cap of A"); const refused = p.getByText("Use whole numbers only"); await p.getByText("Positions after settlement").waitFor();
+    (async () => { const p = await open("/demo"); const cap = p.getByLabel("Spend cap of Alpha"); const refused = p.getByText("Use whole numbers only"); await p.getByText("Positions after settlement").waitFor();
       for (const bad of ["1.5", "-5", "1e3", "abc", "", "99999999999999999"]) { await cap.fill(bad); await refused.waitFor(); check(await cap.inputValue() === bad && !(await p.getByText("Positions after settlement").count()), `demo: a spend cap of "${bad}" is refused, stays as typed and gets no plan`); }
       await cap.fill("020"); await p.getByText("Positions after settlement").waitFor(); check(!(await refused.count()), "demo: a right number gets a plan again");
       const weight = p.getByLabel(/^Priority of invoice/).first(); await weight.fill("2.5"); await refused.waitFor(); check(await weight.inputValue() === "2.5", "demo: a priority of 2.5 is refused"); })(),

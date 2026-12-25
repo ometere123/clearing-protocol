@@ -65,7 +65,7 @@ test("the size limit shown is the measured one", () => {
 test("the report says small savings plainly, and names cannot inject anything into it", () => {
   const html = (csv: string) => reportHtml(savings(ok(csv)), "my.csv"); assert.match(html("debtor,creditor,amount\nA,B,5"), /Nothing here cancels/); assert.match(html("debtor,creditor,amount\nA,B,100\nB,A,70"), /Clearing saves no more than netting each pair/);
   assert.match(html("debtor,creditor,amount\nA,B,100\nB,C,1\nC,A,1"), /small/); const evil = html('debtor,creditor,amount\n"<img src=x onerror=alert(1)>",B,5'); assert.doesNotMatch(evil, /<img/); assert.match(evil, /&lt;img/); assert.doesNotMatch(evil, /<script|https?:\/\/(?!clearing-web)/);
-  assert.match(html(SAMPLE), /made-up|past debts/i); assert.match(html(SAMPLE), /assumes that every company/i);
+  assert.match(html(SAMPLE), /past debts/i); assert.match(html(SAMPLE), /assumes that every company/i);
 });
 test("one network worked out by hand: every number on the page and in the report", () => {
   // January: A owes B 100, B owes C 80. February: C owes A 60, B owes A 30.

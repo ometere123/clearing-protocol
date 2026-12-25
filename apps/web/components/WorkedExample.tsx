@@ -27,7 +27,7 @@ export function WorkedExample() {
         <div><div className="label">Discharged</div><div className="big-num" style={{ fontSize: 32 }}>{s ? s.result.D : "…"}</div></div>
         <div><div className="label">Cash moved</div><div className="big-num" style={{ fontSize: 32 }}>{s ? s.result.cash_moved : "…"}</div></div>
       </div>
-      <p className="label" style={{ marginTop: 10 }}>{s ? `${String(total - BigInt(s.result.D))} stays open because A will spend at most 20 net and B and C each insist on receiving at least 10. Solved in ${s.ms.toFixed(0)} ms in your browser.` : "Running the Rust optimizer (WASM) in your browser…"}</p>
+      <p className="label" style={{ marginTop: 10 }}>{s ? `${String(total - BigInt(s.result.D))} stays open because Alpha will spend at most 20 net and Bravo and Charlie each insist on receiving at least 10. Solved in ${s.ms.toFixed(0)} ms in your browser.` : "Running the Rust optimizer (WASM) in your browser…"}</p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { company } from "@/lib/company";
 import { fmtAmount } from "@/lib/format";
 
 export interface NEdge { id: string; from: string; to: string; amount: string; discharged: string }
@@ -13,7 +14,7 @@ export function Network({ parties, edges, transfers = [], decimals = 0, unit = "
     // bend sides are absolute per pair (not per direction) so invoices and cash routes never share a side
     const bend = fromId <= toId ? bend0 : -bend0;
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-    const s = { x: a.x + ux * 26, y: a.y + uy * 26 }, e = { x: b.x - ux * 30, y: b.y - uy * 30 };
+    const s = { x: a.x + ux * 30, y: a.y + uy * 30 }, e = { x: b.x - ux * 34, y: b.y - uy * 34 };
     const mx = (s.x + e.x) / 2 - uy * bend, my = (s.y + e.y) / 2 + ux * bend;
     const q = (1 - t) * (1 - t), r = 2 * (1 - t) * t, u = t * t; // label sits at parameter t on the curve so invoice and cash labels separate along the edge
     return { d: `M${s.x},${s.y} Q${mx},${my} ${e.x},${e.y}`, mx: q * s.x + r * mx + u * e.x, my: q * s.y + r * my + u * e.y };
@@ -43,7 +44,7 @@ export function Network({ parties, edges, transfers = [], decimals = 0, unit = "
           const { d, mx, my } = arrow(a, b, -34, t.from, t.to, 0.36);
           return (<g key={i}><path d={d} fill="none" stroke="#b88a50" strokeWidth="3" strokeDasharray="7 5" markerEnd="url(#ahb)" /><text x={mx} y={my + 4} fontSize="11" textAnchor="middle" fill="#8a6130" stroke="#fff" strokeWidth="3" paintOrder="stroke">cash {fmtAmount(t.amount, decimals)}</text></g>);
         })}
-        {parties.map((p) => { const q = pos.get(p)!; return (<g key={p}><circle cx={q.x} cy={q.y} r="22" fill="#fff" stroke="#142039" strokeWidth="2" /><text x={q.x} y={q.y + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill="#142039">{p.length > 4 ? p.slice(0, 4) : p}</text></g>); })}
+        {parties.map((p) => { const q = pos.get(p)!; return (<g key={p}><circle cx={q.x} cy={q.y} r="26" fill="#fff" stroke="#142039" strokeWidth="2" /><text x={q.x} y={q.y + 4} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#142039" style={{ fontFamily: "inherit" }}>{company(p) !== p ? company(p) : p.length > 4 ? p.slice(0, 4) : p}</text></g>); })}
       </svg>
       <p className="label" style={{ marginTop: 6 }}>Solid arrow: invoice (amount discharged / amount owed). Dashed bronze: net cash payment. {unit && <>Amounts in {unit}.</>}</p>
       <details style={{ marginTop: 8 }}>
@@ -52,8 +53,8 @@ export function Network({ parties, edges, transfers = [], decimals = 0, unit = "
           <table><caption className="sr-only">Obligations and net payments</caption>
             <thead><tr><th>Kind</th><th>From</th><th>To</th><th className="num">Owed</th><th className="num">Discharged</th></tr></thead>
             <tbody>
-              {edges.map((e) => <tr key={e.id}><td>Invoice {e.id}</td><td>{e.from}</td><td>{e.to}</td><td className="num">{fmtAmount(e.amount, decimals)}</td><td className="num">{fmtAmount(e.discharged, decimals)}</td></tr>)}
-              {transfers.map((t, i) => <tr key={`t${i}`}><td>Net cash payment</td><td>{t.from}</td><td>{t.to}</td><td className="num">n/a</td><td className="num">{fmtAmount(t.amount, decimals)}</td></tr>)}
+              {edges.map((e) => <tr key={e.id}><td>Invoice {e.id}</td><td>{company(e.from)}</td><td>{company(e.to)}</td><td className="num">{fmtAmount(e.amount, decimals)}</td><td className="num">{fmtAmount(e.discharged, decimals)}</td></tr>)}
+              {transfers.map((t, i) => <tr key={`t${i}`}><td>Net cash payment</td><td>{company(t.from)}</td><td>{company(t.to)}</td><td className="num">n/a</td><td className="num">{fmtAmount(t.amount, decimals)}</td></tr>)}
             </tbody></table>
         </div>
       </details>

@@ -21,7 +21,7 @@ export function SettleExample() {
   return (
     <section className="card" aria-labelledby="settle-example" style={{ marginTop: 24 }}>
       <h2 id="settle-example" className="h3">Settle the 240 example for real</h2>
-      <p style={{ margin: "8px 0 12px" }}>A owes B 100, B owes C 80 and C owes A 60. A may pay at most 20. B and C must each get at least 10. You need no wallet. It takes about a minute.</p>
+      <p style={{ margin: "8px 0 12px" }}>Alpha owes Bravo 100, Bravo owes Charlie 80 and Charlie owes Alpha 60. Alpha may pay at most 20. Bravo and Charlie must each get at least 10. You need no wallet. It takes about a minute.</p>
       <button className="btn btn-primary" disabled={at !== null} onClick={() => void go()}>{at !== null ? "Settling on Testnet…" : "Settle this example on Testnet"}</button>
       <div aria-live="polite">
         {at !== null && <ol style={{ margin: "14px 0 0", paddingLeft: 22, display: "grid", gap: 6 }}>{STEPS.map((s, i) => <li key={s} aria-current={i === at ? "step" : undefined} style={i > at ? { color: "var(--muted)" } : undefined}>{s} {i < at ? <span className="chip ok">done</span> : i === at ? <span className="chip info">now</span> : null}</li>)}</ol>}

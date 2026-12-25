@@ -1,6 +1,6 @@
 # Clearing
 
-**Everyone is owed money, and nobody can pay first.** Alpha, Bravo and Charlie are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Alpha owes Bravo 100, Bravo owes Charlie 80, and Charlie owes Alpha 60. That is 240 of stuck debt, and most of it could simply cancel. But to cancel it, someone has to see every number, and no company wants to publish what it owes.
+**Everyone is owed money, and nobody can pay first.** Take three payment companies: Alpha, Bravo and Charlie. They pay out for each other's customers, so they owe each other in a circle: Alpha owes Bravo 100, Bravo owes Charlie 80, and Charlie owes Alpha 60. That is 240 of stuck debt, and most of it could simply cancel. But to cancel it, someone has to see every number, and no company wants to publish what it owes.
 
 ## Three companies settle their debts. Stellar verifies it was the best possible deal, without seeing what they owed.
 
@@ -89,7 +89,7 @@ The round in the picture:
 
 Alpha pays at most 20. Bravo and Charlie must each receive at least 10. So Alpha pays Bravo 10 and Charlie 10, and those two payments are all the public sees.
 
-The names are made up. In the code, the proofs and the evidence, the three companies are A, B and C.
+In the code, the proofs and the evidence, the three companies are A, B and C.
 
 **Larger group?** Standard mode settles up to 16 companies at once, with public amounts: [docs/LARGER_GROUPS.md](docs/LARGER_GROUPS.md).
 

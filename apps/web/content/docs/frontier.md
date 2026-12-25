@@ -6,9 +6,9 @@ summary: How much more debt clears when more cash is allowed.
 ---
 The **Frontier** answers: *for each cap on one party's outbound cash (`party`, `caps[]`), what is the most that can be discharged?* `POST /v1/frontier` runs the exact solver at a set of caps and returns a point per cap with status `OPTIMAL`, `INFEASIBLE` or `FEASIBLE_ONLY`.
 
-For the flagship snapshot (A→B 100, B→C 80, C→A 60, A cap 20, B and C min receipt 10):
+For the flagship snapshot (Alpha → Bravo 100, Bravo → Charlie 80, Charlie → Alpha 60, Alpha cap 20, Bravo and Charlie min receipt 10):
 
-| Cap on A (units × 1e7) | Status |
+| Cap on Alpha (units × 1e7) | Status |
 |---|---|
 | 0 | INFEASIBLE |
 | 1e8 | INFEASIBLE |

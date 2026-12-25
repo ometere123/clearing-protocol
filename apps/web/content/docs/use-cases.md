@@ -19,6 +19,6 @@ The [savings report](/savings) reads a CSV file of past debts in your browser. I
 
 ## When it does not help
 
-A graph with no cycles still benefits from reduced settlement count only when intermediate nodes can be paid net; in a pure chain A→B→C with equal amounts, B nets to zero. A star where one party owes everyone has nothing to clear, every payment is genuine cash.
+A graph with no cycles still benefits from reduced settlement count only when intermediate nodes can be paid net; in a pure chain Alpha → Bravo → Charlie with equal amounts, Bravo nets to zero. A star where one party owes everyone has nothing to clear, every payment is genuine cash.
 
-> **Note:** The scenarios above are illustrations, not customers. See [Benchmarks](/docs/benchmarks) for measured results on made-up networks.
+> **Note:** The scenarios above are illustrations, not customers. See [Benchmarks](/docs/benchmarks) for measured results on sample networks.

@@ -15,7 +15,7 @@ export interface Savings {
 const UNIT = 10_000_000n; const MAX_ROWS = 20_000; const MAX_AMOUNT = 10n ** 22n;
 export const MAX_FILE_BYTES = 5_000_000;
 
-// Made-up companies and amounts. Not a customer, and not a result.
+// Sample data. Not a customer, and not a result.
 export const SAMPLE = `reference,debtor,creditor,amount,date
 S-01,Harbour Freight,Lindqvist Foods,42000.00,2026-10-05
 S-02,Lindqvist Foods,Okafor Packaging,31500.00,2026-10-08

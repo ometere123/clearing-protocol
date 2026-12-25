@@ -6,13 +6,13 @@ import { Asset, Keypair, Operation, TransactionBuilder } from "@stellar/stellar-
 import { Chain as Contract, addr, bool, buildPlan, bytes32, i128, obligationId, planToScVal, u32, u64 } from "@clearing-stellar/soroban";
 import { sha256Hex, type Snapshot } from "@clearing-stellar/schema";
 import { Chain, ChainError, TESTNET, keypairSigner, type Prepared } from "@/features/private-round/lib/chain";
+import { COMPANIES } from "@/features/private-round/lib/names.ts";
 import { solveAndVerify } from "./solver";
 import live from "../../../deployments/testnet-usdc.json";
 
 (globalThis as any).Buffer ??= Buffer;
 const UNIT = 10_000_000n; const usdc = new Asset(live.asset.code, live.asset.issuer); const cid = live.contract_id;
-const NAMES = ["A", "B", "C"];
-/** Who owes the next company how much, and what each company allows. A may pay 20, so A buys exactly 20. */
+/** Who owes the next company how much, and what each company allows. The first may pay 20, so it buys exactly 20. */
 const OWES = [100n, 80n, 60n], MAY_PAY = [20n, 0n, 0n], MUST_GET = [0n, 10n, 10n];
 
 export type Stop = "no-usdc" | "no-answer" | "unconfirmed" | "failed";
@@ -27,7 +27,7 @@ export async function settleExample(onStep: (n: number) => void, limitMs = 180_0
   try {
     // Nothing can settle before this is over, so it may be given up at any time.
     const ready = await Promise.race([prepare(chain, payer, step), tooLate]);
-    const done = await chain.submit(payer, ready.call, ready.signed); const whole = (x: bigint) => String(x / UNIT); const name = (a: string) => NAMES[ready.companies.indexOf(a)]!;
+    const done = await chain.submit(payer, ready.call, ready.signed); const whole = (x: bigint) => String(x / UNIT); const name = (a: string) => COMPANIES[ready.companies.indexOf(a)]!;
     const owed = OWES.reduce((a, b) => a + b) * UNIT;
     return { hash: done.hash, ledger: done.ledger, owed: whole(owed), cleared: whole(ready.built.grossDischarge), open: whole(owed - ready.built.grossDischarge), paid: whole(ready.built.cashMoved), payments: ready.built.transfers.map((t) => ({ from: name(t.from), to: name(t.to), amount: whole(BigInt(t.amount)) })).sort((x, y) => (x.from + x.to < y.from + y.to ? -1 : 1)) };
   } catch (e) {
@@ -38,7 +38,7 @@ export async function settleExample(onStep: (n: number) => void, limitMs = 180_0
 }
 
 async function prepare(chain: Chain, payer: Keypair, step: (n: number) => void) {
-  const keys = NAMES.map(() => Keypair.random()); const companies = keys.map((k) => k.publicKey()); const all = <T,>(f: (k: Keypair, i: number) => Promise<T>) => Promise.all(keys.map(f)); const next = (i: number) => (i + 1) % 3, previous = (i: number) => (i + 2) % 3;
+  const keys = COMPANIES.map(() => Keypair.random()); const companies = keys.map((k) => k.publicKey()); const all = <T,>(f: (k: Keypair, i: number) => Promise<T>) => Promise.all(keys.map(f)); const next = (i: number) => (i + 1) % 3, previous = (i: number) => (i + 2) % 3;
   const call = (k: Keypair, method: string, args: Parameters<Chain["invoke"]>[3]) => chain.invoke(k, cid, method, [...args]);
   try {
     step(0); await Promise.all([...companies, payer.publicKey()].map((a) => chain.fund(a)));

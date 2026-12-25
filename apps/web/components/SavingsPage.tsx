@@ -31,7 +31,7 @@ export function SavingsPage() {
         <h2 id="sv-file" className="h3">Your debts</h2>
         <p>A CSV file with the columns <code style={{ whiteSpace: "nowrap" }}>debtor</code>, <code style={{ whiteSpace: "nowrap" }}>creditor</code> and <code style={{ whiteSpace: "nowrap" }}>amount</code>, one debt per line. You can add <code style={{ whiteSpace: "nowrap" }}>date</code>, <code style={{ whiteSpace: "nowrap" }}>reference</code> and <code style={{ whiteSpace: "nowrap" }}>currency</code>. Include debts in both directions, or nothing can cancel.</p>
         <label className="field">CSV file<input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} /></label>
-        <div className="row"><button className="btn" onClick={() => { latest.current++; read("sample (made-up companies)", SAMPLE); }}>Try the sample</button><button className="btn btn-ghost" onClick={() => download("clearing-savings-sample.csv", "text/csv", SAMPLE)}>Download the sample file</button></div>
+        <div className="row"><button className="btn" onClick={() => { latest.current++; read("sample data", SAMPLE); }}>Try the sample</button><button className="btn btn-ghost" onClick={() => download("clearing-savings-sample.csv", "text/csv", SAMPLE)}>Download the sample file</button></div>
       </section>
       <div ref={result} tabIndex={-1} style={{ outline: "none" }} aria-live="polite">
         {state.is === "empty" && <p className="label">No file loaded yet. Your result will appear here.</p>}
