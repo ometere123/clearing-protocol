@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Settles rounds through the built page on Stellar Testnet. Needs: pnpm --filter @clearing/web build
+# Settles rounds through the built page on Stellar Testnet, and the 240 example on /demo. Needs: pnpm --filter @clearing/web build
 set -euo pipefail
 cd "$(dirname "$0")/../apps/web"
 export OUT="${OUT:-$(mktemp -d)}" PORT="${PORT:-3300}"; export BASE="http://localhost:$PORT"; mkdir -p "$OUT"
@@ -17,6 +17,7 @@ run errors node --no-warnings qa/private-round-errors.cjs
 finish
 run balance node --no-warnings qa/private-round-balance.cjs
 run reload node --no-warnings qa/private-round-reload.cjs
+run example node --no-warnings qa/settle-example.cjs
 finish
 run lost node --no-warnings qa/private-round-lost.cjs
 run next node --no-warnings qa/private-round-next.cjs

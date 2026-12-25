@@ -6,6 +6,7 @@ import type { Snapshot } from "@clearing-stellar/schema";
 import { transferPlan } from "@clearing-stellar/schema";
 import { runBaselines, type BaselineResult } from "@clearing-stellar/baselines";
 import { solveAndVerify, type Solved } from "@/lib/solver";
+import { company } from "@/lib/company";
 import { fmtAmount } from "@/lib/format";
 import { Network } from "./Network";
 import { dischargeById, netByAddress } from "@/lib/results";
@@ -63,12 +64,12 @@ export function SolveView({ snapshot, decimals = 0, unit = "sample units" }: { s
           <div className="card">
             <h3 className="h3">Positions after settlement</h3>
             <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th className="num">Net payment (+) / receipt (−)</th><th className="num">Balance after</th><th className="num">Protected reserve</th></tr></thead><tbody>
-              {snapshot.parties.map((p) => { const nv = net.get(p.address) ?? 0n; return <tr key={p.address}><td>{p.address}</td><td className="num">{f(nv.toString())}</td><td className="num">{f((BigInt(p.balance) - nv).toString())}</td><td className="num">{f(String(p.reserve))}</td></tr>; })}
+              {snapshot.parties.map((p) => { const nv = net.get(p.address) ?? 0n; return <tr key={p.address}><td>{company(p.address)}</td><td className="num">{f(nv.toString())}</td><td className="num">{f((BigInt(p.balance) - nv).toString())}</td><td className="num">{f(String(p.reserve))}</td></tr>; })}
             </tbody></table></div>
           </div>
           <details className="why"><summary>Why this plan?</summary><div className="stack" style={{ ["--gap" as any]: "8px" }}>
             <p>The solver maximises the priority-weighted amount discharged (<b>{f(r.W)}</b>), then total amount discharged (<b>{f(r.D)}</b>), then minimises cash moved (<b>{f(r.cash_moved)}</b>), subject to every party's spend cap, protected reserve and minimum receipt.</p>
-            <p>The hard limits held; here is what each party faces: {snapshot.parties.map((p) => `${p.address}: spend cap ${f(String(p.max_debit))}, reserve ${f(String(p.reserve))}, minimum receipt ${f(String(p.min_receipt))}`).join(" · ")}.</p>
+            <p>The hard limits held; here is what each party faces: {snapshot.parties.map((p) => `${company(p.address)}: spend cap ${f(String(p.max_debit))}, reserve ${f(String(p.reserve))}, minimum receipt ${f(String(p.min_receipt))}`).join(" · ")}.</p>
             <p>Certificate <span className="code">{r.certificate_hash.slice(0, 16)}…</span> binds snapshot <span className="code">{r.snapshot_hash.slice(0, 16)}…</span>. The contract enforces feasibility at settlement; it does not verify optimality on-chain.</p>
           </div></details>
         </>

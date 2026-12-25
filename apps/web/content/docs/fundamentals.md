@@ -6,7 +6,7 @@ summary: What debts, netting, cash and leftover amounts mean here.
 ---
 ## Obligations
 
-An **obligation** is a directed claim: debtor *D* owes creditor *C* an amount *a* of an asset. Clearing treats a set of obligations as a weighted directed graph.
+An **obligation** is a directed claim: a debtor owes a creditor an amount *a* of an asset. Clearing treats a set of obligations as a weighted directed graph.
 
 ## Bilateral vs multilateral netting
 
@@ -32,4 +32,4 @@ Edges discharged along cycles require no cash. Whatever cannot be circulated is 
 
 ## Worked example
 
-A→B 100, B→C 80, C→A 60. The 3-cycle carries 60 on every edge: D = 180, cash 0, residuals A→B 40, B→C 20, C→A 0. Without liquidity limits the optimizer would also discharge the remaining chain through net payments. Policies (next page) restrict that.
+Alpha → Bravo 100, Bravo → Charlie 80, Charlie → Alpha 60. The 3-cycle carries 60 on every edge: D = 180, cash 0, residuals Alpha → Bravo 40, Bravo → Charlie 20, Charlie → Alpha 0. Without liquidity limits the optimizer would also discharge the remaining chain through net payments. Policies (next page) restrict that.

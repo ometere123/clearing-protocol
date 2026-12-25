@@ -14,7 +14,7 @@ Payment companies pay out for each other's customers, so they can owe each other
 
 Each company sets its limits: the most it will pay, the balance it keeps, the least it must receive. The browser that opens the round, the coordinator, finds the plan that clears the most debt within those limits, and makes a zero-knowledge proof. All three sign. A Stellar contract verifies the proof, works out the payments from it, and pays all of them or none.
 
-In our example, Alpha, Bravo and Charlie, three made-up companies, owe 240. The round clears 210 with 20 in cash. The public sees two payments of 10.
+Take three payment companies: Alpha, Bravo and Charlie. They pay out for each other's customers, so they owe each other in a circle: 240 in all. The round clears 210 with 20 in cash. The public sees two payments of 10.
 
 ## Try it
 

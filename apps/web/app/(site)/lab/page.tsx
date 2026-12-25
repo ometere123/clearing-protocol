@@ -8,6 +8,7 @@ import type { Snapshot } from "@clearing-stellar/schema";
 import { verifyResult } from "@clearing-stellar/verifier";
 import { SolveView } from "@/components/SolveView";
 import { solveAndVerify } from "@/lib/solver";
+import { company } from "@/lib/company";
 import { fmtAmount } from "@/lib/format";
 import type { JudgeResult, JudgeStep } from "@/lib/judge-run";
 
@@ -53,15 +54,15 @@ function Frontier() {
   })().catch(() => setPts([])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const max = Math.max(1, ...(pts ?? []).map((p) => Number(p.D ?? 0)));
   return (<div className="stack" style={{ ["--gap" as any]: "16px" }}>
-    <p className="lede">How much more gets discharged as party A is allowed to spend more net cash. Each point is a separate certified solve; nothing is interpolated.</p>
+    <p className="lede">How much more gets discharged as {company("A")} is allowed to spend more net cash. Each point is a separate certified solve; nothing is interpolated.</p>
     {!pts ? <div className="card" aria-busy="true">Solving {caps.length} cases…</div> : (<>
-      <div className="card"><svg viewBox="0 0 560 240" role="img" aria-label="Discharged amount against A's spend cap, discrete points" style={{ width: "100%", height: "auto" }}>
+      <div className="card"><svg viewBox="0 0 560 240" role="img" aria-label={`Discharged amount against ${company("A")}'s spend cap, discrete points`} style={{ width: "100%", height: "auto" }}>
         <line x1="50" y1="200" x2="540" y2="200" stroke="#d9dfe8" /><line x1="50" y1="20" x2="50" y2="200" stroke="#d9dfe8" />
         {pts.map((p, k) => { const x = 70 + k * (460 / (pts.length - 1)); const y = p.D ? 200 - (Number(p.D) / max) * 170 : 200; return (<g key={p.cap}>
           {p.D ? <rect x={x - 14} y={y} width="28" height={200 - y} fill="#283c78" opacity=".85" /> : <text x={x} y={190} textAnchor="middle" fontSize="11" fill="#a3231b">infeasible</text>}
           <text x={x} y={218} textAnchor="middle" fontSize="11" fill="#536176">{p.cap}</text>{p.D && <text x={x} y={y - 6} textAnchor="middle" fontSize="11" fill="#142039">{p.D}</text>}</g>); })}
-        <text x="295" y="236" textAnchor="middle" fontSize="11" fill="#536176">A's spend cap (sample units)</text></svg></div>
-      <div tabIndex={0} className="table-wrap"><table><thead><tr><th className="num">A's cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
+        <text x="295" y="236" textAnchor="middle" fontSize="11" fill="#536176">{company("A")}'s spend cap (sample units)</text></svg></div>
+      <div tabIndex={0} className="table-wrap"><table><thead><tr><th className="num">{company("A")}'s cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
         {pts.map((p) => <tr key={p.cap}><td className="num">{p.cap}</td><td>{p.status === "OPTIMAL" ? <span className="chip ok">optimal</span> : <span className="chip err">{p.status.toLowerCase()}</span>}</td><td className="num">{p.D ?? "n/a"}</td><td className="num">{p.cash ?? "n/a"}</td><td>{p.ok ? <span className="chip ok">verified</span> : <span className="chip err">failed</span>}</td></tr>)}
       </tbody></table></div></>)}
   </div>);

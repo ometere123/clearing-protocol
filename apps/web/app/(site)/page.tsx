@@ -31,7 +31,7 @@ export default function Home() {
       <section className="block pr-home" aria-labelledby="out">
         <span className="eyebrow">A real round, settled on Stellar Testnet</span>
         <h2 id="out" className="h2" style={{ margin: "12px 0 24px", maxWidth: "24ch" }}>240 owed. The public sees two payments of 10.</h2>
-        <Outcome v={view} own={own} totals={totals} publicNote="Copied from Stellar when the round settled." knownTitle="What the coordinator sees" knownNote="The companies and the amounts are made up. The settlement is real, and the public could not read the amounts on Stellar." />
+        <Outcome v={view} own={own} totals={totals} publicNote="Copied from Stellar when the round settled." knownTitle="What the coordinator sees" knownNote="The amounts are sample data. The settlement is real, and the public could not read the amounts on Stellar." />
         <div className="row" style={{ marginTop: 16 }}><a className="btn btn-ghost" href={`${EXPLORER}/tx/${transaction}`} target="_blank" rel="noreferrer">See the transaction</a><Link className="btn btn-ghost" href="/private/recorded">Open this round</Link></div>
       </section>
 

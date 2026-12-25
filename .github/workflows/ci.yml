@@ -159,7 +159,7 @@ jobs:
         run: pnpm exec tsx scripts/report-fees.mts
       - name: Settle a private round and send every attack
         run: pnpm round --attacks
-      - name: Settle rounds through the page (two widths, other debts, three wallets, declared balances, the next round, errors, lost answers)
+      - name: Settle rounds through the page (two widths, other debts, three wallets, declared balances, the next round, errors, lost answers), and the 240 example on /demo
         env: { OUT: "${{ runner.temp }}/private-round" }
         run: scripts/test-private-page.sh
       - uses: actions/upload-artifact@v4

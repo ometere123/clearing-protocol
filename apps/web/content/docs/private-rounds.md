@@ -4,7 +4,7 @@ group: Getting started
 order: 0
 summary: How three companies settle a circle of debts without publishing the amounts.
 ---
-Alpha, Bravo and Charlie are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Alpha owes Bravo, Bravo owes Charlie, and Charlie owes Alpha. A private round clears as much of that circle as their limits allow. One transaction then pays only the difference. Stellar Testnet only.
+Take three payment companies: Alpha, Bravo and Charlie. They pay out for each other's customers, so they owe each other in a circle: Alpha owes Bravo, Bravo owes Charlie, and Charlie owes Alpha. A private round clears as much of that circle as their limits allow. One transaction then pays only the difference. Stellar Testnet only.
 
 In the code, the proofs and the evidence, the three companies are A, B and C.
 

@@ -12,7 +12,7 @@ Clearing is a **multilateral obligation-clearing protocol for Stellar Testnet**.
 
 ## The idea in one example
 
-Alice owes Bob 100, Bob owes Carol 80, Carol owes Alice 60. Settling each debt bilaterally moves 240 units of cash. Clearing the cycle discharges 60 of every edge's face value around the ring using **zero** cash, leaving residual obligations of 40, 20 and 0. With liquidity limits (for example, Alice will only pay out 20 in cash, and Bob and Carol only accept receipts of at least 10) the optimizer still finds the best feasible plan: the flagship scenario discharges **210** of 240 with **20** cash moved and **30** outstanding, and that run executed on Testnet with both CLRUSD and Circle USDC.
+Alpha owes Bravo 100, Bravo owes Charlie 80, Charlie owes Alpha 60. Settling each debt bilaterally moves 240 units of cash. Clearing the cycle discharges 60 of every edge's face value around the ring using **zero** cash, leaving residual obligations of 40, 20 and 0. With liquidity limits (for example, Alpha will only pay out 20 in cash, and Bravo and Charlie only accept receipts of at least 10) the optimizer still finds the best feasible plan: the flagship scenario discharges **210** of 240 with **20** cash moved and **30** outstanding, and that run executed on Testnet with both CLRUSD and Circle USDC.
 
 ## What you get
 
