@@ -26,13 +26,14 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
   async function recheck(hash: string) {
     setChk({ state: "busy" });
     try {
+      const said = (ok: boolean, ledger: number) => setChk({ state: ok ? "done" : "fail", text: `${ok ? "Success" : "Failed"} on Stellar, ledger ${ledger}` });
       const r = await fetch("https://soroban-testnet.stellar.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: { hash } }) });
       const j = await r.json();
-      if (j.result?.status && j.result.status !== "NOT_FOUND") { setChk({ state: "done", text: `Public Testnet RPC says: ${j.result.status} at ledger ${j.result.ledger}` }); return; }
+      if (j.result?.status && j.result.status !== "NOT_FOUND") return said(j.result.status === "SUCCESS", j.result.ledger);
       // Soroban RPC keeps only about a week of transactions; Horizon keeps the full history.
       const h = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
       const hj = h.ok ? await h.json() : null;
-      setChk(hj ? { state: "done", text: `Public Testnet RPC no longer holds this transaction (it keeps about a week). Horizon (full history) says: ${hj.successful ? "SUCCESS" : "FAILED"} at ledger ${hj.ledger}` } : { state: "fail", text: "Neither the public Testnet RPC nor Horizon returned this transaction." });
+      if (hj) said(hj.successful, hj.ledger); else setChk({ state: "fail", text: "Neither the public Testnet RPC nor Horizon returned this transaction." });
     } catch { setChk({ state: "fail", text: "Could not reach the public Testnet RPC from your browser. Use the curl command below instead." }); }
   }
 
@@ -63,7 +64,7 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
             <dt>Participant approvals</dt><dd>{ev.signer_count} genuine wallet authorizations</dd>
             <dt>Participants</dt><dd className="mono">{ev.parties.join(", ")}</dd></dl></div>
           <div className="card"><h2 className="h3">Check it yourself</h2>
-            <div className="row" style={{ margin: "12px 0" }}><button className="btn btn-primary" disabled={chk.state === "busy"} onClick={() => void recheck(ev.settle_tx)}>{chk.state === "busy" ? "Asking the network…" : "Re-check on the public Testnet RPC"}</button>{chk.text && <span className={`chip ${chk.state === "done" ? "ok" : "err"}`}>{chk.text}</span>}</div>
+            <div className="row" style={{ margin: "12px 0" }}><button className="btn btn-primary" disabled={chk.state === "busy"} onClick={() => void recheck(ev.settle_tx)}>{chk.state === "busy" ? "Asking the network…" : "Re-check on the public Testnet RPC"}</button>{chk.text && <span className={`chip ${chk.state === "done" ? "ok" : "err"}`} style={{ whiteSpace: "normal" }}>{chk.text}</span>}</div>
             <p className="label">Or from a terminal, with no trust in this website. Horizon keeps the full history:</p>
             <pre tabIndex={0} className="code">{`curl -s https://horizon-testnet.stellar.org/transactions/${ev.settle_tx} | jq '{successful, ledger}'`}</pre>
             <p className="label" style={{ margin: "10px 0 6px" }}>Or open it on <a href={`${EXPLORER}/tx/${ev.settle_tx}`}>Stellar Expert</a>.</p>
