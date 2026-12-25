@@ -15,7 +15,7 @@ export default function Home() {
           <span className="eyebrow">Private debt clearing · Stellar</span>
           <h1 id="h" className="h2" style={{ maxWidth: "24ch" }}>Three companies settle their debts. <span className="hl" style={{ padding: 0, backgroundImage: "linear-gradient(transparent 64%, #b88a50 64% 90%, transparent 90%)" }}>Stellar verifies it was the best possible deal</span>, without seeing what they owed.</h1>
           <p className="lede">“Best” means the most debt cleared within the limits each company declared.</p>
-          <p>The public never sees the amounts. The browser that opens the round, called the coordinator, does.</p>
+          <p>The public never sees what they owe. The browser that opens the round, called the coordinator, does.</p>
           <div className="row"><Link className="btn btn-bronze" href="/private">Try it</Link><Link className="btn btn-ghost" href="/private/recorded">See a finished round</Link></div>
           <p className="mono" style={{ fontSize: 12, letterSpacing: ".1em", color: "#b9c4e3", textTransform: "uppercase" }}>No wallet needed · Testnet only · Not audited · No real funds</p>
         </div>
