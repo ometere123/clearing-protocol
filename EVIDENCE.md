@@ -90,7 +90,7 @@ Each attack ran against the deployed contracts and in a contract test in `contra
 
 ## Attacks and other threats: Standard
 
-The tests are in `contracts/clearing/src/test/`, `apps/api/test/` and `packages/*/test/`. Transactions are listed in [docs/EVIDENCE.md](docs/EVIDENCE.md). The full list, row by row, is [docs/SECURITY_MATRIX_STATUS.md](docs/internal/SECURITY_MATRIX_STATUS.md).
+The tests are in `contracts/clearing/src/test/`, `apps/api/test/` and `packages/*/test/`. Transactions are listed in [docs/EVIDENCE.md](docs/EVIDENCE.md). The full list, row by row, is in the Git history: [SECURITY_MATRIX_STATUS.md](https://github.com/ometere123/clearing-protocol/blob/ae2fd4afe123fe9973338babfe5d666378f7fae4/docs/internal/SECURITY_MATRIX_STATUS.md).
 
 | Attack | Test | On Testnet |
 | --- | --- | --- |

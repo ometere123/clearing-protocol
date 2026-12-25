@@ -49,7 +49,7 @@ export function AppGate({ children }: { children: ReactNode }) {
   const s = useSession();
   const [name, setName] = useState(""); const [err, setErr] = useState<Problem | null>(null); const [busy, setBusy] = useState(false);
   if (s.apiUp === null) return <Auth><h1>Connecting…</h1><div className="ws-skel" aria-busy="true"><i style={{ width: "70%" }} /><i style={{ width: "50%" }} /></div></Auth>;
-  if (s.apiUp === false) return <Auth><h1>The Clearing API is not reachable</h1><div className="banner warn" role="alert"><b>The workspace could not load.</b> No money moved. Check your connection and try again. The <Link href="/demo">Standard demo</Link>, <Link href="/private">private rounds</Link> and the <Link href="/lab">Lab</Link> work without it.</div><button className="btn btn-primary" onClick={() => void s.refresh()}>Retry</button></Auth>;
+  if (s.apiUp === false) return <Auth><h1>The Clearing API is not reachable</h1><div className="banner warn" role="alert"><b>The workspace could not load.</b> The page only tried to read, and reading moves no money. Check your connection and try again. The <Link href="/demo">Standard demo</Link>, <Link href="/private">private rounds</Link> and the <Link href="/lab">Lab</Link> work without it.</div><button className="btn btn-primary" onClick={() => void s.refresh()}>Retry</button></Auth>;
   if (!s.address) return (
     <Auth wide>
       <div><h1>Sign in to your workspace</h1><p className="label" style={{ marginTop: 4 }}>Clearing signs you in with a Stellar wallet. No password and no account on our side that can move money.</p></div>

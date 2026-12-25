@@ -1,3 +1,0 @@
-{"kind":"monitor_start","started_at":"2026-12-21T08:58:16.543Z","base":"https://clearing-web.vercel.app/v1/health","duration_ms":86400000,"interval_ms":60000}
-{"kind":"sample","sampled_at":"2026-12-21T08:58:16.553Z","http_status":null,"latency_ms":5260,"error":"TypeError"}
-{"kind":"sample","sampled_at":"2026-12-21T08:59:16.546Z","http_status":null,"latency_ms":5071,"error":"TypeError"}
