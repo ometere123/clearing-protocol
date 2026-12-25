@@ -19,7 +19,7 @@
     "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
     "cron": "One * * * * * trigger. Indexing and pending resolution each minute; bounded reconciliation at UTC minutes divisible by 10; expiry housekeeping at minute 17. Uses controller.scheduledTime. Account cron quota left no slot for separate triggers.",
     "verified": "2026-12-23 16:00 UTC: /v1/health ok at release 8aad2c3, no gap; both secret names present; scripts/check-sign-in.mts passed 24 of 24; the old site signed in with a real Varial wallet and loaded every page.",
-    "deployed_with": "wrangler deploy, commands in docs/RELEASE_RUNBOOK.md section 3",
+    "deployed_with": "wrangler deploy, commands in docs/internal/RELEASE_RUNBOOK.md section 3",
     "deployed_from": "ometere123/clearing-protocol main at 8aad2c331c56085b6a97aa63731ea6d9c8d63467, 2026-12-23 15:58 UTC",
     "phase_observability": "enabled; 100% console-log sampling, invocation logs and Logpush disabled; see evidence/operations/worker-phase-observation-2026-12-20T12-12-12-57Z.json",
     "previous_version_id": "305d331c-4bea-4360-8c55-cf7843139b92"

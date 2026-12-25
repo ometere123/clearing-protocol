@@ -1,4 +1,4 @@
-// Targeted regressions for security-matrix rows I25, I33, I38, I42, I49, I50 (see docs/SECURITY_MATRIX_STATUS.md).
+// Targeted regressions for security-matrix rows I25, I33, I38, I42, I49, I50 (see docs/internal/SECURITY_MATRIX_STATUS.md).
 import { env, exports } from "cloudflare:workers";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { FakeChain } from "./fake-chain";
