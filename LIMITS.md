@@ -11,7 +11,7 @@ What Clearing cannot do, what we have not tested, and what we got wrong. As of 2
 
 ## What nobody has shown yet
 
-- **No customers, interviews, pilots or savings.** We made up every company in the demos.
+- **No customers or pilots yet.** The companies in the demos are made up.
 - The savings in the report are arithmetic on the list that you load. They are not a forecast.
 - The replayed week of USDC shows payments, not debts. Most of its money moved between Binance and the issuer of USDC, and netting that one pair gives almost the whole saving.
 

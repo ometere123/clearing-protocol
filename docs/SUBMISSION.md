@@ -29,16 +29,17 @@ In the example 240 is owed, 210 is cleared, 20 moves in cash and 30 stays open. 
 
 The contract verifies a proof that the hidden plan clears the most debt possible within each company's limits. We have not seen this in another Stellar project.
 
-**It uses both parts of Stellar's X-Ray upgrade (Protocol 25).** The BN254 functions check the proof that settles every private round, with the faster multiplication from Protocol 26. The Poseidon function confirms one remaining debt: a company sends an auditor a private link, a contract on Stellar confirms the amount, and the rest of the round stays hidden.
+**It uses both parts of Stellar's X-Ray upgrade (Protocol 25).** The BN254 functions check the proof that settles every private round, with the faster multiplication from Protocol 26. The Poseidon function confirms one remaining debt: a company sends an auditor a private link, a contract on Stellar confirms the amount, and the other debts stay hidden.
 
 Clearing is not the first netting project on Stellar, and others are ahead in places: one has settled 20 businesses on Testnet, some have passkeys, and there is published research on private netting of many companies. The full comparison is in `docs/COMPARISON.md`.
 
 ## Market
 
-- **First users:** payment companies and Stellar anchors that pay each other in both directions.
-- **Who decides:** the head of treasury. **Who uses it:** the settlement team.
+For payment companies and Stellar anchors that owe each other. Today they keep idle cash with each partner, or net one partner at a time, and a pair can't see a circle. Clearing settles the whole circle without publishing the amounts.
+
+- **Who decides, we assume:** the head of treasury. **Who uses it:** the settlement team.
 - **Way in:** load past debts into the savings report. The file stays in the browser. Then one round with two partners.
-- **What we do not know:** we have interviewed nobody and have no customers. In more than half of 718 made-up networks the optimizer cleared no more than simple netting. It helps when cash is short or limits matter.
+- **When it helps:** when cash is short or limits matter. In more than half of 718 made-up networks the optimizer cleared no more than simple netting.
 
 ## Why Stellar
 

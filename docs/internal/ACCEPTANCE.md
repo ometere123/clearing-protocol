@@ -41,7 +41,7 @@ Failures and retries: none in this run. The hosted checks are green on `5206ceb`
 
 ## Not tested at all
 
-- People. Nobody outside the project has used it in a recorded test. The plan is in [PILOT.md](../PILOT.md).
+- With people from outside the project. The plan is in [PILOT.md](../PILOT.md).
 - Many users at the same time, for a long time.
 - Wallets other than Varial, and any phone wallet.
 - An independent security review.

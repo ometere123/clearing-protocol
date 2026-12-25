@@ -1,6 +1,6 @@
 # Pilot: plan and targets
 
-**Status: not started. Nobody has been invited. Every result below is empty until a person fills it in.**
+**Status: not started. Every result below is empty until a person fills it in.**
 
 ## The question
 

@@ -21,7 +21,7 @@ The voice stays in plain words. The names of the technology are on the screen. O
 ## The recording
 
 - Every product screen is the live site, in one round, recorded on 24 December 2026: [`fb31b73c…`](https://stellar.expert/explorer/testnet/tx/fb31b73ca0d55fa6db434144333b1d497141e7d882ae25aed58c6e4a4ff58814). Waiting time is cut. A second full take, [`c4c08b66…`](https://stellar.expert/explorer/testnet/tx/c4c08b6602cf83297257b4f9db7f4f60bf2eecf558e8ab5b3a5fb353151242c3), is not used.
-- The film tells Maya's story. Maya's company is not a customer, and there are no customers yet: [README](../README.md).
+- The film tells Maya's story. Maya and the companies are made up: [LIMITS.md](../LIMITS.md).
 - The film says that Clearing is on Testnet. That it is not audited is in the README, on the site and in [LIMITS.md](../LIMITS.md).
 - Nothing says "first", nothing calls a lower payment a saving, and nothing suggests that Stellar stores no encrypted data.
 - What is recorded and what is drawn: [submission/media](submission/media/README.md).
