@@ -10,7 +10,7 @@
 
 **210 of the 240 is gone, with 20 in cash. The public saw two payments of 10.** [This round is on Stellar Testnet](https://stellar.expert/explorer/testnet/tx/6b7f3c23ff46d241dd1201e07a81fd2b4195966f2d2a7c409f0134204131cf15).
 
-### [See a finished round](https://the-clearing-protocol.vercel.app/private/recorded) (seconds) · [Settle your own](https://the-clearing-protocol.vercel.app/private) (under two minutes, no wallet) · [Watch the film](docs/submission/media/clearing-demo.mp4) (2:51)
+### [See a finished round](https://the-clearing-protocol.vercel.app/private/recorded) (seconds) · [Settle your own](https://the-clearing-protocol.vercel.app/private) (under two minutes, no wallet) · [Watch the film](https://youtu.be/f-emT43bHeY) (2:02)
 
 **Testnet only, not audited.** Built for Stellar Hacks: Full Orbit.
 

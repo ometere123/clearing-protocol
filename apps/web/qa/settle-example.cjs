@@ -30,7 +30,8 @@ async function noUsdc(browser) {
     if (q.method === "sendTransaction") { const tx = TransactionBuilder.fromXDR(q.params.transaction, NET); if (tx.operations.some((o) => o.type === "pathPaymentStrictReceive")) { held = Buffer.from(tx.hash()).toString("hex"); return answer({ status: "PENDING", hash: held, latestLedger: 1, latestLedgerCloseTime: "1" }); } }
     if (q.method === "getTransaction" && q.params.hash === held) return answer(sample ? { ...sample, status: "FAILED", txHash: held } : { status: "NOT_FOUND", latestLedger: 99_999_999, latestLedgerCloseTime: "1", oldestLedger: 1, oldestLedgerCloseTime: "1" });
     const r = await route.fetch(); const j = await r.json(); if (q.method === "getTransaction" && j.result?.status === "SUCCESS") sample = j.result; return route.fulfill({ response: r, json: j }); });
-  await page.goto(`${BASE}/demo`); await button(page).click(); await card(page).getByText("Nobody sells enough Testnet USDC right now, so nothing was settled.").waitFor({ timeout: 120_000 }); check(held && await finished(page).count() === 1 && await button(page).isEnabled(), "no USDC to buy: one line says so, links to a finished settlement, and the button works again"); await page.close();
+  await page.goto(`${BASE}/demo`); await button(page).click(); await card(page).getByText("Nobody sells enough Testnet USDC right now, so nothing was settled.").waitFor({ timeout: 120_000 }); check(held && await finished(page).count() === 1 && await button(page).isEnabled(), "no USDC to buy: one line says so, links to a finished settlement, and the button works again");
+  await page.unrouteAll({ behavior: "wait" }); await page.close(); // a reply that is still being read must finish first
 }
 async function noAnswer(browser) {
   const page = await browser.newPage(); await page.route(/stellar\.org/, (r) => r.abort()); await page.goto(`${BASE}/demo`); await button(page).click();

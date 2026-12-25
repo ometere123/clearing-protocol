@@ -1,41 +1,41 @@
 {
   "site": "https://the-clearing-protocol.vercel.app",
-  "recorded_at": "2026-12-24T12:56:55.310Z",
-  "transaction": "https://stellar.expert/explorer/testnet/tx/fb31b73ca0d55fa6db434144333b1d497141e7d882ae25aed58c6e4a4ff58814",
-  "first_frame": 0.057,
+  "recorded_at": "2026-12-25T05:48:35.528Z",
+  "transaction": "https://stellar.expert/explorer/testnet/tx/e93f40b01d1ff17fb67e7823f3fe9a43ce400e88650e1d4ff6587c7562f43019",
+  "first_frame": 0.04,
   "marks": {
-    "Enter the debts": 21.87,
-    "Accept the debts": 29.24,
-    "Set limits": 39.15,
-    "press-proof": 50.57,
-    "proved": 53.58,
-    "approveA": 58.73,
-    "approveB": 60.59,
-    "approveC": 62.46,
-    "approved": 63.29,
-    "try": 67.44,
-    "refused": 68.29,
-    "try2": 72.81,
-    "refused2": 73.64,
-    "settle": 80.21,
-    "settled": 86.58,
-    "views": 89.73,
-    "end": 98.73
+    "Enter the debts": 19.69,
+    "Accept the debts": 27.27,
+    "Set limits": 36.63,
+    "press-proof": 48.52,
+    "proved": 51.83,
+    "approveA": 56.96,
+    "approveB": 58.81,
+    "approveC": 60.63,
+    "approved": 61.43,
+    "try": 65.59,
+    "refused": 66.41,
+    "try2": 70.92,
+    "refused2": 71.73,
+    "settle": 78.25,
+    "settled": 85.09,
+    "views": 88.21,
+    "end": 97.21
   },
   "box": [
     {
       "text": "What the public sees",
       "x": 292,
-      "y": 94.765625,
+      "y": 94.640625,
       "w": 656,
-      "h": 711
+      "h": 741.21875
     },
     {
       "text": "What you know",
       "x": 972,
-      "y": 94.765625,
+      "y": 94.640625,
       "w": 656,
-      "h": 711
+      "h": 741.21875
     }
   ]
 }

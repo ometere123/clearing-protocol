@@ -56,4 +56,5 @@ async function blocked(browser) {
   for (const path of ["/", "/lab", "/app", "/docs/introduction"]) { await page.goto(`${BASE}${path}`); await page.getByRole("heading").first().waitFor(LONG); check(!errors.length, `a browser that blocks storage can open ${path} ${errors.join()}`); }
   await page.goto(`${BASE}/private?round=${"ab".repeat(32)}`); await alertOf(page, "STORAGE").waitFor(LONG); check(!errors.length, `a round link in a browser that blocks storage explains itself ${errors.join()}`);
 }
-(async () => { const browser = await chromium.launch(); const only = process.env.ONLY; await Promise.all([lostEverywhere, settledButUnread, settledSeenFirst, blocked].filter((f) => !only || f.name === only).map((f) => f(browser))); await browser.close(); say("PASS"); })().catch((e) => { console.error(e.message); process.exit(1); });
+(async () => { const browser = await chromium.launch(); const only = process.env.ONLY; await Promise.all([lostEverywhere, settledButUnread, settledSeenFirst, blocked].filter((f) => !only || f.name === only).map((f) => f(browser))); await Promise.all(browser.contexts().flatMap((c) => c.pages()).map((p) => p.unrouteAll({ behavior: "wait" }))); // a reply that is still being read must finish first
+  await browser.close(); say("PASS"); })().catch((e) => { console.error(e.message); process.exit(1); });

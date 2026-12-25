@@ -8,7 +8,7 @@ Can three to five people who do not know Clearing settle correctly without help?
 
 ## Who
 
-- **Three to five people** for the test. Only made-up companies and Testnet money.
+- **Three to five people** for the test. Only example companies and Testnet money.
 - For the second question, people who handle settlement at a payment company or a Stellar anchor. Count them separately: a tester is not a customer.
 
 ## Targets, set before the test

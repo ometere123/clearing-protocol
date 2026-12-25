@@ -4,7 +4,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 allowed=(
   circuits/artifacts/proving_key.zkey       # the site and the tests make proofs with it
-  docs/submission/media/clearing-demo.mp4   # the film that the README links to
 )
 bad=0; total=0
 while IFS= read -r -d '' f; do

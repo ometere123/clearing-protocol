@@ -1,6 +1,6 @@
 # Clearing against simpler ways to settle
 
-Every method gets exactly the same companies, debts, cash and limits. All of it is made up. Nothing here is a real debt, and nothing here shows that a company would save money.
+Every method gets exactly the same companies, debts, cash and limits. All of them are example companies, and the larger groups are generated networks. Nothing here is a real debt, and nothing here shows that a company would save money.
 
 **How it is kept fair.** A separate checker holds every method to the same rules. If a netting plan breaks a limit, it gets the better of two repairs: drop whole debts, or clear the same share of every debt. Payments between pairs are put in an order in which every payer has the money at that moment. "No plan it can carry out" means that nothing worked. The five simple methods are our own models of common practice, not other companies' products. A person who negotiates by hand could do better than they do.
 
@@ -112,7 +112,7 @@ Two circles that share company C, and one debt that leaves them. 550 is owed. **
 | **Clearing** | 530 | 20 | 50 | 50 | 5 | as planned |
 <!-- end -->
 
-## 718 larger made-up networks
+## 718 larger generated networks
 
 From 3 to 50 companies, made by `scripts/benchmark.ts`. All rows are in [benchmarks/RESULTS.md](../benchmarks/RESULTS.md).
 
@@ -140,7 +140,7 @@ We also replayed a week of public USDC payments between named companies. These a
 
 | | Largest that worked | Largest that failed | Where it was measured |
 | --- | --- | --- | --- |
-| **Finding the plan** (no blockchain) | 5,000 companies, 20,000 debts, middle of 3 runs 11.5 s; 24.3 s with tight limits | Not reached. More than eight all-or-nothing debts: no proof of the best plan | One machine, made-up networks |
+| **Finding the plan** (no blockchain) | 5,000 companies, 20,000 debts, middle of 3 runs 11.5 s; 24.3 s with tight limits | Not reached. More than eight all-or-nothing debts: no proof of the best plan | One machine, generated networks |
 | **Settling, Standard** | 16 companies, 27 debts | 16 companies, 28 debts | Testnet, and a local network with Testnet's limits |
 | **Settling, Private** | 3 companies, 3 debts, always | Any other shape | The circuit is built for three |
 
