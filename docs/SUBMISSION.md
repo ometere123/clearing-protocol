@@ -8,7 +8,7 @@
 
 ## The problem
 
-A owes B, B owes C, and C owes A. Each company waits to be paid before it pays, although most of that debt could simply cancel. Payment companies handle this today by keeping money ready with each partner. To cancel the circle, someone has to see all the numbers, and no company wants to publish what it owes.
+Acacia, Baobab and Cedar are three made-up payment companies. They pay out for each other's customers, so they owe each other in a circle: Acacia owes Baobab, Baobab owes Cedar, and Cedar owes Acacia. Each company waits to be paid before it pays, although most of that debt could simply cancel. Payment companies handle this today by keeping money ready with each partner. To cancel the circle, someone has to see all the numbers, and no company wants to publish what it owes.
 
 ## What it does
 
@@ -56,4 +56,4 @@ The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the Stan
 
 ## Limits
 
-Testnet only. Not audited. Private is for exactly three companies and whole token amounts, the coordinator sees the amounts, the payments are public, and one person made its keys for a demo. Each company declares its own balance; if a payer holds too little, nothing settles. Standard does not check on Stellar that the plan is the best one; a separate checker does. One Standard settlement holds 16 companies and 27 debts for certain. Only the Varial wallet was tested.
+Testnet only. Not audited. Private is for exactly three companies and whole token amounts, the coordinator sees the amounts, the payments are public, a public payment can equal a limit, and one person made its keys for a demo. Each company declares its own balance; if a payer holds too little, nothing settles. Standard does not check on Stellar that the plan is the best one; a separate checker does. One Standard settlement holds 16 companies and 27 debts for certain. Only the Varial wallet was tested.
