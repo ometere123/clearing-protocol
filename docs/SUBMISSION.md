@@ -37,7 +37,7 @@ Cancelling debts in a group already works elsewhere: more than 580 airlines and 
 
 ## Built during the event
 
-The last commit before 14 December 2026, 16:00 UTC is `da7d151`. It had the public-amounts contract, optimizer, checker, SDK, API, a first site and one USDC settlement. **All of Private mode is new.**
+The last commit before 14 December 2026, 16:00 UTC is `da7d151`. From before the event: the public-amounts version. **All of Private mode is new.**
 
 ## Limits
 
