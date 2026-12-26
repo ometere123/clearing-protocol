@@ -163,4 +163,4 @@ Check it: `pnpm exec tsx scripts/report-fees.mts` reads all ten again and fails 
 
 ## Where the raw results are
 
-`evidence/testnet/` (Standard), `evidence/private-round/` (Private: `attacks.json`, `page.json`, `fees.json`, `screens/`), `benchmarks/`, `deployments/` and `circuits/artifacts/manifest.json`. The Private mode was first built in a separate repository. Its last hosted run there passed all nine jobs: [run 51258964303](https://github.com/ometere123/clearing-confidential/actions/runs/51258964303).
+`evidence/testnet/` (Standard), `evidence/private-round/` (Private: `attacks.json`, `page.json`, `fees.json`, `screens/`), `benchmarks/`, `deployments/` and `circuits/artifacts/manifest.json`.

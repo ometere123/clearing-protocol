@@ -52,7 +52,7 @@
     "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
-    "git": "connected to ometere123/clearing",
+    "git": "not connected to this repository",
     "note": "The earlier site, kept unchanged as a backup.",
     "deployed_commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
     "production_deployment_id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ"
