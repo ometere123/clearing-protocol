@@ -167,7 +167,7 @@ All of them: [LIMITS.md](LIMITS.md).
 
 The event opened on 14 December 2026 at 16:00 UTC. The last commit before it is [`da7d151`](https://github.com/ometere123/clearing-protocol/commit/da7d151). No commit date has been changed.
 
-- **New: all of Private mode.** The circuit, the proof checker, the contracts, the page and ten refused attacks. Its first commit is [`35ab147`](https://github.com/ometere123/clearing-protocol/commit/35ab147), from 20 December, in a separate repository, [`clearing-confidential`](https://github.com/ometere123/clearing-confidential), which was merged here with its history.
+- **New: all of Private mode.** The circuit, the proof checker, the contracts, the page and ten refused attacks. Its first commit is [`35ab147`](https://github.com/ometere123/clearing-protocol/commit/35ab147), from 20 December.
 - **New in Standard:** settlements with real wallet extensions, the 16-company settlement, due dates, CSV import, independent checks of a finished settlement, measured limits, and the savings report.
 - **From before:** the Standard contract, the optimizer and its checker, the SDK, the API, a first website, and a first USDC settlement.
 
